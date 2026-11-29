@@ -879,3 +879,17 @@ button:active{transform:scale(.985)}
  .ww-help-launch{padding-inline:13px}
 }
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
+
+
+/* Mobile bottom navigation: app-like dock with safe-area support */
+@media(max-width:760px){
+ .mobile-app-nav{position:fixed;inset-inline:0;bottom:0;z-index:99999;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;min-height:66px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid #dce7f4;box-shadow:0 -8px 28px rgba(15,45,86,.08);backdrop-filter:blur(14px)}
+ .mobile-app-nav a{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border-radius:12px;text-decoration:none;color:#6a7e98;font-weight:800;transition:background .15s,color .15s}
+ .mobile-app-nav a span{font-size:1.28rem;line-height:1.15}
+ .mobile-app-nav a small{font-size:.65rem;line-height:1.2;white-space:nowrap}
+ .mobile-app-nav a:hover,.mobile-app-nav a:focus-visible{background:#edf5ff;color:#1769e0;outline:none}
+ .ww-help-root{bottom:calc(88px + env(safe-area-inset-bottom))!important}
+ .ww-help-panel{bottom:65px!important}
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:761px){.mobile-app-nav{display:none!important}}
