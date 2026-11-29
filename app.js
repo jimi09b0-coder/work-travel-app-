@@ -1886,6 +1886,13 @@ async function searchJobicyJobs(query) {
         console.warn("WorkWay skipped a delayed Jobicy cursor page:", pageError);
       }
     }
+    let partialMatches = false;
+    // If a strict multi-word search is empty, show relevant partial matches instead of a dead end.
+    if (!filtered.length && queryTerms.length > 1) {
+      filtered = items.filter(job => queryTerms.some(term => haystackFor(job).includes(term)))
+        .sort((a,b) => relevanceScore(b) - relevanceScore(a));
+      partialMatches = filtered.length > 0;
+    }
     if (!filtered.length) {
       jobsBox.innerHTML = '<div class="empty-state"><h3>Aucune offre à distance trouvée</h3><p>Le flux Jobicy ne contient pas de résultat récent pour cette recherche. Essayez un autre mot-clé ou poursuivez sur Indeed ou LinkedIn.</p><div class="empty-search-actions"><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">🔎 Rechercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">💼 Rechercher sur LinkedIn</button></div><p>Source : <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a></p></div>';
       if (feedback) feedback.textContent = "Aucune offre correspondante dans le flux Jobicy. Essayez un mot-clé différent ou utilisez un site externe.";
@@ -1895,8 +1902,8 @@ async function searchJobicyJobs(query) {
       const title = esc(job.jobTitle || "Offre à distance");
       const company = esc(job.companyName || "Employeur non précisé");
       const location = esc(job.jobGeo || "Localisation non précisée");
-      const types = Array.isArray(job.jobType) ? job.jobType.join(", ") : (job.jobType || "Non précisé");
-      const industries = Array.isArray(job.jobIndustry) ? job.jobIndustry.join(", ") : (job.jobIndustry || "");
+      const types = esc(Array.isArray(job.jobType) ? job.jobType.join(", ") : (job.jobType || "Non précisé"));
+      const industries = esc(Array.isArray(job.jobIndustry) ? job.jobIndustry.join(", ") : (job.jobIndustry || ""));
       const excerpt = String(job.jobExcerpt || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,350);
       const date = job.pubDate ? new Date(job.pubDate).toLocaleDateString() : "";
       const href = safeExternalUrl(job.url);
@@ -1908,7 +1915,7 @@ async function searchJobicyJobs(query) {
         '<p class="job-source">Source : <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a>. La candidature se fait sur le site source.</p></article>';
     }).join("");
     $("resultsCount").textContent = filtered.length + " offres externes";
-    if (feedback) feedback.textContent = filtered.length + " offre(s) à distance récupérée(s) depuis Jobicy. Les annonces sont externes et la candidature se fait sur leur site d’origine.";
+    if (feedback) feedback.textContent = (partialMatches ? "Résultats partiels correspondant à certains mots de votre recherche. " : "") + filtered.length + " offre(s) à distance récupérée(s) depuis Jobicy. Les annonces sont externes et la candidature se fait sur leur site d’origine.";
   } catch (error) {
     jobsBox.innerHTML = '<div class="empty-state"><h3>La recherche externe est momentanément indisponible</h3><p>Vérifiez la connexion, puis réessayez ou ouvrez Indeed et LinkedIn.</p><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">Chercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">Chercher sur LinkedIn</button></div>';
     if (feedback) feedback.textContent = "Impossible de contacter le flux externe pour le moment.";
