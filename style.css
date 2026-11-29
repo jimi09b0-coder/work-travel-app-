@@ -822,3 +822,60 @@ footer{color:var(--ww-muted)}
 @media(max-width:760px){.hero{box-shadow:none}.hero-content{margin-top:26px}.hero-content p{font-size:1rem}.feature-ribbon{gap:9px}.feature-tile{border-radius:16px}.search-section,.smart-assistant,.worldwide-strip{border-radius:20px}.job-card,.useful-site-card{border-radius:17px}.job-card button,.application-actions button{min-height:48px}.filters input,.filters select,.application-form input,.application-form select{min-height:48px;font-size:16px}}
 @media(max-width:420px){.hero-content{padding-inline:14px}.hero h1{font-size:clamp(2rem,10.5vw,3rem)}.feature-tile{padding:12px}}
 @media(prefers-reduced-motion:reduce){.useful-site-card:hover{transform:none}}
+
+
+/* WorkWay Smart — focused UI refinement (November 2026)
+   Visual-only layer: preserves existing structure, translations and event handlers. */
+:root{--ww-card-radius:20px;--ww-elevation:0 12px 32px rgba(12,43,85,.075)}
+main{max-width:1240px}
+.section-heading{padding-inline:2px}
+.search-section{border:1px solid #dce7f4;box-shadow:0 14px 38px rgba(13,45,88,.07)}
+.smart-assistant{gap:clamp(18px,3vw,32px);padding:clamp(18px,3vw,30px)}
+.smart-assistant-copy h2{line-height:1.3;text-wrap:balance}
+.smart-search-control{min-height:60px}
+.smart-search-control input{font-size:16px}
+.smart-suggestions{gap:8px}
+.smart-suggestions button{min-height:42px;border-radius:999px;padding:9px 13px}
+.work-sector-hub{margin-top:32px;margin-bottom:32px}
+.sector-card{position:relative;overflow:hidden;min-height:168px;border-radius:20px;box-shadow:var(--ww-elevation)}
+.sector-card:before{content:"";position:absolute;inset-inline-end:-38px;top:-44px;width:115px;height:115px;border-radius:50%;background:rgba(23,105,224,.045);pointer-events:none}
+.sector-card .sector-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#eef5ff}
+.job-card{display:flex;flex-direction:column;gap:4px;min-height:100%;border-radius:21px;padding:clamp(17px,2.4vw,24px)}
+.job-card h3{padding-inline-end:28px;text-wrap:balance}
+.job-card .job-meta{margin-block:10px}
+.job-card button:not(.favorite-button){min-height:46px}
+.account-card,.travel-tool,.travel-guide,.preferences-box{border-radius:21px}
+.useful-sites-grid{gap:12px}
+.useful-site-card{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:128px}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.985)}
+:focus-visible{outline-offset:3px}
+@media(min-width:761px){
+ .hero-content{margin-top:68px}
+ .feature-ribbon{max-width:1180px}
+ .worldwide-strip{max-width:1180px}
+ .smart-assistant{margin-inline:24px}
+ .sector-card:hover{transform:translateY(-3px)}
+}
+@media(max-width:760px){
+ main{width:100%}
+ .smart-assistant{grid-template-columns:1fr;gap:16px;margin:14px 12px 22px;padding:18px;border-radius:22px}
+ .smart-search-control{flex-wrap:wrap;gap:6px;padding:8px}
+ .smart-search-control input{flex-basis:calc(100% - 42px);min-height:48px}
+ .smart-search-control button{width:100%;min-height:48px}
+ .smart-suggestions button{min-height:40px;font-size:.78rem}
+ .search-section{margin-inline:12px;padding:18px 14px}
+ .sector-card{min-height:154px;box-shadow:0 7px 18px rgba(13,45,88,.06)}
+ .job-card{gap:5px;padding:17px}
+ .useful-sites-grid{grid-template-columns:1fr}
+ .useful-site-card{min-height:98px;padding:16px}
+ .ww-help-root{right:12px;left:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
+ .ww-help-launch{min-height:50px;box-shadow:0 10px 24px rgba(7,65,135,.25)}
+ .ww-help-panel{max-height:calc(100dvh - 150px - env(safe-area-inset-bottom));bottom:62px}
+}
+@media(max-width:390px){
+ .sector-card-grid{grid-template-columns:1fr}
+ .smart-search-control button{font-size:.92rem}
+ .ww-help-launch{padding-inline:13px}
+}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
