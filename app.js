@@ -1813,6 +1813,9 @@ async function searchJobs(saveHistory = false) {
   });
   displayJobs(list);
   if (saveHistory && raw) saveSearchHistory(raw);
+  // On explicit Enter, fall back to the public remote-job feed if the local filters return no matches.
+  // Do not fetch externally on every keystroke from the input's oninput handler.
+  if (saveHistory && raw && list.length === 0) await searchJobicyJobs(raw);
 }
 
 
