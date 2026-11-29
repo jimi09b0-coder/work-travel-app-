@@ -893,3 +893,12 @@ button:active{transform:scale(.985)}
  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
 }
 @media(min-width:761px){.mobile-app-nav{display:none!important}}
+
+
+/* Mobile dock active section indicator */
+@media(max-width:760px){
+ .mobile-app-nav a.is-active{color:#1769e0;background:#edf5ff}
+ .mobile-app-nav a.is-active span{transform:translateY(-1px)}
+ .mobile-app-nav a.is-active small{font-weight:900}
+ .mobile-app-nav a span{transition:transform .15s ease}
+}
