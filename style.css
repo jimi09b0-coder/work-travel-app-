@@ -926,3 +926,10 @@ button:active{transform:scale(.985)}
 .sector-icon{font-size:1.6rem}.sector-card small{color:var(--muted)}.sector-card-note{font-size:.8rem;color:#526174;line-height:1.45}
 @media(max-width:900px){.feature-ribbon{grid-template-columns:repeat(2,minmax(0,1fr))}.sector-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.worldwide-strip{display:block}.world-regions{justify-content:flex-start;margin-top:14px}}
 @media(max-width:620px){.navbar{align-items:flex-start;flex-direction:column;padding:16px}.nav-links{width:100%;justify-content:space-between;gap:4px}.nav-links>a{padding:8px}.hero-content{margin-top:30px}.hero h1{letter-spacing:-1px}.feature-ribbon{margin-top:-24px;padding-inline:12px;gap:8px}.feature-tile{padding:12px;border-radius:15px;gap:8px}.feature-icon{width:36px;height:36px;flex-basis:36px}.smart-assistant{margin:18px 12px;padding:16px}.smart-search-control{flex-wrap:wrap}.smart-search-control button{width:100%}.search-section{margin:16px 12px;padding:16px;border-radius:20px}.sector-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sector-card{padding:13px}.worldwide-strip{margin-inline:12px;padding:17px;border-radius:19px}}
+
+/* Worldwide job portal shortcuts */
+.global-portal-section{margin:18px 0;padding:18px;border:1px solid var(--border,#e6ebf2);border-radius:18px;background:rgba(255,255,255,.78)}
+.global-portal-section h4{margin:0 0 6px;font-size:1.05rem}.global-portal-section p{margin:0 0 12px;color:var(--muted,#667085);font-size:.92rem}
+.global-portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.global-portal-grid button{min-height:46px;padding:10px 12px;font-size:.9rem}
+@media(max-width:480px){.global-portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.global-portal-grid button{font-size:.82rem;padding:9px}}
