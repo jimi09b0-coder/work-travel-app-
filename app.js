@@ -1843,9 +1843,12 @@ async function searchJobicyJobs(query) {
   const jobsBox = $("jobs");
   const feedback = $("smartSearchFeedback");
   const keyword = String(query || "").trim();
+  const selectedCountry = $("countryFilter")?.value?.trim() || "";
+  const selectedCity = $("externalSearchLocation")?.value?.trim() || "";
+  const searchPhrase = [keyword, selectedCity, selectedCountry].filter(Boolean).join(" ").trim();
   if (!jobsBox) return;
   jobsBox.innerHTML = '<div class="empty-state"><h3>Recherche d’offres à distance…</h3><p>Connexion au flux public Jobicy.</p></div>';
-  if (feedback) feedback.textContent = "Recherche des offres à distance publiées récemment…";
+  if (feedback) feedback.textContent = selectedCountry || selectedCity ? "Recherche des offres récentes en tenant compte de la localisation choisie…" : "Recherche des offres à distance publiées récemment…";
   try {
     // Fetch a broad recent feed and filter locally. Keyword/tag query parameters
     // vary across providers and can return empty feeds for valid job searches.
@@ -1855,7 +1858,7 @@ async function searchJobicyJobs(query) {
     }, 15000);
     if (data?.success === false) throw new Error(data.error || "Source indisponible");
     let items = Array.isArray(data.jobs) ? data.jobs : [];
-    const normalizedQuery = normalizeSmartText(keyword);
+    const normalizedQuery = normalizeSmartText(searchPhrase);
     const queryTerms = [...new Set(normalizedQuery.split(/\s+/).filter(Boolean))];
     const haystackFor = job => normalizeSmartText([job.jobTitle,job.companyName,job.jobIndustry,job.jobType,job.jobGeo,job.jobExcerpt].flat().join(" "));
     const relevanceScore = job => {
