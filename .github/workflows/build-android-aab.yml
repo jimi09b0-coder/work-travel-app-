@@ -1,0 +1,50 @@
+name: WorkWay Smart Android Release Bundle (Unsigned)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-release-bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install dependencies
+        run: npm install
+      - name: Prepare complete web assets
+        run: |
+          mkdir -p www/icons
+          cp index.html app.js style.css supabase-config.js favicon.svg manifest.webmanifest sw.js offline.html www/
+          cp -R icons/. www/icons/
+          test -s www/index.html
+          test -s www/app.js
+          test -s www/sw.js
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Sync Android project
+        run: npx cap sync android
+      - name: Build unsigned release AAB
+        working-directory: android
+        run: ./gradlew bundleRelease
+      - name: Verify bundle
+        run: test -s android/app/build/outputs/bundle/release/app-release.aab
+      - name: Upload unsigned Android App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorkWay-Smart-Unsigned-Android-App-Bundle
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
