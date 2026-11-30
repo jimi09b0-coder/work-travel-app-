@@ -1914,7 +1914,7 @@ async function searchJobicyJobs(query) {
         '<div class="job-meta"><span>🏢 ' + company + '</span><span>📍 ' + location + '</span><span>💼 ' + esc(types) + '</span>' +
         (industries ? '<span>🏷️ ' + esc(industries) + '</span>' : '') + (date ? '<span>🗓️ ' + esc(date) + '</span>' : '') + '</div>' +
         '<p>' + esc(excerpt || "Consultez l’annonce d’origine pour les détails et conditions.") + '</p>' +
-        (href ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Voir l’offre sur Jobicy ↗</a>' : '') +
+        (href ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Voir l’offre sur Jobicy ↗</a>' : '<a class="primary-button" href="https://www.google.com/search?q=' + encodeURIComponent(keyword + " " + location + " " + selectedCountry + " remote job") + '" target="_blank" rel="noopener noreferrer">Trouver une annonce similaire ↗</a>') +
         '<p class="job-source">Source : <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a>. La candidature se fait sur le site source.</p></article>';
     }).join("");
     $("resultsCount").textContent = filtered.length + " offres externes";
