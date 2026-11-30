@@ -2,6 +2,20 @@ name: WorkWay Smart Android Release Bundle (Unsigned)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'index.html'
+      - 'app.js'
+      - 'style.css'
+      - 'supabase-config.js'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'offline.html'
+      - 'favicon.svg'
+      - 'icons/**'
+      - '.github/workflows/build-android-aab.yml'
 
 permissions:
   contents: read
