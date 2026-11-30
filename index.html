@@ -22,26 +22,13 @@
 <meta name="twitter:description" content="Votre espace pour rechercher un emploi à l’international et préparer votre mobilité.">
 <title>WorkWay Smart | Emploi international & voyage</title>
 <style id="critical-visible-ui">
-/* Emergency rendering fix: keep the static app visible even if the main stylesheet or module fails. */
+/* Minimal emergency fallback only. Main layout belongs to style.css. */
 html,body{min-height:100%;margin:0}
-body{display:block!important;visibility:visible!important;opacity:1!important;background:#f4f7fb;color:#14213d;font-family:Arial,system-ui,sans-serif}
-/* Emergency recovery: explicitly paint the static page even if cached styles hide it. */
-body>header,body>main,body>section,body>footer{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important}
-body>*:not(script):not(style){visibility:visible!important;opacity:1!important}
-body *{visibility:visible!important;animation:none!important;content-visibility:visible!important}
-body>header.hero{display:block!important;position:relative!important;visibility:visible!important;opacity:1!important;min-height:540px!important;overflow:visible!important;background:linear-gradient(135deg,#071d49,#0b4aa6,#1591df)!important;color:#fff!important;padding:18px 0 65px!important}
-.hero .navbar{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important;flex-wrap:wrap!important}
-.hero .hero-content{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:18px!important;position:relative!important;z-index:2!important;visibility:visible!important;animation:none!important;opacity:1!important;transform:none!important;padding:28px 24px!important}
-.hero .hero-content>*{display:block!important;visibility:visible!important;opacity:1!important}
-.hero h1{display:block!important;font-size:clamp(2.3rem,8vw,4.3rem)!important;line-height:1.12!important;color:#fff!important}
-.hero p{display:block!important;color:#fff!important}
-.hero .hero-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:56px!important;color:#0b3f91!important;background:#fff!important;opacity:1!important}
-.feature-ribbon,.feature-tile,main,section,footer{visibility:visible!important;opacity:1!important}
-.hero h1,.hero h2,.hero p,.hero a,.hero span,.hero label{color:inherit}
-main,section,footer{color:#14213d}
-.hero .hero-button{color:#0b3f91!important;background:#fff!important;opacity:1!important}
+body{visibility:visible;opacity:1;background:#f4f7fb;color:#14213d;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.hero{visibility:visible;opacity:1;color:#fff}
+main,section,footer{visibility:visible;opacity:1}
 </style>
-<link rel="stylesheet" href="style.css?v=20261130-02">
+<link rel="stylesheet" href="style.css?v=20261130-03">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
