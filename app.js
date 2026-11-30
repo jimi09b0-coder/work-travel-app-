@@ -543,7 +543,7 @@ function displayJobs(list = jobs) {
     const queryInput = $("externalSearchQuery");
     const mainQuery = $("search")?.value?.trim() || "";
     if (queryInput && mainQuery && !queryInput.value.trim()) queryInput.value = mainQuery;
-    $("jobs").innerHTML = `<div class="empty-state"><h3>Aucune offre dans WorkWay pour ces critères</h3><p>La liste interne ne contient pas encore d’annonce correspondante. Lancez la même recherche sur un site d’emploi externe :</p><div class="empty-search-actions"><button type="button" onclick="openExternalJobSearch('Indeed')">🔎 Rechercher sur Indeed</button> <button type="button" onclick="openExternalJobSearch('LinkedIn')">💼 Rechercher sur LinkedIn</button></div></div>`;
+    $("jobs").innerHTML = `<div class="empty-state"><h3>Aucune offre dans WorkWay pour ces critères</h3><p>La liste interne ne contient pas encore d’annonce correspondante. Lancez la même recherche sur un site d’emploi externe :</p><div class="empty-search-actions"><button type="button" onclick="openExternalJobSearch('Indeed')">🔎 Rechercher sur Indeed</button> <button type="button" onclick="openExternalJobSearch('LinkedIn')">💼 Rechercher sur LinkedIn</button> <button type="button" onclick="openExternalJobSearch('EURES')">🇪🇺 EURES</button> <button type="button" onclick="openExternalJobSearch('UN')">🌐 ONU Careers</button> <a class="primary-button" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${encodeURIComponent(mainQuery + " jobs " + ($("countryFilter")?.value || ""))}">🌍 Recherche web</a></div></div>`;
     return;
   }
   $("jobs").innerHTML = list.map(j => `
