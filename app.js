@@ -2432,6 +2432,34 @@ window.openWorldJobSource = openWorldJobSource;
 window.setWorldCountryForSearch = setWorldCountryForSearch;
 window.searchSelectedWorldCountry = searchSelectedWorldCountry;
 
+
+// Search the user's role, location and work-condition preference on additional
+// international job portals. These links open external searches, not direct job feeds.
+function openGlobalJobPortal(source) {
+  const role = (document.getElementById("externalSearchQuery")?.value || document.getElementById("search")?.value || "").trim();
+  const city = (document.getElementById("externalSearchLocation")?.value || "").trim();
+  const country = (document.getElementById("worldCountrySelect")?.value || document.getElementById("countryFilter")?.value || "").trim();
+  const preference = (document.getElementById("jobSearchPreference")?.value || "").trim();
+  const urls = {
+    Google:"https://www.google.com/search?q="+encodeURIComponent("jobs "+[role,preference,city,country].filter(Boolean).join(" ")),
+    Jooble:"https://jooble.org/SearchResult?"+new URLSearchParams({keywords:role||"jobs",location:city||country}),
+    Glassdoor:"https://www.glassdoor.com/Job/jobs.htm?"+new URLSearchParams({"sc.keyword":role||"jobs",locName:city||country}),
+    RemoteOK:"https://remoteok.com/?"+new URLSearchParams({search:role||preference}),
+    WeWorkRemotely:"https://weworkremotely.com/remote-jobs/search?"+new URLSearchParams({term:role||preference}),
+    Wellfound:"https://wellfound.com/jobs?"+new URLSearchParams({role:role,location:city||country}),
+    Jobicy:"https://jobicy.com/jobs?"+new URLSearchParams({search:role||preference}),
+    UNJobs:"https://unjobs.org/search/"+encodeURIComponent(role||preference||"jobs"),
+    ReliefWeb:"https://reliefweb.int/jobs?"+new URLSearchParams({search:role||preference,location:country||city}),
+    Devex:"https://www.devex.com/jobs/search?"+new URLSearchParams({query:role||preference,location:city||country}),
+    JobBankCanada:"https://www.jobbank.gc.ca/jobsearch/jobsearch?"+new URLSearchParams({searchstring:role,locationstring:city||country}),
+    FranceTravail:"https://candidat.francetravail.fr/offres/recherche?"+new URLSearchParams({motsCles:role,lieu:city||country})
+  };
+  const url=urls[source];
+  if(!url){alert("مصدر البحث غير معروف.");return;}
+  window.location.assign(url);
+}
+window.openGlobalJobPortal = openGlobalJobPortal;
+
 window.openExternalJobSearch = openExternalJobSearch;
 
 // Publish the module-ready signal only after the complete module has evaluated.
