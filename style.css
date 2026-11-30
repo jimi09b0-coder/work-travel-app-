@@ -933,3 +933,6 @@ button:active{transform:scale(.985)}
 .global-portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
 .global-portal-grid button{min-height:46px;padding:10px 12px;font-size:.9rem}
 @media(max-width:480px){.global-portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.global-portal-grid button{font-size:.82rem;padding:9px}}
+
+/* Sector-specific external job portals */
+.sector-portals{margin-top:16px;padding:14px;border:1px solid #cfe0f3;border-radius:15px;background:linear-gradient(180deg,#f7fbff,#edf5ff)}.sector-portals h4{margin:0 0 6px;color:#153d70;font-size:1rem}.sector-portals p{margin:0 0 12px;color:#60738f;font-size:.85rem}.sector-portal-button{background:#eaf3ff;border-color:#b9d2ef}.sector-portal-button:hover,.sector-portal-button:focus-visible{background:#cfe4ff;border-color:#77a9df}
