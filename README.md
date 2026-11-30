@@ -41,3 +41,10 @@ Avant une mise en production, effectuer un test navigateur complet des parcours 
 - Final release still requires a real browser smoke test covering authentication, candidate application flow, employer workflow, admin review, notifications, CV upload/download, and mobile layouts.
 
 
+
+## Android builds
+
+- Debug APK: produced by `.github/workflows/build-android-apk.yml` for testing.
+- Unsigned release App Bundle (AAB): manual workflow `.github/workflows/build-android-aab.yml`.
+- The release AAB is intentionally unsigned until a protected signing keystore and credentials are configured in GitHub Actions secrets. Do not commit keystores or passwords.
+- Play Store publication requires signing, store listing assets, privacy policy, and final device testing.
