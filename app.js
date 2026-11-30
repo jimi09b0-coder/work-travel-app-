@@ -575,7 +575,7 @@ async async function showJob(id) {
   panel.innerHTML = '<div class="empty-state" role="status">Chargement des détails de l’offre…</div>';
   try {
     const normalizedId = Number(id);
-    if (!Number.isFinite(normalizedId)) throw new Error("Identifiant de l’offre invalide.");
+    if (!Number.isSafeInteger(normalizedId) || normalizedId <= 0) throw new Error("Identifiant de l’offre invalide.");
     let j = jobs.find(x => Number(x.id) === normalizedId);
     if (!j) {
       const { data, error } = await supabase.from("jobs").select("*").eq("id", normalizedId).maybeSingle();
