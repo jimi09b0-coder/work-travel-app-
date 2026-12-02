@@ -1842,6 +1842,18 @@ function normalizeSmartText(value) {
   return String(value || "").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
 }
 
+let jobicySearchSequence = 0;
+
+function dedupeJobicyItems(items) {
+  const seen = new Set();
+  return (Array.isArray(items) ? items : []).filter(job => {
+    const key = String(job?.url || job?.id || [job?.jobTitle, job?.companyName, job?.jobGeo].join("|")).trim();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 async function searchJobicyJobs(query) {
   const jobsBox = $("jobs");
   const feedback = $("smartSearchFeedback");
@@ -1858,6 +1870,7 @@ async function searchJobicyJobs(query) {
   }
   const resultsBox = $("externalJobResults");
   if (!resultsBox) return;
+  const requestId = ++jobicySearchSequence;
   const keyword = String(query || "").trim();
   const selectedCountry = $("countryFilter")?.value?.trim() || "";
   const selectedCity = $("externalSearchLocation")?.value?.trim() || "";
@@ -1871,8 +1884,9 @@ async function searchJobicyJobs(query) {
     const data = await fetchJsonWithTimeout("https://jobicy.com/api/jobs?" + params.toString(), {
       method:"GET", headers:{Accept:"application/json"}, credentials:"omit", referrerPolicy:"no-referrer"
     }, 15000);
+    if (requestId !== jobicySearchSequence) return;
     if (data?.success === false) throw new Error(data.error || "Source indisponible");
-    let items = Array.isArray(data.jobs) ? data.jobs : [];
+    let items = dedupeJobicyItems(data.jobs);
     const normalizedQuery = normalizeSmartText(searchPhrase);
     const queryTerms = [...new Set(normalizedQuery.split(/\s+/).filter(Boolean))];
     const haystackFor = job => normalizeSmartText([job.jobTitle,job.companyName,job.jobIndustry,job.jobType,job.jobGeo,job.jobExcerpt].flat().join(" "));
@@ -1895,8 +1909,9 @@ async function searchJobicyJobs(query) {
         const nextData = await fetchJsonWithTimeout("https://jobicy.com/api/jobs?" + nextParams.toString(), {
           method:"GET", headers:{Accept:"application/json"}, credentials:"omit", referrerPolicy:"no-referrer"
         }, 15000);
+        if (requestId !== jobicySearchSequence) return;
         if (nextData?.success !== false && Array.isArray(nextData.jobs)) {
-          items = nextData.jobs;
+          items = dedupeJobicyItems([...items, ...nextData.jobs]);
           filtered = items.filter(matchesKeyword).sort((a,b) => relevanceScore(b) - relevanceScore(a));
         }
       } catch (pageError) {
@@ -1936,6 +1951,7 @@ async function searchJobicyJobs(query) {
     if (externalCount) externalCount.textContent = filtered.length + " offres";
     if (feedback) feedback.textContent = (partialMatches ? "Résultats partiels correspondant à certains mots de votre recherche. " : "") + filtered.length + " offre(s) à distance récupérée(s) depuis Jobicy. Les annonces sont externes et la candidature se fait sur leur site d’origine.";
   } catch (error) {
+    if (requestId !== jobicySearchSequence) return;
     resultsBox.innerHTML = '<div class="empty-state"><h3>La recherche externe est momentanément indisponible</h3><p>Vérifiez la connexion, puis réessayez ou ouvrez Indeed et LinkedIn.</p><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">Chercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">Chercher sur LinkedIn</button></div>';
     if (feedback) feedback.textContent = "Impossible de contacter le flux externe pour le moment.";
   }
