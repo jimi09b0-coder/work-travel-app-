@@ -59,3 +59,11 @@ test("offline cache has a version and core entry point", () => {
 test("client bundle does not contain a literal OpenAI secret key", () => {
   assert.doesNotMatch(app, /sk-[A-Za-z0-9_-]{20,}/);
 });
+
+test("external job portals open separately without replacing WorkWay", () => {
+  assert.match(app, /window\.open\(url, "_blank", "noopener,noreferrer"\)/);
+  assert.doesNotMatch(app, /window\.location\.assign\(url\)/);
+  for (const portal of ["Google", "Jooble", "Glassdoor", "RemoteOK", "WeWorkRemotely", "Wellfound", "Jobicy", "UNJobs", "ReliefWeb", "Devex", "JobBankCanada", "FranceTravail"]) {
+    assert.ok(app.includes(portal + ":"), "Missing external job portal: " + portal);
+  }
+});
