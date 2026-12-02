@@ -69,3 +69,13 @@ test("external job portals open separately without replacing WorkWay", () => {
     assert.ok(app.includes(portal + ":"), "Missing external job portal: " + portal);
   }
 });
+
+test("Android APK workflow prepares and verifies a complete build", async () => {
+  const workflow = await readFile(new URL("../.github/workflows/build-android-apk.yml", import.meta.url), "utf8");
+  for (const asset of ["index.html", "app.js", "style.css", "supabase-config.js", "manifest.webmanifest", "sw.js", "offline.html"]) {
+    assert.ok(workflow.includes(asset), "Android package is missing " + asset);
+  }
+  assert.match(workflow, /gradle\/actions\/setup-gradle@v4/);
+  assert.match(workflow, /assembleDebug --no-daemon/);
+  assert.match(workflow, /test -s android\/app\/build\/outputs\/apk\/debug\/app-debug\.apk/);
+});
