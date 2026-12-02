@@ -1,5 +1,6 @@
 const I18N = {
   fr: {
+    external_feed_eyebrow:"OPPORTUNITÉS EXTERNES", external_feed_title:"🌐 Offres à distance du monde entier", external_feed_loading:"Chargement…",
     nav_jobs:"Offres", nav_travel:"Voyage", nav_account:"Mon compte", mobile_home:"Accueil", mobile_search:"Recherche", mobile_favorites:"Favoris",
     hero_badge:"🌍 Monde entier • Emploi • Voyage", hero_title:"Travaillez partout dans le monde,\n", hero_text:"Explorez les opportunités internationales, préparez votre départ et suivez vos candidatures depuis un seul espace.", hero_cta:"🔎 Explorer les offres",
     world_eyebrow:"PORTÉE MONDIALE", world_title:"🌍 Une plateforme, le monde entier", world_text:"Explorez les possibilités de travail et préparez votre mobilité sur plusieurs continents.", region_africa:"🌍 Afrique", region_europe:"🇪🇺 Europe", region_americas:"🌎 Amériques", region_asia:"🌏 Asie", region_middleeast:"🕌 Moyen-Orient", region_oceania:"🌊 Océanie",
@@ -28,6 +29,7 @@ const I18N = {
     application_back:"← Retour à l’offre"
   },
   en: {
+    external_feed_eyebrow:"EXTERNAL OPPORTUNITIES", external_feed_title:"🌐 Worldwide remote jobs", external_feed_loading:"Loading…",
     nav_jobs:"Jobs", nav_travel:"Travel", nav_account:"My account", mobile_home:"Home", mobile_search:"Search", mobile_favorites:"Saved",
     hero_badge:"🌍 Worldwide • Jobs • Travel", hero_title:"Work anywhere in the world,", hero_text:"Explore international opportunities, prepare your move, and track applications in one place.", hero_cta:"🔎 Explore jobs",
     world_eyebrow:"GLOBAL REACH", world_title:"🌍 One platform, the whole world", world_text:"Explore work opportunities and prepare to move across continents.", region_africa:"🌍 Africa", region_europe:"🇪🇺 Europe", region_americas:"🌎 The Americas", region_asia:"🌏 Asia", region_middleeast:"🕌 Middle East", region_oceania:"🌊 Oceania",
@@ -56,6 +58,7 @@ const I18N = {
     application_back:"← Back to job"
   },
   ar: {
+    external_feed_eyebrow:"فرص خارجية", external_feed_title:"🌐 وظائف عن بُعد من مختلف أنحاء العالم", external_feed_loading:"جارٍ التحميل…",
     nav_jobs:"الوظائف", nav_travel:"السفر", nav_account:"حسابي", mobile_home:"الرئيسية", mobile_search:"البحث", mobile_favorites:"المفضلة",
     hero_badge:"🌍 العالم كله • العمل • السفر", hero_title:"اعمل وسافر حول العالم،", hero_text:"اكتشف فرص العمل الدولية، واستعد لرحلتك، وتابع طلبات التوظيف من مكان واحد.", hero_cta:"🔎 استكشف الوظائف",
     world_eyebrow:"انتشار عالمي", world_title:"🌍 منصة واحدة، والعالم كله أمامك", world_text:"استكشف فرص العمل وجهّز انتقالك بين مختلف قارات العالم.", region_africa:"🌍 أفريقيا", region_europe:"🇪🇺 أوروبا", region_americas:"🌎 الأمريكتان", region_asia:"🌏 آسيا", region_middleeast:"🕌 الشرق الأوسط", region_oceania:"🌊 أوقيانوسيا",
@@ -1849,8 +1852,9 @@ async function searchJobicyJobs(query) {
     feedBox.id = "externalJobsFeed";
     feedBox.className = "external-jobs-feed";
     feedBox.setAttribute("aria-label", "Offres d’emploi externes à distance");
-    feedBox.innerHTML = '<div class="panel-heading"><div><span class="eyebrow">OPPORTUNITÉS EXTERNES</span><h3>🌐 Offres à distance du monde entier</h3></div><span id="externalJobCount" class="match-score">Chargement…</span></div><div id="externalJobResults" aria-live="polite"></div>';
+    feedBox.innerHTML = '<div class="panel-heading"><div><span class="eyebrow" data-i18n="external_feed_eyebrow"></span><h3 data-i18n="external_feed_title"></h3></div><span id="externalJobCount" class="match-score" data-i18n="external_feed_loading"></span></div><div id="externalJobResults" aria-live="polite"></div>';
     jobsBox.insertAdjacentElement("afterend", feedBox);
+    applyLanguage(getLanguage());
   }
   const resultsBox = $("externalJobResults");
   if (!resultsBox) return;
