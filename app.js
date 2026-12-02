@@ -1842,12 +1842,23 @@ function normalizeSmartText(value) {
 async function searchJobicyJobs(query) {
   const jobsBox = $("jobs");
   const feedback = $("smartSearchFeedback");
+  if (!jobsBox) return;
+  let feedBox = $("externalJobsFeed");
+  if (!feedBox) {
+    feedBox = document.createElement("section");
+    feedBox.id = "externalJobsFeed";
+    feedBox.className = "external-jobs-feed";
+    feedBox.setAttribute("aria-label", "Offres d’emploi externes à distance");
+    feedBox.innerHTML = '<div class="panel-heading"><div><span class="eyebrow">OPPORTUNITÉS EXTERNES</span><h3>🌐 Offres à distance du monde entier</h3></div><span id="externalJobCount" class="match-score">Chargement…</span></div><div id="externalJobResults" aria-live="polite"></div>';
+    jobsBox.insertAdjacentElement("afterend", feedBox);
+  }
+  const resultsBox = $("externalJobResults");
+  if (!resultsBox) return;
   const keyword = String(query || "").trim();
   const selectedCountry = $("countryFilter")?.value?.trim() || "";
   const selectedCity = $("externalSearchLocation")?.value?.trim() || "";
   const searchPhrase = [keyword, selectedCity, selectedCountry].filter(Boolean).join(" ").trim();
-  if (!jobsBox) return;
-  jobsBox.innerHTML = '<div class="empty-state"><h3>Recherche d’offres à distance…</h3><p>Connexion au flux public Jobicy.</p></div>';
+  resultsBox.innerHTML = '<div class="empty-state"><h3>Recherche d’offres à distance…</h3><p>Connexion au flux public Jobicy.</p></div>';
   if (feedback) feedback.textContent = selectedCountry || selectedCity ? "Recherche des offres récentes en tenant compte de la localisation choisie…" : "Recherche des offres à distance publiées récemment…";
   try {
     // Fetch a broad recent feed and filter locally. Keyword/tag query parameters
@@ -1897,11 +1908,11 @@ async function searchJobicyJobs(query) {
       partialMatches = filtered.length > 0;
     }
     if (!filtered.length) {
-      jobsBox.innerHTML = '<div class="empty-state"><h3>Aucune offre à distance trouvée</h3><p>Le flux Jobicy ne contient pas de résultat récent pour cette recherche. Essayez un autre mot-clé ou poursuivez sur Indeed ou LinkedIn.</p><div class="empty-search-actions"><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">🔎 Rechercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">💼 Rechercher sur LinkedIn</button></div><p>Source : <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a></p></div>';
+      resultsBox.innerHTML = '<div class="empty-state"><h3>Aucune offre à distance trouvée</h3><p>Le flux Jobicy ne contient pas de résultat récent pour cette recherche. Essayez un autre mot-clé ou poursuivez sur Indeed ou LinkedIn.</p><div class="empty-search-actions"><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">🔎 Rechercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">💼 Rechercher sur LinkedIn</button></div><p>Source : <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a></p></div>';
       if (feedback) feedback.textContent = "Aucune offre correspondante dans le flux Jobicy. Essayez un mot-clé différent ou utilisez un site externe.";
       return;
     }
-    jobsBox.innerHTML = filtered.map(job => {
+    resultsBox.innerHTML = filtered.map(job => {
       const title = esc(job.jobTitle || "Offre à distance");
       const company = esc(job.companyName || "Employeur non précisé");
       const location = esc(job.jobGeo || "Localisation non précisée");
@@ -1917,10 +1928,11 @@ async function searchJobicyJobs(query) {
         (href ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Voir l’offre sur Jobicy ↗</a>' : '<a class="primary-button" href="https://www.google.com/search?q=' + encodeURIComponent(keyword + " " + location + " " + selectedCountry + " remote job") + '" target="_blank" rel="noopener noreferrer">Trouver une annonce similaire ↗</a>') +
         '<p class="job-source">Source : <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a>. La candidature se fait sur le site source.</p></article>';
     }).join("");
-    $("resultsCount").textContent = filtered.length + " offres externes";
+    const externalCount = $("externalJobCount");
+    if (externalCount) externalCount.textContent = filtered.length + " offres";
     if (feedback) feedback.textContent = (partialMatches ? "Résultats partiels correspondant à certains mots de votre recherche. " : "") + filtered.length + " offre(s) à distance récupérée(s) depuis Jobicy. Les annonces sont externes et la candidature se fait sur leur site d’origine.";
   } catch (error) {
-    jobsBox.innerHTML = '<div class="empty-state"><h3>La recherche externe est momentanément indisponible</h3><p>Vérifiez la connexion, puis réessayez ou ouvrez Indeed et LinkedIn.</p><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">Chercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">Chercher sur LinkedIn</button></div>';
+    resultsBox.innerHTML = '<div class="empty-state"><h3>La recherche externe est momentanément indisponible</h3><p>Vérifiez la connexion, puis réessayez ou ouvrez Indeed et LinkedIn.</p><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">Chercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">Chercher sur LinkedIn</button></div>';
     if (feedback) feedback.textContent = "Impossible de contacter le flux externe pour le moment.";
   }
 }
@@ -2225,10 +2237,11 @@ async function loadJobs() {
   renderPreferences();
   if (!jobs.length) {
     displayJobs([]);
-    await searchJobicyJobs("");
   } else {
     displayJobs();
   }
+  // Keep internal employer listings visible while showing a separate public remote-jobs feed.
+  await searchJobicyJobs("");
   await renderEmployerRequestPanel();
   renderSearchHistory();
 }
