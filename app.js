@@ -1855,10 +1855,10 @@ function dedupeJobicyItems(items) {
         const parsed = new URL(rawUrl);
         parsed.hash = "";
         parsed.search = "";
-        parsed.pathname = parsed.pathname.replace(/\\/+$/, "") || "/";
+        parsed.pathname = parsed.pathname.replace(/\/+$/, "") || "/";
         keys.push("url:" + parsed.toString().toLocaleLowerCase());
       } catch {
-        keys.push("url:" + rawUrl.split(/[?#]/)[0].replace(/\\/+$/, "").toLocaleLowerCase());
+        keys.push("url:" + rawUrl.split(/[?#]/)[0].replace(/\/+$/, "").toLocaleLowerCase());
       }
     }
     if (job.id !== undefined && job.id !== null && String(job.id).trim()) {
