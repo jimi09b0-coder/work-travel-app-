@@ -53,7 +53,8 @@ main,section,footer{visibility:visible;opacity:1}
 <nav class="navbar"><a class="logo" href="#" onclick="resetView();return false;">🌍 WorkWay <span class="brand-ai">SMART</span></a>
 <div class="nav-links"><a href="#offres" data-i18n="nav_jobs">Offres</a><a href="#voyage" data-i18n="nav_travel">Voyage</a><a href="#compte" onclick="if(window.openAccount){openAccount();return false;}" data-i18n="nav_account">Mon compte</a>
 <label class="language-switcher" aria-label="Language"><span>🌐</span><select id="languageSelect" onchange='var lang=this.value;try{if(typeof window.setLanguage==="function"){window.setLanguage(lang)}else{document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";console.error("WorkWay language module did not load")}}catch(error){console.error("WorkWay language switch failed:",error);document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.body.style.display="block";document.body.style.visibility="visible";document.body.style.opacity="1"}'><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select></label></div></nav>
-<div class="hero-content"><span class="badge" data-i18n="hero_badge">🌍 Monde entier • Emploi • Voyage</span><h1><span data-i18n="hero_title">Travaillez partout dans le monde,<br><span>préparez votre prochaine aventure.</span></span></h1><p data-i18n="hero_text">Explorez les opportunités internationales, préparez votre départ et organisez vos candidatures au même endroit.</p><a class="hero-button" href="#offres" data-i18n="hero_cta">🔎 Voir les offres</a></div>
+<div class="hero-content"><span class="badge" data-i18n="hero_badge">🌍 Monde entier • Emploi • Voyage</span><h1><span data-i18n="hero_title">Travaillez partout dans le monde,<br><span>préparez votre prochaine aventure.</span></span></h1><p data-i18n="hero_text">Explorez les opportunités internationales, préparez votre départ et organisez vos candidatures au même endroit.</p><a class="hero-button" href="#offres" data-i18n="hero_cta">🔎 Voir les offres</a>
+<a class="hero-button" href="#direct-steps" style="margin-inline-start:10px;background:#fff;color:#123b70;border:2px solid #d7e6ff" data-i18n="direct_steps_button">🧭 المراحل المباشرة</a></div>
 </header>
 <section class="feature-ribbon" aria-label="Fonctionnalités WorkWay">
   <article class="feature-tile"><span class="feature-icon">💼</span><div><strong data-i18n="feature_jobs_title">Emploi international</strong><small data-i18n="feature_jobs_text">Explorez les opportunités par pays</small></div></article>
@@ -66,6 +67,17 @@ main,section,footer{visibility:visible;opacity:1}
   <div class="world-regions" aria-label="Régions du monde">
     <span data-i18n="region_africa">🌍 Afrique</span><span data-i18n="region_europe">🇪🇺 Europe</span><span data-i18n="region_americas">🌎 Amériques</span><span data-i18n="region_asia">🌏 Asie</span><span data-i18n="region_middleeast">🕌 Moyen-Orient</span><span data-i18n="region_oceania">🌊 Océanie</span>
   </div>
+</section>
+
+<section id="direct-steps" dir="auto" aria-labelledby="directStepsTitle" style="max-width:1120px;margin:24px auto;padding:24px;background:#fff;border:1px solid #dbe5f2;border-radius:20px;box-shadow:0 8px 28px rgba(18,48,88,.08)">
+<div style="text-align:center;margin-bottom:18px"><span style="color:#1769e0;font-weight:800;letter-spacing:.08em">WORKWAY SMART • QUICK START</span><h2 id="directStepsTitle" style="margin:8px 0;color:#12345b">🧭 المراحل المباشرة لإنهاء رحلتك</h2><p style="margin:0;color:#52627a">اختر المرحلة للانتقال مباشرة إلى القسم المطلوب داخل التطبيق.</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
+<a href="#compte" style="display:block;padding:16px;border-radius:14px;background:#f1f6ff;color:#153b70;text-decoration:none"><strong>1. 👤 الحساب والملف</strong><p style="margin:7px 0 0">أكمل بياناتك وخبرتك وأضف السيرة الذاتية.</p></a>
+<a href="#offres" style="display:block;padding:16px;border-radius:14px;background:#f1f6ff;color:#153b70;text-decoration:none"><strong>2. 🔎 البحث عن وظيفة</strong><p style="margin:7px 0 0">اختر التخصص والدولة وابحث عن عرض مناسب.</p></a>
+<a href="#offres" style="display:block;padding:16px;border-radius:14px;background:#f1f6ff;color:#153b70;text-decoration:none"><strong>3. 📩 التقديم والمتابعة</strong><p style="margin:7px 0 0">راجع شروط الإعلان وقدّم وتابع حالة طلبك.</p></a>
+<a href="#voyage" style="display:block;padding:16px;border-radius:14px;background:#f1f6ff;color:#153b70;text-decoration:none"><strong>4. ✈️ السفر والتأشيرة</strong><p style="margin:7px 0 0">جهّز الوثائق وتحقق من الشروط الرسمية للوجهة.</p></a>
+<a href="#compte" style="display:block;padding:16px;border-radius:14px;background:#f1f6ff;color:#153b70;text-decoration:none"><strong>5. 📊 لوحة المتابعة</strong><p style="margin:7px 0 0">راجع ملفك والطلبات والعناصر المحفوظة.</p></a>
+</div><p style="margin:16px 0 0;padding:12px;border-radius:10px;background:#fff8e8;color:#76521a;font-size:14px">ملاحظة: استقبال المدفوعات واشتراكات المستخدمين مرحلة منفصلة؛ يجب أولاً تأكيد مزوّد دفع يقبل نشاطًا تجاريًا مسجلاً في الجزائر، ولا يكفي إنشاء زر دفع فقط.</p>
 </section>
 <main>
 <section class="smart-assistant" aria-labelledby="smartAssistantTitle">
