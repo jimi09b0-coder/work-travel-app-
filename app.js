@@ -2509,9 +2509,104 @@ window.__WORKWAY_MODULE_LOADED__ = true;
  beauty:{portals:['Google','Jooble','Glassdoor','FranceTravail'],label:"💇 التجميل والعناية",terms:["حلاق","تجميل","مصفف شعر","عناية شخصية"]},
  fishing:{portals:['Google','Jooble','Glassdoor','JobBankCanada'],label:"🐟 الصيد البحري",terms:["عامل صيد","بحار","معالجة الأسماك","عامل ميناء"]},
  maintenance:{portals:['Google','Jooble','Glassdoor','JobBankCanada'],label:"🔧 الصيانة والحرف",terms:["ميكانيكي","فني صيانة","نجار","إصلاح أجهزة","عامل ورشة"]}
-};let activeSectorTerm="";const hub=document.getElementById("workSectorHub");if(!hub)return;hub.addEventListener("click",function(e){const card=e.target.closest("[data-work-sector]");if(card){const data=sectors[card.dataset.workSector];if(!data)return;const panel=document.getElementById("sectorSpecialties");panel.hidden=false;panel.dataset.sectorKey=card.dataset.workSector;document.getElementById("sectorSpecialtyTitle").textContent=data.label+" — اختر التخصص";translateSectorHub(getLanguage());const list=document.getElementById("sectorSpecialtyChips");list.replaceChildren();data.terms.forEach(function(term){const b=document.createElement("button");b.type="button";b.className="sector-chip";b.textContent=term;b.addEventListener("click",function(){activeSectorTerm=term;const input=document.getElementById("search");if(input)input.value=term;const smart=document.getElementById("smartSearchInput");if(smart)smart.value=term;const ext=document.getElementById("externalSearchQuery");if(ext)ext.value=term;if(typeof window.runSmartSearch==="function")window.runSmartSearch(term);else if(typeof window.searchJobs==="function")window.searchJobs(true);document.getElementById("offres")?.scrollIntoView({behavior:"smooth",block:"start"});});list.appendChild(b);});const portalWrap=document.createElement("div");portalWrap.className="sector-portals";const portalCopy={ar:["🌐 مواقع البحث حسب المجال","روابط مباشرة للبحث عن هذا التخصص"],fr:["🌐 Sites d’emploi par secteur","Liens de recherche pour cette spécialité"],en:["🌐 Job sites for this sector","Direct search links for this specialty"]};const portalText=portalCopy[getLanguage()]||portalCopy.fr;portalWrap.innerHTML='<h4>'+portalText[0]+'</h4><p>'+portalText[1]+'</p>';const portalList=document.createElement("div");portalList.className="sector-chip-list";data.portals.forEach(function(source){const pb=document.createElement("button");pb.type="button";pb.className="sector-chip sector-portal-button";pb.textContent=source;pb.addEventListener("click",function(){const selected=activeSectorTerm||data.terms[0];const q=document.getElementById("externalSearchQuery");if(q)q.value=selected;const basic=document.getElementById("search");if(basic)basic.value=selected;const smart=document.getElementById("smartSearchInput");if(smart)smart.value=selected;if(typeof window.openGlobalJobPortal==="function")window.openGlobalJobPortal(source);else alert("روابط البحث ستتوفر بعد تحميل التطبيق.");});portalList.appendChild(pb);});portalWrap.appendChild(portalList);const oldPortals=panel.querySelector(".sector-portals");if(oldPortals)oldPortals.remove();panel.appendChild(portalWrap);panel.scrollIntoView({behavior:"smooth",block:"nearest"});return;}if(e.target.closest("#sectorClose"))document.getElementById("sectorSpecialties").hidden=true;});})();
+};
+const sectorTermTranslations={
+"عامل زراعي":{ar:"عامل زراعي",fr:"ouvrier agricole",en:"farm worker"},
+"حصاد":{ar:"حصاد",fr:"récolte agricole",en:"harvest worker"},
+"قطف الفواكه":{ar:"قطف الفواكه",fr:"cueilleur de fruits",en:"fruit picker"},
+"مزارع":{ar:"مزارع",fr:"agriculteur",en:"farmer"},
+"تربية المواشي":{ar:"تربية المواشي",fr:"élevage",en:"livestock worker"},
+"دواجن":{ar:"دواجن",fr:"élevage de volailles",en:"poultry worker"},
+"سائق جرار":{ar:"سائق جرار",fr:"conducteur de tracteur",en:"tractor driver"},
+"بيوت محمية":{ar:"بيوت محمية",fr:"serres agricoles",en:"greenhouse worker"},
+"الري والسقي":{ar:"الري والسقي",fr:"irrigation agricole",en:"irrigation worker"},
+"فرز وتعبئة":{ar:"فرز وتعبئة",fr:"tri et conditionnement",en:"sorting and packing"},
+"بستان":{ar:"بستان",fr:"jardinier",en:"orchard worker"},
+"مساعد زراعي":{ar:"مساعد زراعي",fr:"assistant agricole",en:"farm assistant"},
+"استقبال فندق":{ar:"استقبال فندق",fr:"réceptionniste d’hôtel",en:"hotel receptionist"},
+"Housekeeping":{ar:"Housekeeping",fr:"femme/valet de chambre",en:"housekeeper"},
+"عامل غرف":{ar:"عامل غرف",fr:"employé d’étage",en:"room attendant"},
+"مدير فندق":{ar:"مدير فندق",fr:"directeur d’hôtel",en:"hotel manager"},
+"حارس فندق":{ar:"حارس فندق",fr:"veilleur de nuit",en:"hotel night auditor"},
+"Concierge":{ar:"Concierge",fr:"concierge d’hôtel",en:"hotel concierge"},
+"صيانة فندق":{ar:"صيانة فندق",fr:"maintenance hôtelière",en:"hotel maintenance"},
+"Chef de rang":{ar:"Chef de rang",fr:"chef de rang",en:"head waiter"},
+"نادل":{ar:"نادل",fr:"serveur",en:"waiter"},
+"طباخ":{ar:"طباخ",fr:"cuisinier",en:"cook"},
+"Chef":{ar:"Chef",fr:"chef cuisinier",en:"head chef"},
+"مساعد مطبخ":{ar:"مساعد مطبخ",fr:"commis de cuisine",en:"kitchen assistant"},
+"غسيل الصحون":{ar:"غسيل الصحون",fr:"plongeur",en:"dishwasher"},
+"خباز":{ar:"خباز",fr:"boulanger",en:"baker"},
+"Barista":{ar:"Barista",fr:"barista",en:"barista"},
+"عامل بناء":{ar:"عامل بناء",fr:"ouvrier du bâtiment",en:"construction worker"},
+"كهربائي":{ar:"كهربائي",fr:"électricien",en:"electrician"},
+"لحام":{ar:"لحام",fr:"soudeur",en:"welder"},
+"سباك":{ar:"سباك",fr:"plombier",en:"plumber"},
+"دهان":{ar:"دهان",fr:"peintre en bâtiment",en:"painter"},
+"نجار":{ar:"نجار",fr:"menuisier",en:"carpenter"},
+"عامل خرسانة":{ar:"عامل خرسانة",fr:"coffreur",en:"concrete worker"},
+"صيانة":{ar:"صيانة",fr:"technicien de maintenance",en:"maintenance worker"},
+"سائق شاحنة":{ar:"سائق شاحنة",fr:"chauffeur poids lourd",en:"truck driver"},
+"سائق حافلة":{ar:"سائق حافلة",fr:"chauffeur de bus",en:"bus driver"},
+"سائق توصيل":{ar:"سائق توصيل",fr:"livreur",en:"delivery driver"},
+"سائق خاص":{ar:"سائق خاص",fr:"chauffeur privé",en:"private driver"},
+"عامل مخازن":{ar:"عامل مخازن",fr:"agent de magasin",en:"warehouse worker"},
+"لوجستيك":{ar:"لوجستيك",fr:"logistique",en:"logistics"},
+"مبرمج":{ar:"مبرمج",fr:"développeur",en:"software developer"},
+"دعم فني":{ar:"دعم فني",fr:"support technique",en:"IT support"},
+"شبكات":{ar:"شبكات",fr:"administrateur réseau",en:"network technician"},
+"تطوير ويب":{ar:"تطوير ويب",fr:"développeur web",en:"web developer"},
+"اختبار برمجيات":{ar:"اختبار برمجيات",fr:"testeur logiciel",en:"software tester"},
+"ذكاء اصطناعي":{ar:"ذكاء اصطناعي",fr:"intelligence artificielle",en:"AI specialist"},
+"ممرض":{ar:"ممرض",fr:"infirmier",en:"nurse"},
+"مساعد طبي":{ar:"مساعد طبي",fr:"assistant médical",en:"medical assistant"},
+"رعاية كبار السن":{ar:"رعاية كبار السن",fr:"aide aux personnes âgées",en:"elderly care worker"},
+"مساعد رعاية":{ar:"مساعد رعاية",fr:"aide-soignant",en:"care assistant"},
+"مخبري":{ar:"مخبري",fr:"technicien de laboratoire",en:"lab technician"},
+"عامل تنظيف":{ar:"عامل تنظيف",fr:"agent de nettoyage",en:"cleaner"},
+"تنظيف فنادق":{ar:"تنظيف فنادق",fr:"nettoyage hôtelier",en:"hotel cleaner"},
+"تنظيف مكاتب":{ar:"تنظيف مكاتب",fr:"nettoyage de bureaux",en:"office cleaner"},
+"عامل مرافق":{ar:"عامل مرافق",fr:"agent de services généraux",en:"facilities worker"},
+"غسيل وكي":{ar:"غسيل وكي",fr:"blanchisserie et repassage",en:"laundry attendant"},
+"عامل إنتاج":{ar:"عامل إنتاج",fr:"agent de production",en:"production worker"},
+"عامل مخزن":{ar:"عامل مخزن",fr:"magasinier",en:"stockroom worker"},
+"تعبئة":{ar:"تعبئة",fr:"conditionnement",en:"packing operative"},
+"مراقبة جودة":{ar:"مراقبة جودة",fr:"contrôle qualité",en:"quality control"},
+"مشغل آلة":{ar:"مشغل آلة",fr:"conducteur de machine",en:"machine operator"},
+"محاسب":{ar:"محاسب",fr:"comptable",en:"accountant"},
+"مساعد إداري":{ar:"مساعد إداري",fr:"assistant administratif",en:"administrative assistant"},
+"سكرتير":{ar:"سكرتير",fr:"secrétaire",en:"secretary"},
+"موارد بشرية":{ar:"موارد بشرية",fr:"ressources humaines",en:"human resources"},
+"خدمة زبائن":{ar:"خدمة زبائن",fr:"service client",en:"customer service"},
+"بائع":{ar:"بائع",fr:"vendeur",en:"sales assistant"},
+"موظف متجر":{ar:"موظف متجر",fr:"employé de magasin",en:"store associate"},
+"كاشير":{ar:"كاشير",fr:"caissier",en:"cashier"},
+"مندوب مبيعات":{ar:"مندوب مبيعات",fr:"commercial",en:"sales representative"},
+"معلم":{ar:"معلم",fr:"enseignant",en:"teacher"},
+"مدرس لغة":{ar:"مدرس لغة",fr:"professeur de langues",en:"language teacher"},
+"مدرب":{ar:"مدرب",fr:"formateur",en:"trainer"},
+"مساعد تربوي":{ar:"مساعد تربوي",fr:"assistant éducatif",en:"teaching assistant"},
+"حارس أمن":{ar:"حارس أمن",fr:"agent de sécurité",en:"security guard"},
+"مراقب":{ar:"مراقب",fr:"agent de surveillance",en:"security monitor"},
+"أمن مواقع":{ar:"أمن مواقع",fr:"sécurité de chantier",en:"site security"},
+"استقبال أمني":{ar:"استقبال أمني",fr:"accueil et sécurité",en:"security receptionist"},
+"حلاق":{ar:"حلاق",fr:"coiffeur",en:"barber"},
+"تجميل":{ar:"تجميل",fr:"esthétique",en:"beautician"},
+"مصفف شعر":{ar:"مصفف شعر",fr:"coiffeur styliste",en:"hair stylist"},
+"عناية شخصية":{ar:"عناية شخصية",fr:"soins personnels",en:"personal care assistant"},
+"عامل صيد":{ar:"عامل صيد",fr:"ouvrier de pêche",en:"fishing worker"},
+"بحار":{ar:"بحار",fr:"marin",en:"seafarer"},
+"معالجة الأسماك":{ar:"معالجة الأسماك",fr:"transformation du poisson",en:"fish processor"},
+"عامل ميناء":{ar:"عامل ميناء",fr:"docker",en:"port worker"},
+"ميكانيكي":{ar:"ميكانيكي",fr:"mécanicien",en:"mechanic"},
+"فني صيانة":{ar:"فني صيانة",fr:"technicien de maintenance",en:"maintenance technician"},
+"إصلاح أجهزة":{ar:"إصلاح أجهزة",fr:"réparateur d’appareils",en:"appliance repair technician"},
+"عامل ورشة":{ar:"عامل ورشة",fr:"ouvrier d’atelier",en:"workshop operative"}
+};
+function localizeSectorTerm(term,lang){return sectorTermTranslations[term]?.[lang]||term;}
+let activeSectorTerm="",activeSectorBaseTerm="";const hub=document.getElementById("workSectorHub");if(!hub)return;hub.addEventListener("click",function(e){const card=e.target.closest("[data-work-sector]");if(card){const data=sectors[card.dataset.workSector];if(!data)return;const panel=document.getElementById("sectorSpecialties");panel.hidden=false;panel.dataset.sectorKey=card.dataset.workSector;document.getElementById("sectorSpecialtyTitle").textContent=data.label+" — اختر التخصص";translateSectorHub(getLanguage());const list=document.getElementById("sectorSpecialtyChips");list.replaceChildren();data.terms.forEach(function(term){const b=document.createElement("button");b.type="button";b.className="sector-chip";b.dataset.baseTerm=term;b.dataset.searchTerm=localizeSectorTerm(term,getLanguage());b.textContent=localizeSectorTerm(term,getLanguage());b.addEventListener("click",function(){activeSectorBaseTerm=b.dataset.baseTerm;activeSectorTerm=localizeSectorTerm(activeSectorBaseTerm,getLanguage());const input=document.getElementById("search");if(input)input.value=activeSectorTerm;const smart=document.getElementById("smartSearchInput");if(smart)smart.value=activeSectorTerm;const ext=document.getElementById("externalSearchQuery");if(ext)ext.value=activeSectorTerm;if(typeof window.runSmartSearch==="function")window.runSmartSearch(activeSectorTerm);else if(typeof window.searchJobs==="function")window.searchJobs(true);document.getElementById("offres")?.scrollIntoView({behavior:"smooth",block:"start"});});list.appendChild(b);});const portalWrap=document.createElement("div");portalWrap.className="sector-portals";const portalCopy={ar:["🌐 مواقع البحث حسب المجال","روابط مباشرة للبحث عن هذا التخصص"],fr:["🌐 Sites d’emploi par secteur","Liens de recherche pour cette spécialité"],en:["🌐 Job sites for this sector","Direct search links for this specialty"]};const portalText=portalCopy[getLanguage()]||portalCopy.fr;portalWrap.innerHTML='<h4>'+portalText[0]+'</h4><p>'+portalText[1]+'</p>';const portalList=document.createElement("div");portalList.className="sector-chip-list";data.portals.forEach(function(source){const pb=document.createElement("button");pb.type="button";pb.className="sector-chip sector-portal-button";pb.textContent=source;pb.addEventListener("click",function(){const selected=activeSectorBaseTerm?localizeSectorTerm(activeSectorBaseTerm,getLanguage()):localizeSectorTerm(data.terms[0],getLanguage());const q=document.getElementById("externalSearchQuery");if(q)q.value=selected;const basic=document.getElementById("search");if(basic)basic.value=selected;const smart=document.getElementById("smartSearchInput");if(smart)smart.value=selected;if(typeof window.openGlobalJobPortal==="function")window.openGlobalJobPortal(source);else alert("روابط البحث ستتوفر بعد تحميل التطبيق.");});portalList.appendChild(pb);});portalWrap.appendChild(portalList);const oldPortals=panel.querySelector(".sector-portals");if(oldPortals)oldPortals.remove();panel.appendChild(portalWrap);panel.scrollIntoView({behavior:"smooth",block:"nearest"});return;}if(e.target.closest("#sectorClose"))document.getElementById("sectorSpecialties").hidden=true;});})();
 
-// Localize the sector hub without changing search keywords (Arabic terms remain search aliases).
+// Localize sector labels and specialty search terms for Arabic, French and English.
 function translateSectorHub(lang){
   const copy={
     ar:{title:"اختر مجال عملك",intro:"كل مجال له واجهة وتخصصات خاصة لتسهيل البحث عن الوظائف.",eyebrow:"العمل حسب التخصص",cardNotes:["حصاد · مزارع · مواشي · جرارات","استقبال · غرف · حجوزات · إدارة","طباخ · نادل · Chef de rang","بناء · كهرباء · لحام · صيانة","سائق · شاحنات · توصيل · مخازن","برمجة · دعم · شبكات · AI","تمريض · رعاية · مساعد طبي","تنظيف · مرافق · غسيل","إنتاج · تعبئة · جودة · مخازن","مكاتب · محاسبة · موارد بشرية","متاجر · بيع · خدمة الزبائن","تعليم · تدريب · تدريس لغات","حراسة · مراقبة · أمن مواقع","حلاقة · تجميل · عناية شخصية","صيد · موانئ · معالجة السمك","ميكانيك · إصلاح · نجارة"],labels:["الفلاحة والزراعة","الفنادق والضيافة","المطاعم والمطبخ","البناء والأشغال","النقل والسياقة","التقنية والإعلام الآلي","الصحة والرعاية","التنظيف والخدمات","المصانع والإنتاج","الإدارة والمالية","التجارة والمبيعات","التعليم والتدريب","الأمن والحراسة","التجميل والعناية","الصيد البحري","الصيانة والحرف"],specialty:"اختر التخصص",choose:"اختر تخصصًا لبدء البحث.",close:"إغلاق"},
@@ -2522,5 +2617,7 @@ function translateSectorHub(lang){
   const title=hub.querySelector("#sectorHubTitle"), intro=hub.querySelector(".sector-hub-head p"), eyebrow=hub.querySelector(".sector-hub-head .eyebrow");
   if(title)title.textContent=d.title; if(intro)intro.textContent=d.intro; if(eyebrow)eyebrow.textContent=d.eyebrow;
   hub.querySelectorAll("[data-work-sector]").forEach((card,i)=>{const label=card.querySelector("strong"),note=card.querySelector(".sector-card-note");if(label&&d.labels[i])label.textContent=d.labels[i];if(note&&d.cardNotes[i])note.textContent=d.cardNotes[i];});
-  const panel=hub.querySelector("#sectorSpecialties"),heading=hub.querySelector("#sectorSpecialtyTitle"),prompt=panel?.querySelector("p"),close=hub.querySelector("#sectorClose");if(heading&&panel.dataset.sectorKey){const keys=["agriculture","hotel","restaurant","construction","transport","it","health","cleaning","factory","admin","retail","education","security","beauty","fishing","maintenance"];const idx=keys.indexOf(panel.dataset.sectorKey);heading.textContent=(idx>=0?d.labels[idx]:panel.dataset.sectorKey)+" — "+d.specialty;}if(prompt)prompt.textContent=d.choose;if(close)close.setAttribute("aria-label",d.close);
+  const panel=hub.querySelector("#sectorSpecialties"),heading=hub.querySelector("#sectorSpecialtyTitle"),prompt=panel?.querySelector("p"),close=hub.querySelector("#sectorClose");
+  panel?.querySelectorAll("#sectorSpecialtyChips .sector-chip:not(.sector-portal-button)").forEach(chip=>{const base=chip.dataset.baseTerm;if(base){chip.textContent=localizeSectorTerm(base,lang);chip.dataset.searchTerm=localizeSectorTerm(base,lang);}});
+if(heading&&panel.dataset.sectorKey){const keys=["agriculture","hotel","restaurant","construction","transport","it","health","cleaning","factory","admin","retail","education","security","beauty","fishing","maintenance"];const idx=keys.indexOf(panel.dataset.sectorKey);heading.textContent=(idx>=0?d.labels[idx]:panel.dataset.sectorKey)+" — "+d.specialty;}if(prompt)prompt.textContent=d.choose;if(close)close.setAttribute("aria-label",d.close);
 }
