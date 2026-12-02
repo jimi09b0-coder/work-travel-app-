@@ -2476,7 +2476,9 @@ function openGlobalJobPortal(source) {
   };
   const url=urls[source];
   if(!url){alert("مصدر البحث غير معروف.");return;}
-  window.location.assign(url);
+  // Keep the WorkWay session open while the user compares external job sources.
+  // This function is called from a direct user click, so opening a new tab is permitted.
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 window.openGlobalJobPortal = openGlobalJobPortal;
 
