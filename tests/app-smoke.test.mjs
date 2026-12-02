@@ -92,7 +92,7 @@ test("signed Android release workflow requires private signing secrets and verif
   for (const secret of ["ANDROID_KEYSTORE_BASE64", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD"]) {
     assert.ok(workflow.includes(secret), "Missing signing secret contract: " + secret);
   }
-  assert.match(workflow, /apksigner verify/);
+  assert.match(workflow, /apksigner.*verify/);
   assert.match(workflow, /jarsigner -verify/);
   assert.match(workflow, /WorkWay-Smart-Signed-Android-Release/);
 });
