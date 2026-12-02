@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const [html, app, sw] = await Promise.all([
+  readFile(new URL("../index.html", import.meta.url), "utf8"),
+  readFile(new URL("../app.js", import.meta.url), "utf8"),
+  readFile(new URL("../sw.js", import.meta.url), "utf8")
+]);
+
+test("main app entry point and primary sections exist", () => {
+  assert.match(html, /<script type="module" src="app\.js\?v=/);
+  for (const id of ["home", "offres", "voyage", "compte"]) {
+    assert.ok(html.includes('id="' + id + '"'), "Missing main section: " + id);
+  }
+});
+
+test("mobile navigation targets existing app sections", () => {
+  assert.match(html, /class="mobile-app-nav"/);
+  for (const target of ['href="#home"', 'href="#offres"', 'href="#voyage"', 'href="#compte"']) {
+    assert.ok(html.includes(target), "Missing mobile navigation target: " + target);
+  }
+});
+
+test("guided steps are translated into Arabic, French and English", () => {
+  for (const key of [
+    "direct_steps_title", "direct_step_account", "direct_step_jobs",
+    "direct_step_apply", "direct_step_travel", "direct_step_dashboard"
+  ]) {
+    const occurrences = app.split(key + ":").length - 1;
+    assert.equal(occurrences, 3, key + " should have one translation per language");
+    assert.ok(html.includes('data-i18n="' + key + '"'), "Missing UI binding for " + key);
+  }
+});
+
+test("core interactive features are present", () => {
+  for (const marker of [
+    "function toggleFavoritesOnly", "function toggleFavorite",
+    "function openApplicationForm", "function renderDashboard",
+    "function translateSectorHub", "workwayAskAssistant"
+  ]) {
+    assert.ok(app.includes(marker), "Missing core feature: " + marker);
+  }
+});
+
+test("assistant UI has accessible controls", () => {
+  for (const id of ["wwHelpRoot", "wwHelpPanel", "wwHelpForm", "wwHelpInput", "wwHelpMessages"]) {
+    assert.ok(html.includes('id="' + id + '"'), "Missing assistant element: " + id);
+  }
+  assert.match(html, /aria-live="polite"/);
+});
+
+test("offline cache has a version and core entry point", () => {
+  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v\d+["']/);
+  assert.match(sw, /"\.\/index\.html"/);
+  assert.match(sw, /"\.\/app\.js"/);
+});
+
+test("client bundle does not contain a literal OpenAI secret key", () => {
+  assert.doesNotMatch(app, /sk-[A-Za-z0-9_-]{20,}/);
+});
