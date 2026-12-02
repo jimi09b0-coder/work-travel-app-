@@ -79,3 +79,10 @@ test("Android APK workflow prepares and verifies a complete build", async () => 
   assert.match(workflow, /assembleDebug --no-daemon/);
   assert.match(workflow, /test -s android\/app\/build\/outputs\/apk\/debug\/app-debug\.apk/);
 });
+
+test("sector specialty searches are localized for Arabic, French and English", () => {
+  assert.match(app, /"عامل زراعي":\{ar:"عامل زراعي",fr:"ouvrier agricole",en:"farm worker"\}/);
+  assert.match(app, /"Chef de rang":\{ar:"Chef de rang",fr:"chef de rang",en:"head waiter"\}/);
+  assert.match(app, /function localizeSectorTerm\(term,lang\)/);
+  assert.match(app, /activeSectorBaseTerm\?localizeSectorTerm\(activeSectorBaseTerm,getLanguage\(\)\)/);
+});
