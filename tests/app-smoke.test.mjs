@@ -103,5 +103,9 @@ test("external job search ignores stale responses and removes duplicate listings
   assert.match(app, /const requestId = \+\+jobicySearchSequence/);
   assert.ok((app.match(/if \(requestId !== jobicySearchSequence\) return;/g) || []).length >= 3);
   assert.match(app, /function dedupeJobicyItems\(items\)/);
+  assert.match(app, /parsed\.search = ""/);
+  assert.match(app, /parsed\.hash = ""/);
+  assert.match(app, /keys\.some\(key => seen\.has\(key\)\)/);
+  assert.match(app, /job:" \+ identity/);
   assert.match(app, /dedupeJobicyItems\(\[\.\.\.items, \.\.\.nextData\.jobs\]\)/);
 });
