@@ -96,3 +96,12 @@ test("signed Android release workflow requires private signing secrets and verif
   assert.match(workflow, /jarsigner -verify/);
   assert.match(workflow, /WorkWay-Smart-Signed-Android-Release/);
 });
+
+
+test("external job search ignores stale responses and removes duplicate listings", () => {
+  assert.match(app, /let jobicySearchSequence = 0/);
+  assert.match(app, /const requestId = \+\+jobicySearchSequence/);
+  assert.ok((app.match(/if \(requestId !== jobicySearchSequence\) return;/g) || []).length >= 3);
+  assert.match(app, /function dedupeJobicyItems\(items\)/);
+  assert.match(app, /dedupeJobicyItems\(\[\.\.\.items, \.\.\.nextData\.jobs\]\)/);
+});
