@@ -1847,9 +1847,29 @@ let jobicySearchSequence = 0;
 function dedupeJobicyItems(items) {
   const seen = new Set();
   return (Array.isArray(items) ? items : []).filter(job => {
-    const key = String(job?.url || job?.id || [job?.jobTitle, job?.companyName, job?.jobGeo].join("|")).trim();
-    if (!key || seen.has(key)) return false;
-    seen.add(key);
+    if (!job || typeof job !== "object") return false;
+    const keys = [];
+    const rawUrl = String(job.url || "").trim();
+    if (rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        parsed.hash = "";
+        parsed.search = "";
+        parsed.pathname = parsed.pathname.replace(/\\/+$/, "") || "/";
+        keys.push("url:" + parsed.toString().toLocaleLowerCase());
+      } catch {
+        keys.push("url:" + rawUrl.split(/[?#]/)[0].replace(/\\/+$/, "").toLocaleLowerCase());
+      }
+    }
+    if (job.id !== undefined && job.id !== null && String(job.id).trim()) {
+      keys.push("id:" + String(job.id).trim().toLocaleLowerCase());
+    }
+    const identity = normalizeSmartText([
+      job.jobTitle, job.companyName, job.jobGeo
+    ].filter(Boolean).join("|"));
+    if (identity) keys.push("job:" + identity);
+    if (!keys.length || keys.some(key => seen.has(key))) return false;
+    keys.forEach(key => seen.add(key));
     return true;
   });
 }
