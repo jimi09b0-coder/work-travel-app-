@@ -98,6 +98,17 @@ test("signed Android release workflow requires private signing secrets and verif
 });
 
 
+test("company conversations are fetched by participant pair, not from a global message slice", () => {
+  const start = app.indexOf("async function openCompanyThread(peerId)");
+  const end = app.indexOf("\nasync function hasApplied", start);
+  assert.ok(start >= 0 && end > start, "Company conversation handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /\.or\(conversationFilter\)/);
+  assert.match(handler, /and\(sender_id\.eq\./);
+  assert.match(handler, /\.is\('read_at',null\)/);
+  assert.doesNotMatch(handler, /\.limit\(300\)/);
+});
+
 test("external job search ignores stale responses and removes duplicate listings", () => {
   assert.match(app, /let jobicySearchSequence = 0/);
   assert.match(app, /const requestId = \+\+jobicySearchSequence/);
