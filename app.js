@@ -631,12 +631,55 @@ async function showCompanyProfile(userId) {
       </div>
       ${company.company_description ? `<section class="company-page-section"><h3>À propos</h3><p>${esc(company.company_description)}</p></section>` : ""}
       <div class="company-links">${safeExternalUrl(company.company_website) ? `<a href="${esc(safeExternalUrl(company.company_website))}" target="_blank" rel="noopener noreferrer">🌐 Site web</a>` : ""}${company.company_phone ? `<span>📞 ${esc(company.company_phone)}</span>` : ""}${company.company_email ? `<span>✉️ ${esc(company.company_email)}</span>` : ""}</div>
+      <div class="account-actions"><button type="button" onclick="openCompanyMessageForm('${esc(userId)}')">✉️ Contacter cette entreprise</button><button type="button" class="back-button" onclick="openCompanyInbox()">📥 Ma messagerie</button></div>
       <section class="company-page-section"><div class="panel-heading"><div><span class="eyebrow">OPPORTUNITÉS</span><h3>💼 Offres de cette entreprise</h3></div><span>${companyJobs.length} offre(s)</span></div>
         <div class="similar-jobs">${companyJobs.map(j=>`<button class="similar-job" onclick="showJob(${j.id})"><strong>${esc(j.title)}</strong><span>📍 ${esc(j.city)}, ${esc(j.country)}</span><small>${esc(j.type)} · ${esc(j.contract)}</small></button>`).join("") || '<p class="small-note">Aucune offre publiée actuellement.</p>'}</div>
       </section>
       <button onclick="resetView()" class="back-button">← Retour aux offres</button>
     </article>`;
   $("offres").scrollIntoView({behavior:"smooth"});
+}
+async function openCompanyMessageForm(companyUserId) {
+  const viewer = await currentUser();
+  if (!viewer) return renderAuth('login');
+  if (!companyUserId || companyUserId === viewer.id) return;
+  const page = document.querySelector('.company-page');
+  if (!page) return;
+  let panel = document.getElementById('companyMessagePanel');
+  if (!panel) { panel = document.createElement('section'); panel.id = 'companyMessagePanel'; panel.className = 'company-page-section'; page.insertBefore(panel, page.firstChild); }
+  panel.innerHTML = '<h3>✉️ Contacter cette entreprise</h3><form id="companyMessageForm" class="application-form"><label for="companyMessageBody">Votre message professionnel</label><textarea id="companyMessageBody" rows="5" maxlength="4000" required></textarea><button type="submit">Envoyer le message</button><p id="companyMessageStatus" class="small-note" role="status"></p></form>';
+  panel.scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('companyMessageForm').addEventListener('submit', async function(event) {
+    event.preventDefault(); const body = document.getElementById('companyMessageBody').value.trim(); const status = document.getElementById('companyMessageStatus'); const button = event.currentTarget.querySelector('button');
+    if (body.length < 2 || body.length > 4000) return; button.disabled = true; status.textContent = 'Envoi en cours…';
+    try { const result = await supabase.from('company_messages').insert({sender_id:viewer.id,recipient_id:companyUserId,body:body}); if (result.error) throw result.error; document.getElementById('companyMessageBody').value = ''; status.textContent = 'Message envoyé. Vous pouvez suivre la réponse dans votre messagerie.'; }
+    catch (error) { console.error('WorkWay messaging:',error); status.textContent = 'Échec de l’envoi. Vérifiez votre connexion puis réessayez.'; }
+    finally { if (button.isConnected) button.disabled = false; }
+  });
+}
+
+async function openCompanyInbox() {
+  const viewer = await currentUser(); if (!viewer) return renderAuth('login');
+  const result = await supabase.from('company_messages').select('id,sender_id,recipient_id,body,created_at,read_at').order('created_at',{ascending:false}).limit(200);
+  if (result.error) return alert('Impossible de charger les messages: ' + result.error.message);
+  const latest = new Map(); (result.data || []).forEach(function(m) { const peer = m.sender_id === viewer.id ? m.recipient_id : m.sender_id; if (!latest.has(peer)) latest.set(peer,m); });
+  const rows = Array.from(latest.entries()).map(function(pair) { const peer = pair[0], m = pair[1]; const preview = m.body.length > 140 ? m.body.slice(0,140) + '…' : m.body; return '<button type="button" class="similar-job" onclick="openCompanyThread(' + JSON.stringify(peer) + ')"><strong>Conversation · ' + esc(peer.slice(0,8)) + '</strong><span>' + esc(preview) + '</span><small>' + esc(new Date(m.created_at).toLocaleString()) + '</small></button>'; }).join('');
+  const container = $('jobs'); if (!container) return;
+  container.innerHTML = '<section class="company-page"><h2>✉️ Messagerie professionnelle</h2><p class="small-note">Échangez directement avec les entreprises et les candidats.</p><div class="similar-jobs">' + (rows || '<p class="small-note">Aucun message pour le moment. Ouvrez le profil d’une entreprise pour la contacter.</p>') + '</div><button type="button" class="back-button" onclick="resetView()">Retour aux offres</button></section>';
+  $('offres').scrollIntoView({behavior:'smooth'});
+}
+
+async function openCompanyThread(peerId) {
+  const viewer = await currentUser(); if (!viewer) return renderAuth('login');
+  const result = await supabase.from('company_messages').select('id,sender_id,recipient_id,body,created_at,read_at').order('created_at',{ascending:true}).limit(300);
+  if (result.error) return alert('Impossible de charger la conversation: ' + result.error.message);
+  const thread = (result.data || []).filter(function(m) { return (m.sender_id === viewer.id && m.recipient_id === peerId) || (m.sender_id === peerId && m.recipient_id === viewer.id); });
+  for (const m of thread) { if (m.sender_id === peerId && m.recipient_id === viewer.id && !m.read_at) await supabase.from('company_messages').update({read_at:new Date().toISOString()}).eq('id',m.id); }
+  const bubbles = thread.map(function(m) { return '<article class="notification-row"><div><strong>' + (m.sender_id === viewer.id ? 'Vous' : 'Contact') + '</strong><p>' + esc(m.body) + '</p><small>' + esc(new Date(m.created_at).toLocaleString()) + '</small></div></article>'; }).join('');
+  const container = $('jobs'); if (!container) return;
+  container.innerHTML = '<section class="company-page"><h2>Conversation professionnelle</h2><div class="company-thread">' + (bubbles || '<p class="small-note">Commencez la conversation.</p>') + '</div><form id="companyReplyForm" class="application-form"><label for="companyReplyBody">Votre réponse</label><textarea id="companyReplyBody" rows="4" maxlength="4000" required></textarea><button type="submit">Envoyer</button></form><button type="button" class="back-button" onclick="openCompanyInbox()">Toutes les conversations</button></section>';
+  document.getElementById('companyReplyForm').addEventListener('submit', async function(event) { event.preventDefault(); const body = document.getElementById('companyReplyBody').value.trim(); const button = event.currentTarget.querySelector('button'); if (!body) return; button.disabled = true; const sent = await supabase.from('company_messages').insert({sender_id:viewer.id,recipient_id:peerId,body:body}); if (sent.error) { button.disabled = false; return alert('Message non envoyé: ' + sent.error.message); } await openCompanyThread(peerId); });
+  $('offres').scrollIntoView({behavior:'smooth'});
 }
 async function hasApplied(jobId, userId) {
   const { data, error } = await supabase.from("applications").select("id").eq("user_id", userId).eq("job_id", jobId).maybeSingle();
