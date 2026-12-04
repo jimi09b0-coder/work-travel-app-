@@ -671,14 +671,20 @@ async function openCompanyInbox() {
 
 async function openCompanyThread(peerId) {
   const viewer = await currentUser(); if (!viewer) return renderAuth('login');
-  const result = await supabase.from('company_messages').select('id,sender_id,recipient_id,body,created_at,read_at').order('created_at',{ascending:true}).limit(300);
+  if (typeof peerId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(peerId) || peerId === viewer.id) return;
+  const conversationFilter = 'and(sender_id.eq.' + viewer.id + ',recipient_id.eq.' + peerId + '),and(sender_id.eq.' + peerId + ',recipient_id.eq.' + viewer.id + ')';
+  const result = await supabase.from('company_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or(conversationFilter).order('created_at',{ascending:true}).limit(500);
   if (result.error) return alert('Impossible de charger la conversation: ' + result.error.message);
-  const thread = (result.data || []).filter(function(m) { return (m.sender_id === viewer.id && m.recipient_id === peerId) || (m.sender_id === peerId && m.recipient_id === viewer.id); });
-  for (const m of thread) { if (m.sender_id === peerId && m.recipient_id === viewer.id && !m.read_at) await supabase.from('company_messages').update({read_at:new Date().toISOString()}).eq('id',m.id); }
+  const thread = result.data || [];
+  const unread = thread.filter(function(m) { return m.sender_id === peerId && m.recipient_id === viewer.id && !m.read_at; });
+  if (unread.length) {
+    const marked = await supabase.from('company_messages').update({read_at:new Date().toISOString()}).eq('sender_id',peerId).eq('recipient_id',viewer.id).is('read_at',null);
+    if (marked.error) console.warn('WorkWay: impossible de marquer les messages comme lus.', marked.error);
+  }
   const bubbles = thread.map(function(m) { return '<article class="notification-row"><div><strong>' + (m.sender_id === viewer.id ? 'Vous' : 'Contact') + '</strong><p>' + esc(m.body) + '</p><small>' + esc(new Date(m.created_at).toLocaleString()) + '</small></div></article>'; }).join('');
   const container = $('jobs'); if (!container) return;
   container.innerHTML = '<section class="company-page"><h2>Conversation professionnelle</h2><div class="company-thread">' + (bubbles || '<p class="small-note">Commencez la conversation.</p>') + '</div><form id="companyReplyForm" class="application-form"><label for="companyReplyBody">Votre réponse</label><textarea id="companyReplyBody" rows="4" maxlength="4000" required></textarea><button type="submit">Envoyer</button></form><button type="button" class="back-button" onclick="openCompanyInbox()">Toutes les conversations</button></section>';
-  document.getElementById('companyReplyForm').addEventListener('submit', async function(event) { event.preventDefault(); const body = document.getElementById('companyReplyBody').value.trim(); const button = event.currentTarget.querySelector('button'); if (!body) return; button.disabled = true; const sent = await supabase.from('company_messages').insert({sender_id:viewer.id,recipient_id:peerId,body:body}); if (sent.error) { button.disabled = false; return alert('Message non envoyé: ' + sent.error.message); } await openCompanyThread(peerId); });
+  document.getElementById('companyReplyForm').addEventListener('submit', async function(event) { event.preventDefault(); const body = document.getElementById('companyReplyBody').value.trim(); const button = event.currentTarget.querySelector('button'); if (!body || body.length > 4000) return; button.disabled = true; const sent = await supabase.from('company_messages').insert({sender_id:viewer.id,recipient_id:peerId,body:body}); if (sent.error) { button.disabled = false; return alert('Message non envoyé: ' + sent.error.message); } await openCompanyThread(peerId); });
   $('offres').scrollIntoView({behavior:'smooth'});
 }
 async function hasApplied(jobId, userId) {
