@@ -1679,12 +1679,32 @@ function showEmployerRequestForm(){
   box.innerHTML = '<span class="eyebrow">' + copy.eyebrow + '</span><h3>' + copy.title + '</h3><form class="employer-request-form" onsubmit="submitEmployerRequest(event)"><label>' + copy.name + '<input id="employerCompanyName" required maxlength="160" autocomplete="organization"></label><label>' + copy.phone + '<input id="employerContactPhone" type="tel" maxlength="40" autocomplete="tel"></label><label>' + copy.website + '<input id="employerWebsite" type="url" maxlength="200" autocomplete="url"></label><label>' + copy.about + '<textarea id="employerRequestMessage" rows="4" maxlength="1500"></textarea></label><div class="employer-request-actions"><button type="submit">' + copy.send + '</button><button type="button" class="back-button" onclick="renderEmployerRequestPanel()">' + copy.cancel + '</button></div></form>';
 }
 async function renderEmployerRequestPanel(){
-  const user=await currentUser(),box=document.getElementById("employerRequestBox"); if(!user||!box)return;
-  const {data:rows}=await supabase.from("employer_requests").select("company_name,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1);
+  const user=await currentUser(),box=document.getElementById("employerRequestBox");
+  if(!user||!box)return;
+  const lang=getLanguage();
+  const copy={
+    ar:{eyebrow:"طلبات الشركات",title:"🏢 هل تمثل شركة؟",intro:"اطلب حساب شركة بعد التحقق من بياناتها لإدارة عروض العمل وطلبات المرشحين.",button:"طلب حساب شركة",pending:"قيد المراجعة",approved:"تمت الموافقة",rejected:"مرفوض",date:"تاريخ الطلب",pendingHelp:"طلبك قيد المراجعة. لا يمكنك نشر عروض حتى اعتماد الشركة.",approvedHelp:"تم اعتماد حساب الشركة. تواصل مع الدعم إذا لم تظهر أدوات النشر.",rejectedHelp:"لم تتم الموافقة على الطلب. يمكنك التواصل مع الدعم لمعرفة التفاصيل.",loadError:"تعذر تحميل حالة طلب الشركة. أعد المحاولة لاحقاً.",refresh:"إعادة المحاولة"},
+    en:{eyebrow:"EMPLOYER REQUESTS",title:"🏢 Represent a company?",intro:"Request a company account. Company details must be reviewed before job publishing is enabled.",button:"Request a company account",pending:"Under review",approved:"Approved",rejected:"Declined",date:"Request date",pendingHelp:"Your request is under review. Job publishing stays disabled until approval.",approvedHelp:"Your company account is approved. Contact support if publishing tools are not visible.",rejectedHelp:"The request was not approved. Contact support for more information.",loadError:"We couldn't load your employer request status. Please retry later.",refresh:"Try again"},
+    fr:{eyebrow:"DEMANDES ENTREPRISE",title:"🏢 Vous représentez une entreprise ?",intro:"Demandez un compte entreprise. Les informations doivent être vérifiées avant toute publication d'offres.",button:"Demander un compte entreprise",pending:"En cours d'examen",approved:"Approuvée",rejected:"Refusée",date:"Date de la demande",pendingHelp:"Votre demande est en cours d'examen. La publication reste désactivée avant validation.",approvedHelp:"Votre compte entreprise est approuvé. Contactez le support si les outils de publication n'apparaissent pas.",rejectedHelp:"La demande n'a pas été approuvée. Contactez le support pour plus d'informations.",loadError:"Impossible de charger le statut de votre demande entreprise. Réessayez plus tard.",refresh:"Réessayer"}
+  }[lang]||{
+    eyebrow:"DEMANDES ENTREPRISE",title:"🏢 Vous représentez une entreprise ?",intro:"Demandez un compte entreprise. Les informations doivent être vérifiées avant toute publication d'offres.",button:"Demander un compte entreprise",pending:"En cours d'examen",approved:"Approuvée",rejected:"Refusée",date:"Date de la demande",pendingHelp:"Votre demande est en cours d'examen. La publication reste désactivée avant validation.",approvedHelp:"Votre compte entreprise est approuvé. Contactez le support si les outils de publication n'apparaissent pas.",rejectedHelp:"La demande n'a pas été approuvée. Contactez le support pour plus d'informations.",loadError:"Impossible de charger le statut de votre demande entreprise. Réessayez plus tard.",refresh:"Réessayer"
+  };
+  const {data:rows,error}=await supabase.from("employer_requests").select("company_name,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1);
+  if(error){
+    console.error("WorkWay: employer request status lookup failed:",error);
+    box.innerHTML='<span class="eyebrow">'+copy.eyebrow+'</span><p role="alert">'+copy.loadError+'</p><button type="button" onclick="renderEmployerRequestPanel()">'+copy.refresh+'</button>';
+    return;
+  }
   const r=rows&&rows[0];
-  if(!r){box.innerHTML='<span class="eyebrow">RECRUTEMENT</span><h3>🏢 Vous recrutez ?</h3><p>Demandez un accès entreprise pour publier vos offres et gérer les candidatures.</p><button type="button" onclick="showEmployerRequestForm()">Demander un compte entreprise</button>';return;}
-  const labels={pending:"En attente",approved:"Approuvée",rejected:"Refusée"};
-  box.innerHTML='<span class="eyebrow">COMPTE ENTREPRISE</span><h3>🏢 Demande '+esc(labels[r.status]||r.status)+'</h3><p><strong>'+esc(r.company_name)+'</strong> · '+new Date(r.created_at).toLocaleDateString(dashboardLang === "ar" ? "ar-DZ" : dashboardLang === "en" ? "en-GB" : "fr-FR")+'</p><p class="small-note">'+(r.status==="pending"?"Votre demande est en cours de validation.":r.status==="approved"?"Votre accès entreprise est actif.":"La demande a été refusée.")+'</p>';
+  if(!r){
+    box.innerHTML='<span class="eyebrow">'+copy.eyebrow+'</span><h3>'+copy.title+'</h3><p>'+copy.intro+'</p><button type="button" onclick="showEmployerRequestForm()">'+copy.button+'</button>';
+    return;
+  }
+  const labels={pending:copy.pending,approved:copy.approved,rejected:copy.rejected};
+  const help={pending:copy.pendingHelp,approved:copy.approvedHelp,rejected:copy.rejectedHelp};
+  const date=new Date(r.created_at);
+  const formattedDate=Number.isNaN(date.getTime())?"—":date.toLocaleDateString(lang==="ar"?"ar-DZ":lang==="en"?"en-GB":"fr-FR");
+  box.innerHTML='<span class="eyebrow">'+copy.eyebrow+'</span><h3>🏢 '+(labels[r.status]||esc(r.status))+'</h3><p><strong>'+esc(r.company_name)+'</strong></p><p>'+copy.date+': '+formattedDate+'</p><p class="small-note">'+(help[r.status]||copy.pendingHelp)+'</p>';
 }
 async function renderAdminPanel(){
   const user=await currentUser(); if(!user)return renderAuth("login");
