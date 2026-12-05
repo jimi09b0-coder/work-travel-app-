@@ -268,6 +268,33 @@ test("tracked AI Edge Function authenticates users and keeps the OpenAI key serv
 });
 
 
+test("admin dashboard is localized and does not silently display failed database counts as zero", () => {
+  const start = app.indexOf("async function renderAdminPanel(){");
+  const end = app.indexOf("\nasync function reviewEmployerRequest", start);
+  assert.ok(start >= 0 && end > start, "Admin dashboard must exist");
+  const panel = app.slice(start, end);
+  for (const label of ["مركز إدارة WorkWay", "WorkWay control centre", "Centre de contrôle WorkWay"]) {
+    assert.ok(panel.includes(label), "Missing localized admin dashboard label: " + label);
+  }
+  assert.match(panel, /const failed = results\.find\(result => result\.error\)/);
+  assert.match(panel, /if \(failed\)/);
+  assert.match(panel, /requestResult\.data \|\| \[\]/);
+  assert.match(panel, /Number\(request\.id\)/);
+  assert.doesNotMatch(panel, /\$\{dc\.applications\}/);
+});
+
+test("employer review validates the request id and reports backend errors", () => {
+  const start = app.indexOf("async function reviewEmployerRequest(id,status)");
+  const end = app.indexOf("\nconst DASHBOARD_COPY", start);
+  assert.ok(start >= 0 && end > start, "Employer review handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /Number\.isSafeInteger\(requestId\)/);
+  assert.match(handler, /\["approved","rejected"\]\.includes\(status\)/);
+  assert.match(handler, /supabase\.rpc\("review_employer_request"/);
+  assert.match(handler, /catch \(error\)/);
+  assert.match(handler, /if \(!user\) return renderAuth\("login"\)/);
+});
+
 test("employer account requests are localized and fail closed when duplicate lookup fails", async () => {
   const start = app.indexOf("async function submitEmployerRequest(e)");
   const end = app.indexOf("\nasync function renderEmployerRequestPanel()", start);
