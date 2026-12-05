@@ -695,7 +695,8 @@ async function openCompanyThread(peerId) {
 }
 async function hasApplied(jobId, userId) {
   const { data, error } = await supabase.from("applications").select("id").eq("user_id", userId).eq("job_id", jobId).maybeSingle();
-  if (error) return false;
+  // A failed duplicate check must fail closed; never treat a database error as "not applied".
+  if (error) throw new Error("Impossible de vérifier votre candidature existante : " + error.message);
   return !!data;
 }
 
