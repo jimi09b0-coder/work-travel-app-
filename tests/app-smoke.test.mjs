@@ -183,9 +183,9 @@ test("public job cards load verified employer profiles for signed-out visitors",
   const end = app.indexOf("\\nwindow.forgotPassword", start);
   assert.ok(start >= 0 && end > start, "Job loader must exist");
   const loader = app.slice(start, end);
-  assert.match(loader, /Promise\\.all\\(employerIds\\.map/);
-  assert.match(loader, /Array\\.isArray\\(result\\) \\? result\\[0\\] : result/);
-  assert.doesNotMatch(loader, /const viewer = await currentUser\\(\\)/);
-  assert.doesNotMatch(loader, /companyProfiles = viewer/);
-  assert.match(loader, /company\\?\\.company_name \\? company : null/);
+  assert.ok(loader.includes("Promise.all(employerIds.map"));
+  assert.ok(loader.includes("Array.isArray(result) ? result[0] : result"));
+  assert.ok(!loader.includes("const viewer = await currentUser()"));
+  assert.ok(!loader.includes("companyProfiles = viewer"));
+  assert.ok(loader.includes("company?.company_name ? company : null"));
 });
