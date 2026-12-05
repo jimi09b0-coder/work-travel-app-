@@ -176,3 +176,16 @@ test("duplicate application lookup fails closed on database errors", () => {
   assert.match(helper, /if \(error\) throw new Error/);
   assert.doesNotMatch(helper, /if \(error\) return false/);
 });
+
+
+test("public job cards load verified employer profiles for signed-out visitors", () => {
+  const start = app.indexOf("async function loadJobs()");
+  const end = app.indexOf("\\nwindow.forgotPassword", start);
+  assert.ok(start >= 0 && end > start, "Job loader must exist");
+  const loader = app.slice(start, end);
+  assert.match(loader, /Promise\\.all\\(employerIds\\.map/);
+  assert.match(loader, /Array\\.isArray\\(result\\) \\? result\\[0\\] : result/);
+  assert.doesNotMatch(loader, /const viewer = await currentUser\\(\\)/);
+  assert.doesNotMatch(loader, /companyProfiles = viewer/);
+  assert.match(loader, /company\\?\\.company_name \\? company : null/);
+});
