@@ -1707,10 +1707,65 @@ async function renderEmployerRequestPanel(){
   box.innerHTML='<span class="eyebrow">'+copy.eyebrow+'</span><h3>🏢 '+(labels[r.status]||esc(r.status))+'</h3><p><strong>'+esc(r.company_name)+'</strong></p><p>'+copy.date+': '+formattedDate+'</p><p class="small-note">'+(help[r.status]||copy.pendingHelp)+'</p>';
 }
 async function renderAdminPanel(){
-  const user=await currentUser(); if(!user)return renderAuth("login");
-  const {data:profile}=await supabase.from("profiles").select("is_admin,full_name").eq("id",user.id).maybeSingle();
-  if(!profile||!profile.is_admin)return renderDashboard();
-  const [{data:rows,error},{count:users},{count:employers},{count:candidates},{count:jobs},{count:activeJobs},{count:applications},{count:pendingApplications}]=await Promise.all([
+  const lang = getLanguage();
+  const copy = {
+    ar: {
+      loadError:"تعذر تحميل لوحة الإدارة. تحقق من الاتصال والصلاحيات ثم أعد المحاولة.",
+      title:"مركز إدارة WorkWay",welcome:"مرحباً",refresh:"↻ تحديث",logout:"تسجيل الخروج",
+      users:"المستخدمون",employers:"الشركات",candidates:"المرشحون",activeJobs:"الوظائف النشطة",
+      totalJobs:"إجمالي الوظائف",applications:"طلبات التوظيف",toReview:"قيد المعالجة",
+      requests:"طلبات تسجيل الشركات",pending:"قيد المراجعة",approved:"مقبولة",rejected:"مرفوضة",
+      noRequests:"لا توجد طلبات شركات حالياً.",phoneMissing:"الهاتف غير متوفر",
+      websiteMissing:"الموقع غير متوفر",noMessage:"لا توجد رسالة مرفقة.",
+      approve:"✅ موافقة",reject:"❌ رفض",processed:"تمت مراجعة هذا الطلب",
+      confirmApprove:"هل تريد الموافقة على تسجيل هذه الشركة؟",
+      confirmReject:"هل تريد رفض طلب هذه الشركة؟"
+    },
+    en: {
+      loadError:"The admin dashboard could not be loaded. Check your connection and permissions, then retry.",
+      title:"WorkWay control centre",welcome:"Welcome",refresh:"↻ Refresh",logout:"Sign out",
+      users:"Users",employers:"Companies",candidates:"Candidates",activeJobs:"Active jobs",
+      totalJobs:"Total jobs",applications:"Applications",toReview:"In progress",
+      requests:"Company registration requests",pending:"Pending review",approved:"Approved",rejected:"Rejected",
+      noRequests:"There are no company requests yet.",phoneMissing:"Phone not provided",
+      websiteMissing:"Website not provided",noMessage:"No message provided.",
+      approve:"✅ Approve",reject:"❌ Reject",processed:"This request has already been reviewed",
+      confirmApprove:"Approve this company registration?",confirmReject:"Reject this company request?"
+    },
+    fr: {
+      loadError:"Impossible de charger le tableau d’administration. Vérifiez la connexion et les droits, puis réessayez.",
+      title:"Centre de contrôle WorkWay",welcome:"Bienvenue",refresh:"↻ Actualiser",logout:"Se déconnecter",
+      users:"Utilisateurs",employers:"Entreprises",candidates:"Candidats",activeJobs:"Offres actives",
+      totalJobs:"Offres au total",applications:"Candidatures",toReview:"En cours",
+      requests:"Demandes d’inscription des entreprises",pending:"En attente",approved:"Approuvées",rejected:"Refusées",
+      noRequests:"Aucune demande entreprise pour le moment.",phoneMissing:"Téléphone non renseigné",
+      websiteMissing:"Site non renseigné",noMessage:"Aucun message.",
+      approve:"✅ Approuver",reject:"❌ Refuser",processed:"Cette demande a déjà été traitée",
+      confirmApprove:"Approuver l’inscription de cette entreprise ?",confirmReject:"Refuser cette demande entreprise ?"
+    }
+  }[lang] || {
+    loadError:"Impossible de charger le tableau d’administration. Réessayez.",
+    title:"Centre de contrôle WorkWay",welcome:"Bienvenue",refresh:"↻ Actualiser",logout:"Se déconnecter",
+    users:"Utilisateurs",employers:"Entreprises",candidates:"Candidats",activeJobs:"Offres actives",
+    totalJobs:"Offres au total",applications:"Candidatures",toReview:"En cours",
+    requests:"Demandes d’inscription des entreprises",pending:"En attente",approved:"Approuvées",rejected:"Refusées",
+    noRequests:"Aucune demande entreprise pour le moment.",phoneMissing:"Téléphone non renseigné",
+    websiteMissing:"Site non renseigné",noMessage:"Aucun message.",
+    approve:"✅ Approuver",reject:"❌ Refuser",processed:"Cette demande a déjà été traitée",
+    confirmApprove:"Approuver l’inscription de cette entreprise ?",confirmReject:"Refuser cette demande entreprise ?"
+  };
+  const user = await currentUser();
+  if (!user) return renderAuth("login");
+  const {data:profile,error:profileError} = await supabase.from("profiles")
+    .select("is_admin,full_name").eq("id",user.id).maybeSingle();
+  if (profileError) {
+    console.error("WorkWay: admin profile lookup failed:",profileError);
+    alert(copy.loadError);
+    return renderDashboard();
+  }
+  if (!profile || !profile.is_admin) return renderDashboard();
+
+  const results = await Promise.all([
     supabase.from("employer_requests").select("id,user_id,company_name,contact_phone,website,message,status,created_at").order("created_at",{ascending:false}),
     supabase.from("profiles").select("id",{count:"exact",head:true}),
     supabase.from("profiles").select("id",{count:"exact",head:true}).eq("role","employer"),
@@ -1720,18 +1775,56 @@ async function renderAdminPanel(){
     supabase.from("applications").select("id",{count:"exact",head:true}),
     supabase.from("applications").select("id",{count:"exact",head:true}).eq("status","En cours")
   ]);
-  if(error)return alert("Impossible de charger les demandes : "+error.message);
-  const list=rows||[], pending=list.filter(x=>x.status==="pending").length, approved=list.filter(x=>x.status==="approved").length;
-  const cards=list.map(r=>'<article class="admin-request-card '+(r.status==="pending"?'admin-request-pending':'')+'"><div class="admin-request-head"><div><span class="eyebrow">DEMANDE #'+r.id+'</span><h3>'+esc(r.company_name)+'</h3><p>'+esc(r.contact_phone||"Téléphone non renseigné")+' · '+esc(r.website||"Site non renseigné")+'</p><small>'+new Date(r.created_at).toLocaleDateString(dashboardLang === "ar" ? "ar-DZ" : dashboardLang === "en" ? "en-GB" : "fr-FR")+'</small></div><span class="status-badge">'+esc(r.status)+'</span></div><p class="admin-request-message">'+esc(r.message||"Aucun message.")+'</p>'+ (r.status==="pending" ? '<div class="admin-request-actions"><button type="button" onclick="reviewEmployerRequest('+r.id+',\'approved\')">✅ Approuver</button><button type="button" class="danger-button" onclick="reviewEmployerRequest('+r.id+',\'rejected\')">❌ Refuser</button></div>' : '<p class="small-note">Cette demande a déjà été traitée.</p>') +'</article>').join("");
-  $("account").innerHTML='<div class="account-card dashboard admin-dashboard"><div class="dashboard-header"><div class="account-identity"><span class="eyebrow">ADMINISTRATION</span><h2>🛡️ Centre de contrôle</h2><p class="account-email">Bienvenue '+esc(profile.full_name||user.email)+' · gestion de Work Travel</p></div><div class="account-actions"><button onclick="renderAdminPanel()">↻ Actualiser</button><button class="back-button" onclick="logout()">Se déconnecter</button></div></div><div class="dashboard-stats"><div class="stat-card"><span>👥</span><strong>'+(users||0)+'</strong><small>Utilisateurs</small></div><div class="stat-card"><span>🏢</span><strong>'+(employers||0)+'</strong><small>Entreprises</small></div><div class="stat-card"><span>👤</span><strong>'+(candidates||0)+'</strong><small>Candidats</small></div><div class="stat-card"><span>💼</span><strong>'+(activeJobs||0)+'</strong><small>Offres actives</small><em>'+(jobs||0)+' au total</em></div><div class="stat-card"><span>📩</span><strong>'+(applications||0)+'</strong><small>${dc.applications}</small><em>'+(pendingApplications||0)+' à traiter</em></div><div class="stat-card"><span>🟡</span><strong>'+pending+'</strong><small>Demandes en attente</small></div></div><section class="admin-requests"><div class="panel-heading"><div><span class="eyebrow">REVUE ENTREPRISES</span><h3>Demandes reçues</h3><p class="small-note">'+pending+' en attente · '+approved+' approuvées · '+list.filter(x=>x.status==="rejected").length+' refusées</p></div></div>'+ (cards || '<p class="small-note">Aucune demande.</p>') +'</section></div>';
+  const failed = results.find(result => result.error);
+  if (failed) {
+    console.error("WorkWay: admin dashboard query failed:",failed.error);
+    alert(copy.loadError);
+    return;
+  }
+  const [requestResult,users,employers,candidates,jobs,activeJobs,applications,pendingApplications] = results;
+  const list = requestResult.data || [];
+  const pending = list.filter(item => item.status === "pending").length;
+  const approved = list.filter(item => item.status === "approved").length;
+  const rejected = list.filter(item => item.status === "rejected").length;
+  const dateLocale = lang === "ar" ? "ar-DZ" : lang === "en" ? "en-GB" : "fr-FR";
+  const cards = list.map(request => {
+    const created = new Date(request.created_at);
+    const date = Number.isNaN(created.getTime()) ? "—" : created.toLocaleDateString(dateLocale);
+    const actions = request.status === "pending"
+      ? '<div class="admin-request-actions"><button type="button" onclick="reviewEmployerRequest('+Number(request.id)+',\'approved\')">'+copy.approve+'</button><button type="button" class="danger-button" onclick="reviewEmployerRequest('+Number(request.id)+',\'rejected\')">'+copy.reject+'</button></div>'
+      : '<p class="small-note">'+copy.processed+'</p>';
+    const statusLabel = request.status === "pending" ? copy.pending : request.status === "approved" ? copy.approved : request.status === "rejected" ? copy.rejected : esc(request.status || "—");
+    return '<article class="admin-request-card '+(request.status==="pending"?"admin-request-pending":"")+'"><div class="admin-request-head"><div><span class="eyebrow">#'+Number(request.id)+'</span><h3>'+esc(request.company_name)+'</h3><p>'+esc(request.contact_phone || copy.phoneMissing)+' · '+esc(request.website || copy.websiteMissing)+'</p><small>'+date+'</small></div><span class="status-badge">'+statusLabel+'</span></div><p class="admin-request-message">'+esc(request.message || copy.noMessage)+'</p>'+actions+'</article>';
+  }).join("");
+  const stat = (icon,value,label,extra="") => '<div class="stat-card"><span>'+icon+'</span><strong>'+Number(value || 0)+'</strong><small>'+label+'</small>'+extra+'</div>';
+  $("account").innerHTML = '<div class="account-card dashboard admin-dashboard"><div class="dashboard-header"><div class="account-identity"><span class="eyebrow">ADMINISTRATION</span><h2>🛡️ '+copy.title+'</h2><p class="account-email">'+copy.welcome+' '+esc(profile.full_name || user.email || "")+'</p></div><div class="account-actions"><button type="button" onclick="renderAdminPanel()">'+copy.refresh+'</button><button type="button" class="back-button" onclick="logout()">'+copy.logout+'</button></div></div><div class="dashboard-stats">'+
+    stat("👥",users.count,copy.users)+stat("🏢",employers.count,copy.employers)+stat("👤",candidates.count,copy.candidates)+
+    stat("💼",activeJobs.count,copy.activeJobs,'<em>'+Number(jobs.count || 0)+' '+copy.totalJobs+'</em>')+
+    stat("📩",applications.count,copy.applications,'<em>'+Number(pendingApplications.count || 0)+' '+copy.toReview+'</em>')+
+    stat("🟡",pending,copy.pending)+'</div><section class="admin-requests"><div class="panel-heading"><div><span class="eyebrow">REVUE ENTREPRISES</span><h3>'+copy.requests+'</h3><p class="small-note">'+pending+' '+copy.pending+' · '+approved+' '+copy.approved+' · '+rejected+' '+copy.rejected+'</p></div></div>'+(cards || '<p class="small-note">'+copy.noRequests+'</p>')+'</section></div>';
 }
+
 async function reviewEmployerRequest(id,status){
-  const user=await currentUser(); if(!user||!["approved","rejected"].includes(status))return;
-  if(!confirm(status==="approved"?"Approuver cette entreprise ?":"Refuser cette demande ?"))return;
-  const {error}=await supabase.rpc("review_employer_request",{request_id:id,review_status:status});
-  if(error)return alert("Impossible de traiter la demande : "+error.message);
-  showNotification(status==="approved"?"Entreprise approuvée et compte employeur activé.":"Demande refusée.","success");
-  await renderAdminPanel();
+  const lang = getLanguage();
+  const copy = {
+    ar:{approve:"هل تريد الموافقة على تسجيل هذه الشركة؟",reject:"هل تريد رفض طلب هذه الشركة؟",error:"تعذر معالجة الطلب. ربما تمت مراجعته مسبقاً أو لا تملك الصلاحية.",approved:"تم اعتماد الشركة وتفعيل حساب صاحب العمل.",rejected:"تم رفض طلب الشركة."},
+    en:{approve:"Approve this company registration?",reject:"Reject this company request?",error:"The request could not be processed. It may already be reviewed or you may lack permission.",approved:"Company approved and employer account activated.",rejected:"Company request rejected."},
+    fr:{approve:"Approuver l’inscription de cette entreprise ?",reject:"Refuser cette demande entreprise ?",error:"Impossible de traiter la demande. Elle a peut-être déjà été examinée ou vos droits sont insuffisants.",approved:"Entreprise approuvée et compte recruteur activé.",rejected:"Demande entreprise refusée."}
+  }[lang] || {approve:"Approuver cette entreprise ?",reject:"Refuser cette demande ?",error:"Impossible de traiter cette demande.",approved:"Entreprise approuvée.",rejected:"Demande refusée."};
+  const requestId = Number(id);
+  if (!Number.isSafeInteger(requestId) || requestId <= 0 || !["approved","rejected"].includes(status)) return;
+  const user = await currentUser();
+  if (!user) return renderAuth("login");
+  if (!confirm(status === "approved" ? copy.approve : copy.reject)) return;
+  try {
+    const {error} = await supabase.rpc("review_employer_request",{request_id:requestId,review_status:status});
+    if (error) throw error;
+    showNotification(status === "approved" ? copy.approved : copy.rejected,"success");
+    await renderAdminPanel();
+  } catch (error) {
+    console.error("WorkWay: employer review failed:",error);
+    alert(copy.error);
+  }
 }
 
 const DASHBOARD_COPY = {
