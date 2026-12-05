@@ -226,3 +226,30 @@ test("job details remain visible when the existing-application status lookup fai
   assert.match(handler, /You can still review the job/);
   assert.match(handler, /will be checked again before submission/);
 });
+
+
+test("AI assistant sends requests only with an authenticated Supabase session", async () => {
+  const config = await readFile(new URL("../supabase-config.js", import.meta.url), "utf8");
+  assert.match(config, /https:\/\/zwdixozyrvhmjrhboqti\.supabase\.co/);
+  const start = app.indexOf("window.workwayAskAssistant = async function(question, language)");
+  const end = app.indexOf("\n};", start);
+  assert.ok(start >= 0 && end > start, "AI assistant bridge must exist");
+  const bridge = app.slice(start, end);
+  assert.match(bridge, /supabase\.auth\.getSession\(\)/);
+  assert.match(bridge, /if \(sessionError \|\| !session\)/);
+  assert.match(bridge, /supabase\.functions\.invoke\("workway-assistant"/);
+  assert.match(bridge, /question: String\(question \|\| ""\)\.slice\(0, 1200\)/);
+  assert.doesNotMatch(bridge, /OPENAI_API_KEY|sk-[A-Za-z0-9_-]{20,}/);
+});
+
+test("tracked AI Edge Function authenticates users and keeps the OpenAI key server-side", async () => {
+  const source = await readFile(new URL("../supabase/functions/workway-assistant/index.ts", import.meta.url), "utf8");
+  assert.match(source, /Authorization/);
+  assert.match(source, /auth\.getUser\(token\)/);
+  assert.match(source, /Deno\.env\.get\("OPENAI_API_KEY"\)/);
+  assert.match(source, /api\.openai\.com\/v1\/responses/);
+  assert.match(source, /max_output_tokens: 650/);
+  assert.match(source, /slice\(0, 1200\)/);
+  assert.match(source, /response\.status === 429/);
+  assert.doesNotMatch(source, /sk-[A-Za-z0-9_-]{20,}/);
+});
