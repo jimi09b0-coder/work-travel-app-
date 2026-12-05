@@ -142,6 +142,19 @@ test("remote job search expands sparse first-page results with one rate-limited 
 });
 
 
+
+test("unverified internal job cards are visibly labeled as demo and cannot imply direct applications", () => {
+  const start = app.indexOf("function displayJobs(list = jobs)");
+  const end = app.indexOf("\nasync function showJob(id)", start);
+  assert.ok(start >= 0 && end > start, "Job card renderer must exist");
+  const renderer = app.slice(start, end);
+  assert.match(renderer, /job-activity-badge/);
+  assert.match(renderer, /إعلان تجريبي — التقديم غير متاح/);
+  assert.match(renderer, /Demo listing — applications unavailable/);
+  assert.match(renderer, /Annonce de démonstration — candidature indisponible/);
+  assert.match(renderer, /j\.employer_id && j\.profiles\?\.company_name/);
+});
+
 test("unverified seeded listings cannot accept in-app applications", () => {
   const start = app.indexOf("async function showJob(id)");
   const end = app.indexOf("\nasync function showCompanyProfile", start);
