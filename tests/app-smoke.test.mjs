@@ -293,7 +293,7 @@ test("employer request panel localizes status and fails closed on lookup errors"
   const end = app.indexOf("\nasync function renderAdminPanel()", start);
   assert.ok(start >= 0 && end > start, "Employer request panel must exist");
   const panel = app.slice(start, end);
-  assert.match(panel, /if \(error\)/);
+  assert.match(panel, /if\\s*\\(error\\)/);
   assert.match(panel, /copy\.loadError/);
   assert.match(panel, /ar: \{/);
   assert.match(panel, /en: \{/);
