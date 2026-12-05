@@ -1612,19 +1612,71 @@ async function deleteEmployerJob(id) {
 
 async function submitEmployerRequest(e) {
   e.preventDefault();
-  const user=await currentUser(); if(!user) return renderAuth("login");
-  const company_name=$("employerCompanyName").value.trim();
-  if(!company_name) return alert("Veuillez saisir le nom de votre entreprise.");
-  const {data:pending}=await supabase.from("employer_requests").select("id").eq("user_id",user.id).eq("status","pending").maybeSingle();
-  if(pending) return alert("Une demande est déjà en attente.");
-  const payload={user_id:user.id,company_name,contact_phone:$("employerContactPhone").value.trim(),website:$("employerWebsite").value.trim(),message:$("employerRequestMessage").value.trim()};
-  const {error}=await supabase.from("employer_requests").insert(payload);
-  if(error) return alert("Impossible d'envoyer la demande : "+error.message);
-  showNotification("Demande entreprise envoyée.","success"); await renderDashboard();
+  const lang = getLanguage();
+  const copy = {
+    ar: {company:"يرجى إدخال اسم الشركة.", pending:"لديك طلب شركة قيد المراجعة بالفعل.", check:"تعذر التحقق من الطلب السابق. حاول مجدداً دون إرسال طلب مكرر.", send:"تعذر إرسال طلب الشركة. حاول مجدداً.", success:"تم إرسال طلب الشركة بنجاح.", network:"حدث خطأ في الاتصال. تحقق من الإنترنت وحاول مجدداً.", sending:"جارٍ الإرسال…"},
+    en: {company:"Please enter your company name.", pending:"You already have an employer request under review.", check:"We couldn't verify your previous request. Please retry; no new request was sent.", send:"We couldn't submit the employer request. Please try again.", success:"Employer request sent successfully.", network:"A connection error occurred. Check your internet and try again.", sending:"Sending…"},
+    fr: {company:"Veuillez saisir le nom de votre entreprise.", pending:"Une demande entreprise est déjà en cours d'examen.", check:"Impossible de vérifier votre demande précédente. Réessayez ; aucune nouvelle demande n'a été envoyée.", send:"Impossible d'envoyer la demande entreprise. Veuillez réessayer.", success:"Demande entreprise envoyée avec succès.", network:"Une erreur de connexion est survenue. Vérifiez Internet et réessayez.", sending:"Envoi…"}
+  }[lang] || {
+    company:"Veuillez saisir le nom de votre entreprise.", pending:"Une demande entreprise est déjà en cours d'examen.", check:"Impossible de vérifier votre demande précédente. Réessayez ; aucune nouvelle demande n'a été envoyée.", send:"Impossible d'envoyer la demande entreprise. Veuillez réessayer.", success:"Demande entreprise envoyée avec succès.", network:"Une erreur de connexion est survenue. Vérifiez Internet et réessayez.", sending:"Envoi…"
+  };
+  const form = e.currentTarget;
+  const submitButton = form?.querySelector('button[type="submit"]');
+  if (submitButton?.disabled) return;
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.dataset.originalText = submitButton.textContent;
+    submitButton.textContent = copy.sending;
+  }
+  try {
+    const user = await currentUser();
+    if (!user) return renderAuth("login");
+    const company_name = $("employerCompanyName")?.value.trim() || "";
+    if (!company_name) return alert(copy.company);
+    const {data: pending, error: pendingError} = await supabase
+      .from("employer_requests").select("id")
+      .eq("user_id", user.id).eq("status", "pending").maybeSingle();
+    if (pendingError) {
+      console.error("WorkWay: employer request duplicate check failed:", pendingError);
+      return alert(copy.check);
+    }
+    if (pending) return alert(copy.pending);
+    const payload = {
+      user_id: user.id,
+      company_name,
+      contact_phone: $("employerContactPhone")?.value.trim() || "",
+      website: $("employerWebsite")?.value.trim() || "",
+      message: $("employerRequestMessage")?.value.trim() || ""
+    };
+    const {error} = await supabase.from("employer_requests").insert(payload);
+    if (error) {
+      console.error("WorkWay: employer request insert failed:", error);
+      return alert(copy.send);
+    }
+    showNotification(copy.success, "success");
+    await renderDashboard();
+  } catch (error) {
+    console.error("WorkWay: employer request submission failed:", error);
+    alert(copy.network);
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      if (submitButton.dataset.originalText) submitButton.textContent = submitButton.dataset.originalText;
+    }
+  }
 }
 function showEmployerRequestForm(){
-  const box=document.getElementById("employerRequestBox"); if(!box)return;
-  box.innerHTML='<span class="eyebrow">DEMANDE ENTREPRISE</span><h3>🏢 Demander un accès recruteur</h3><form class="employer-request-form" onsubmit="submitEmployerRequest(event)"><label>Nom de l’entreprise<input id="employerCompanyName" required maxlength="160"></label><label>Téléphone professionnel<input id="employerContactPhone" maxlength="40"></label><label>Site web<input id="employerWebsite" type="url" maxlength="200"></label><label>Présentation<textarea id="employerRequestMessage" rows="4" maxlength="1500"></textarea></label><div class="employer-request-actions"><button type="submit">📨 Envoyer</button><button type="button" class="back-button" onclick="renderEmployerRequestPanel()">Annuler</button></div></form>';
+  const box = document.getElementById("employerRequestBox");
+  if (!box) return;
+  const lang = getLanguage();
+  const copy = {
+    ar: {eyebrow:"طلب حساب شركة",title:"🏢 طلب حساب صاحب عمل",name:"اسم الشركة",phone:"هاتف مهني",website:"الموقع الإلكتروني",about:"نبذة عن الشركة",send:"📨 إرسال الطلب",cancel:"إلغاء"},
+    en: {eyebrow:"EMPLOYER REQUEST",title:"🏢 Request an employer account",name:"Company name",phone:"Business phone",website:"Website",about:"Company introduction",send:"📨 Send request",cancel:"Cancel"},
+    fr: {eyebrow:"DEMANDE ENTREPRISE",title:"🏢 Demander un compte recruteur",name:"Nom de l’entreprise",phone:"Téléphone professionnel",website:"Site web",about:"Présentation de l’entreprise",send:"📨 Envoyer la demande",cancel:"Annuler"}
+  }[lang] || {
+    eyebrow:"DEMANDE ENTREPRISE",title:"🏢 Demander un compte recruteur",name:"Nom de l’entreprise",phone:"Téléphone professionnel",website:"Site web",about:"Présentation de l’entreprise",send:"📨 Envoyer la demande",cancel:"Annuler"
+  };
+  box.innerHTML = '<span class="eyebrow">' + copy.eyebrow + '</span><h3>' + copy.title + '</h3><form class="employer-request-form" onsubmit="submitEmployerRequest(event)"><label>' + copy.name + '<input id="employerCompanyName" required maxlength="160" autocomplete="organization"></label><label>' + copy.phone + '<input id="employerContactPhone" type="tel" maxlength="40" autocomplete="tel"></label><label>' + copy.website + '<input id="employerWebsite" type="url" maxlength="200" autocomplete="url"></label><label>' + copy.about + '<textarea id="employerRequestMessage" rows="4" maxlength="1500"></textarea></label><div class="employer-request-actions"><button type="submit">' + copy.send + '</button><button type="button" class="back-button" onclick="renderEmployerRequestPanel()">' + copy.cancel + '</button></div></form>';
 }
 async function renderEmployerRequestPanel(){
   const user=await currentUser(),box=document.getElementById("employerRequestBox"); if(!user||!box)return;
