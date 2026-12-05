@@ -588,6 +588,22 @@ async function showJob(id) {
         return;
       }
       j = data;
+      // A directly opened listing may not be in the in-memory feed. Load its
+      // public employer profile as well, so verified jobs keep the same apply
+      // eligibility as cards rendered by loadJobs().
+      if (j.employer_id) {
+        try {
+          const {data: profileResult, error: profileError} = await supabase.rpc(
+            "get_company_public_profile", {company_user_id: j.employer_id}
+          );
+          if (profileError) throw profileError;
+          const company = Array.isArray(profileResult) ? profileResult[0] : profileResult;
+          j = {...j, profiles: company?.company_name ? company : null};
+        } catch (profileError) {
+          console.warn("WorkWay: employer profile for directly opened job could not be loaded:", j.employer_id, profileError);
+          j = {...j, profiles: null};
+        }
+      }
     }
     const similar = jobs.filter(x => Number(x.id) !== normalizedId && (x.country === j.country || x.type === j.type)).slice(0,3);
     const jobClosed = j.is_active === false;
