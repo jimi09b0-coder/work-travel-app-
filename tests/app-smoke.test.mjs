@@ -268,6 +268,19 @@ test("tracked AI Edge Function authenticates users and keeps the OpenAI key serv
 });
 
 
+test("employer approval seeds the verified public company profile from the submitted request", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261205230000_seed_company_profile_on_employer_approval.sql", import.meta.url), "utf8");
+  assert.match(migration, /private\.is_admin\(\)/);
+  assert.match(migration, /for update/);
+  assert.match(migration, /current_status <> 'pending'/);
+  assert.match(migration, /company_name = coalesce\(nullif\(trim\(company_name\)/);
+  assert.match(migration, /request_company_name/);
+  assert.match(migration, /company_phone = coalesce/);
+  assert.match(migration, /company_website = coalesce/);
+  assert.match(migration, /company_description = coalesce/);
+  assert.match(migration, /if not found then/);
+});
+
 test("admin dashboard is localized and does not silently display failed database counts as zero", () => {
   const start = app.indexOf("async function renderAdminPanel(){");
   const end = app.indexOf("\nasync function reviewEmployerRequest", start);
