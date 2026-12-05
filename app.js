@@ -628,9 +628,23 @@ async function showJob(id) {
     if (!jobClosed) {
       const user = await currentUser();
       if (user) {
-        const alreadyApplied = await hasApplied(normalizedId, user.id);
         const status = $("jobApplyStatus");
-        if (status && alreadyApplied) status.innerHTML = '<div class="applied-badge">✓ Déjà postulé</div>';
+        try {
+          const alreadyApplied = await hasApplied(normalizedId, user.id);
+          if (status && alreadyApplied) status.innerHTML = '<div class="applied-badge">✓ Déjà postulé</div>';
+        } catch (statusError) {
+          // A failed status lookup must not hide otherwise valid job details.
+          // Submission still performs its own fail-closed duplicate check.
+          console.warn("WorkWay: existing application status could not be checked:", statusError);
+          if (status) {
+            const note = getLanguage() === "ar"
+              ? "تعذر التحقق من حالة طلبك السابق. يمكنك قراءة تفاصيل الوظيفة، وسيُعاد التحقق قبل الإرسال."
+              : getLanguage() === "en"
+              ? "Your previous application status could not be checked. You can still review the job; it will be checked again before submission."
+              : "Impossible de vérifier votre candidature précédente. Vous pouvez consulter l’offre ; une nouvelle vérification aura lieu avant l’envoi.";
+            status.insertAdjacentHTML("afterbegin", '<p class="small-note">' + esc(note) + '</p>');
+          }
+        }
       }
     }
   } catch (error) {
