@@ -154,6 +154,17 @@ test("unverified seeded listings cannot accept in-app applications", () => {
 });
 
 
+test("directly opened job details also load the public employer profile before enabling apply", () => {
+  const start = app.indexOf("async function showJob(id)");
+  const end = app.indexOf("\\nasync function showCompanyProfile", start);
+  assert.ok(start >= 0 && end > start, "Job details handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /if \(j\.employer_id\)/);
+  assert.match(handler, /rpc\(\s*"get_company_public_profile"/);
+  assert.match(handler, /j = \{\.\.\.j, profiles: company\?\.company_name \? company : null\}/);
+  assert.match(handler, /profiles: null/);
+});
+
 test("application submission re-verifies the employer before copying a CV or inserting an application", () => {
   const start = app.indexOf("async function applyJob(e, id)");
   const end = app.indexOf("\nfunction openAccount", start);
