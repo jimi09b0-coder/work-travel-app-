@@ -266,3 +266,23 @@ test("tracked AI Edge Function authenticates users and keeps the OpenAI key serv
   assert.match(source, /response\.status === 429/);
   assert.doesNotMatch(source, /sk-[A-Za-z0-9_-]{20,}/);
 });
+
+
+test("employer account requests are localized and fail closed when duplicate lookup fails", async () => {
+  const start = app.indexOf("async function submitEmployerRequest(e)");
+  const end = app.indexOf("\\nasync function renderEmployerRequestPanel()", start);
+  assert.ok(start >= 0 && end > start, "Employer request handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /error: pendingError/);
+  assert.match(handler, /if \(pendingError\)/);
+  assert.match(handler, /submitButton\.disabled = true/);
+  assert.match(handler, /submitButton\.disabled = false/);
+  assert.match(handler, /catch \(error\)/);
+  assert.match(handler, /copy\.check/);
+  const formStart = handler.indexOf("function showEmployerRequestForm()");
+  const form = handler.slice(formStart);
+  assert.match(form, /ar: \{/);
+  assert.match(form, /en: \{/);
+  assert.match(form, /fr: \{/);
+  assert.match(form, /autocomplete="organization"/);
+});
