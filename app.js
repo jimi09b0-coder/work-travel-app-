@@ -1969,22 +1969,25 @@ async function searchJobicyJobs(query) {
     };
     const matchesKeyword = job => !queryTerms.length || queryTerms.every(term => haystackFor(job).includes(term));
     let filtered = items.filter(matchesKeyword).sort((a,b) => relevanceScore(b) - relevanceScore(a));
-    // If the first 100 recent listings have no matches, try one cursor page only.
-    // This keeps searches responsive and avoids unbounded requests to the public feed.
-    if (!filtered.length && data.nextCursor) {
-      const nextParams = new URLSearchParams(params);
-      nextParams.set("cursor", data.nextCursor);
+    // If the first page has fewer than eight relevant jobs, check one more page.
+    // Jobicy asks clients to leave at least one second between requests from the same IP.
+    // Keep this bounded to one cursor request so searches remain predictable.
+    if (filtered.length < 8 && data.nextCursor) {
       try {
+        await new Promise(resolve => setTimeout(resolve, 1100));
+        if (requestId !== jobicySearchSequence) return;
+        const nextParams = new URLSearchParams(params);
+        nextParams.set("cursor", data.nextCursor);
         const nextData = await fetchJsonWithTimeout("https://jobicy.com/api/jobs?" + nextParams.toString(), {
           method:"GET", headers:{Accept:"application/json"}, credentials:"omit", referrerPolicy:"no-referrer"
-        }, 15000);
+        }, 9000);
         if (requestId !== jobicySearchSequence) return;
         if (nextData?.success !== false && Array.isArray(nextData.jobs)) {
           items = dedupeJobicyItems([...items, ...nextData.jobs]);
           filtered = items.filter(matchesKeyword).sort((a,b) => relevanceScore(b) - relevanceScore(a));
         }
       } catch (pageError) {
-        // Keep the first page results if a cursor request fails or times out.
+        // Keep first-page results if the optional cursor request fails or times out.
         console.warn("WorkWay skipped a delayed Jobicy cursor page:", pageError);
       }
     }
