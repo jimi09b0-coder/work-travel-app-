@@ -295,9 +295,9 @@ test("employer request panel localizes status and fails closed on lookup errors"
   const panel = app.slice(start, end);
   assert.match(panel, /if\s*\(error\)/);
   assert.match(panel, /copy\.loadError/);
-  assert.match(panel, /ar: \{/);
-  assert.match(panel, /en: \{/);
-  assert.match(panel, /fr: \{/);
+  assert.match(panel, /ar:\{/);
+  assert.match(panel, /en:\{/);
+  assert.match(panel, /fr:\{/);
   assert.match(panel, /labels\[r\.status\]/);
   assert.match(panel, /help\[r\.status\]/);
 });
