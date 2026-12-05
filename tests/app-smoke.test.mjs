@@ -290,7 +290,7 @@ test("employer account requests are localized and fail closed when duplicate loo
 
 test("employer request panel localizes status and fails closed on lookup errors", () => {
   const start = app.indexOf("async function renderEmployerRequestPanel(){");
-  const end = app.indexOf("\\nasync function renderAdminPanel()", start);
+  const end = app.indexOf("\nasync function renderAdminPanel()", start);
   assert.ok(start >= 0 && end > start, "Employer request panel must exist");
   const panel = app.slice(start, end);
   assert.match(panel, /if \(error\)/);
