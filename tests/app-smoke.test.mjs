@@ -286,3 +286,18 @@ test("employer account requests are localized and fail closed when duplicate loo
   assert.match(form, /fr: \{/);
   assert.match(form, /autocomplete="organization"/);
 });
+
+
+test("employer request panel localizes status and fails closed on lookup errors", () => {
+  const start = app.indexOf("async function renderEmployerRequestPanel(){");
+  const end = app.indexOf("\\nasync function renderAdminPanel()", start);
+  assert.ok(start >= 0 && end > start, "Employer request panel must exist");
+  const panel = app.slice(start, end);
+  assert.match(panel, /if \(error\)/);
+  assert.match(panel, /copy\.loadError/);
+  assert.match(panel, /ar: \{/);
+  assert.match(panel, /en: \{/);
+  assert.match(panel, /fr: \{/);
+  assert.match(panel, /labels\[r\.status\]/);
+  assert.match(panel, /help\[r\.status\]/);
+});
