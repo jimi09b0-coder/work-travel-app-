@@ -152,3 +152,17 @@ test("unverified seeded listings cannot accept in-app applications", () => {
   assert.match(handler, /Demo listing: no verified employer is linked/);
   assert.match(handler, /إعلان تجريبي/);
 });
+
+
+test("application submission re-verifies the employer before copying a CV or inserting an application", () => {
+  const start = app.indexOf("async function applyJob(e, id)");
+  const end = app.indexOf("\nfunction openAccount", start);
+  assert.ok(start >= 0 && end > start, "Application handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /select\("id,title,is_active,employer_id"\)/);
+  assert.match(handler, /if \(!job\.employer_id\)/);
+  assert.match(handler, /rpc\("get_company_public_profile"/);
+  assert.match(handler, /!employer\?\.company_name/);
+  assert.ok(handler.indexOf("!employer?.company_name") < handler.indexOf('storage.from("cvs").copy'));
+  assert.ok(handler.indexOf("!employer?.company_name") < handler.indexOf('from("applications").insert'));
+});
