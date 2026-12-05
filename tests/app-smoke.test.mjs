@@ -120,3 +120,14 @@ test("external job search ignores stale responses and removes duplicate listings
   assert.match(app, /job:" \+ identity/);
   assert.match(app, /dedupeJobicyItems\(\[\.\.\.items, \.\.\.nextData\.jobs\]\)/);
 });
+
+
+test("company messaging RLS migration preserves participant checks and caches auth.uid per statement", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261205014217_optimize_company_messages_rls_auth_uid.sql", import.meta.url), "utf8");
+  assert.match(migration, /candidate can contact employer and participants can reply/);
+  assert.match(migration, /participants can read company messages/);
+  assert.match(migration, /recipient can mark message read/);
+  assert.ok((migration.match(/\(select auth\.uid\(\)\)/g) || []).length >= 5);
+  assert.match(migration, /p\.role = 'employer'/);
+  assert.match(migration, /prior\.sender_id = company_messages\.recipient_id/);
+});
