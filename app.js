@@ -2055,7 +2055,7 @@ async function saveCV(e) {
   if (!file || !user) return;
   const allowed = ["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
   if (!allowed.includes(file.type) && !/\.(pdf|doc|docx)$/i.test(file.name)) return alert("Format accepté : PDF, DOC ou DOCX.");
-  if (file.size > 5 * 1024 * 1024) return alert("Le CV doit faire moins de 5 Mo.");
+  if (file.size > 20 * 1024 * 1024) return alert("Le CV doit faire moins de 20 Mo.");
   const safe = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const path = `${user.id}/${crypto.randomUUID()}-${safe}`;
   const {data:previousProfile,error:loadError} = await supabase.from("profiles").select("cv_path").eq("id",user.id).maybeSingle();
