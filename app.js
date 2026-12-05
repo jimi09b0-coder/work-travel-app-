@@ -787,6 +787,9 @@ async function openApplicationForm(id) {
 
 async function applyJob(e, id) {
   e.preventDefault();
+  const submitButton = e.submitter || e.currentTarget?.querySelector('button[type="submit"]');
+  if (submitButton) { submitButton.disabled = true; submitButton.dataset.originalText = submitButton.textContent; submitButton.textContent = getLanguage() === "ar" ? "جارٍ الإرسال…" : getLanguage() === "en" ? "Sending…" : "Envoi en cours…"; }
+  try {
   const normalizedJobId = Number(id);
   if (!Number.isSafeInteger(normalizedJobId) || normalizedJobId <= 0) {
     alert("Identifiant de l’offre invalide. Veuillez réessayer depuis la liste des offres.");
@@ -848,6 +851,21 @@ async function applyJob(e, id) {
   showNotification("Candidature complète envoyée avec succès.", "success");
   await renderDashboard();
   $("compte").scrollIntoView({behavior:"smooth"});
+  } catch (error) {
+    console.error("WorkWay application submission failed:", error);
+    const message = getLanguage() === "ar"
+      ? "تعذر إكمال طلب التوظيف بسبب مشكلة في الاتصال أو قاعدة البيانات. لم نؤكد إرسال الطلب؛ تحقق من لوحة حسابك قبل إعادة المحاولة."
+      : getLanguage() === "en"
+      ? "The application could not be completed because of a network or database error. Submission is not confirmed; check your dashboard before trying again."
+      : "La candidature n’a pas pu être finalisée à cause d’un problème réseau ou de base de données. L’envoi n’est pas confirmé ; vérifiez votre tableau de bord avant de réessayer.";
+    alert(message);
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = submitButton.dataset.originalText || (getLanguage() === "ar" ? "إرسال طلب التوظيف 🚀" : getLanguage() === "en" ? "Send my application 🚀" : "Envoyer ma candidature 🚀");
+      delete submitButton.dataset.originalText;
+    }
+  }
 }
 function openAccount(mode="register") {
   // Afficher immédiatement l'espace compte : ne pas bloquer l'interface
