@@ -1,5 +1,5 @@
 // WorkWay Smart offline support: network-first navigation, cached assets fallback.
-const CACHE_NAME = "workway-smart-v33";
+const CACHE_NAME = "workway-smart-v34";
 const CORE = ["./", "./index.html", "./offline.html", "./style.css", "./app.js", "./manifest.webmanifest", "./favicon.svg", "./icons/icon-192.svg", "./icons/icon-512.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
