@@ -193,13 +193,13 @@ test("public job cards load verified employer profiles for signed-out visitors",
 
 test("application submission catches network and database exceptions and restores the submit button", () => {
   const start = app.indexOf("async function applyJob(e, id)");
-  const end = app.indexOf("\\nfunction openAccount(mode=", start);
+  const end = app.indexOf("\nfunction openAccount(mode=", start);
   assert.ok(start >= 0 && end > start, "Application submission handler must exist");
   const handler = app.slice(start, end);
-  assert.match(handler, /try \\{/);
-  assert.match(handler, /catch \\(error\\)/);
-  assert.match(handler, /finally \\{/);
-  assert.match(handler, /submitButton\\.disabled = true/);
-  assert.match(handler, /submitButton\\.disabled = false/);
+  assert.match(handler, /try \{/);
+  assert.match(handler, /catch \(error\)/);
+  assert.match(handler, /finally \{/);
+  assert.match(handler, /submitButton\.disabled = true/);
+  assert.match(handler, /submitButton\.disabled = false/);
   assert.match(handler, /لم نؤكد إرسال الطلب/);
 });
