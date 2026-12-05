@@ -2334,13 +2334,22 @@ async function loadJobs() {
   }
   const rawJobs = (data || []).filter(job => job.is_active !== false);
   const employerIds = [...new Set(rawJobs.map(job => job.employer_id).filter(Boolean))];
-  const viewer = await currentUser();
-  const companyProfiles = viewer
-    ? await Promise.all(employerIds.map(async employerId => {
-        const {data:company} = await supabase.rpc("get_company_public_profile", {company_user_id: employerId});
-        return [employerId, company || null];
-      }))
-    : [];
+
+  // Public company details must be loaded for visitors too. Otherwise every job
+  // appears unverified until sign-in, hiding the apply action from new candidates.
+  const companyProfiles = await Promise.all(employerIds.map(async employerId => {
+    try {
+      const {data: result, error: profileError} = await supabase.rpc(
+        "get_company_public_profile", {company_user_id: employerId}
+      );
+      if (profileError) throw profileError;
+      const company = Array.isArray(result) ? result[0] : result;
+      return [employerId, company?.company_name ? company : null];
+    } catch (profileError) {
+      console.warn("WorkWay: public company profile could not be loaded:", employerId, profileError);
+      return [employerId, null];
+    }
+  }));
   const companyMap = new Map(companyProfiles);
   jobs = rawJobs.map(job => ({...job, profiles: companyMap.get(job.employer_id) || null}));
   await populateFilters();
