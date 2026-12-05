@@ -794,9 +794,20 @@ async function applyJob(e, id) {
   id = normalizedJobId;
   const user = await currentUser();
   if (!user) { openAccount("login"); return; }
-  const {data:job,error:jobError} = await supabase.from("jobs").select("id,title,is_active").eq("id",id).maybeSingle();
+  const {data:job,error:jobError} = await supabase.from("jobs").select("id,title,is_active,employer_id").eq("id",id).maybeSingle();
   if (jobError || !job) { alert("Cette offre n'est plus disponible."); return; }
   if (job.is_active === false) { alert("Cette offre est actuellement fermée. Vous ne pouvez plus envoyer de candidature."); return; }
+  // Re-check employer eligibility at submission time; never trust only the visible button.
+  if (!job.employer_id) {
+    alert(getLanguage() === "ar" ? "لا يمكن التقديم: هذا الإعلان غير مرتبط بصاحب عمل موثّق." : getLanguage() === "en" ? "You cannot apply: this listing is not linked to a verified employer." : "Candidature impossible : cette annonce n’est pas liée à un employeur vérifié.");
+    return;
+  }
+  const {data:employerResult,error:employerError} = await supabase.rpc("get_company_public_profile", {company_user_id: job.employer_id});
+  const employer = Array.isArray(employerResult) ? employerResult[0] : employerResult;
+  if (employerError || !employer?.company_name) {
+    alert(getLanguage() === "ar" ? "تعذر التحقق من الشركة. لم يتم إرسال الطلب." : getLanguage() === "en" ? "The employer could not be verified. Your application was not sent." : "L’employeur n’a pas pu être vérifié. Votre candidature n’a pas été envoyée.");
+    return;
+  }
   if (await hasApplied(id, user.id)) { alert("Vous avez déjà postulé à cette offre."); return; }
   const cover_letter = $("coverLetter").value.trim();
   const availability = $("applicationAvailability").value;
