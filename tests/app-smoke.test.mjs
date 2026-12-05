@@ -270,7 +270,7 @@ test("tracked AI Edge Function authenticates users and keeps the OpenAI key serv
 
 test("employer account requests are localized and fail closed when duplicate lookup fails", async () => {
   const start = app.indexOf("async function submitEmployerRequest(e)");
-  const end = app.indexOf("\\nasync function renderEmployerRequestPanel()", start);
+  const end = app.indexOf("\nasync function renderEmployerRequestPanel()", start);
   assert.ok(start >= 0 && end > start, "Employer request handler must exist");
   const handler = app.slice(start, end);
   assert.match(handler, /error: pendingError/);
