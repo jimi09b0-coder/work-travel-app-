@@ -166,3 +166,13 @@ test("application submission re-verifies the employer before copying a CV or ins
   assert.ok(handler.indexOf("!employer?.company_name") < handler.indexOf('storage.from("cvs").copy'));
   assert.ok(handler.indexOf("!employer?.company_name") < handler.indexOf('from("applications").insert'));
 });
+
+
+test("duplicate application lookup fails closed on database errors", () => {
+  const start = app.indexOf("async function hasApplied(jobId, userId)");
+  const end = app.indexOf("\n\nasync function openApplicationForm", start);
+  assert.ok(start >= 0 && end > start, "Duplicate application helper must exist");
+  const helper = app.slice(start, end);
+  assert.match(helper, /if \(error\) throw new Error/);
+  assert.doesNotMatch(helper, /if \(error\) return false/);
+});
