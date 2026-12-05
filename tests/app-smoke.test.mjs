@@ -180,7 +180,7 @@ test("duplicate application lookup fails closed on database errors", () => {
 
 test("public job cards load verified employer profiles for signed-out visitors", () => {
   const start = app.indexOf("async function loadJobs()");
-  const end = app.indexOf("\\nwindow.forgotPassword", start);
+  const end = app.indexOf("window.forgotPassword", start);
   assert.ok(start >= 0 && end > start, "Job loader must exist");
   const loader = app.slice(start, end);
   assert.ok(loader.includes("Promise.all(employerIds.map"));
