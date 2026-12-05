@@ -156,7 +156,7 @@ test("unverified seeded listings cannot accept in-app applications", () => {
 
 test("directly opened job details also load the public employer profile before enabling apply", () => {
   const start = app.indexOf("async function showJob(id)");
-  const end = app.indexOf("\\nasync function showCompanyProfile", start);
+  const end = app.indexOf("\nasync function showCompanyProfile", start);
   assert.ok(start >= 0 && end > start, "Job details handler must exist");
   const handler = app.slice(start, end);
   assert.match(handler, /if \(j\.employer_id\)/);
