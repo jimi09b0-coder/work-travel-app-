@@ -268,6 +268,13 @@ test("tracked AI Edge Function authenticates users and keeps the OpenAI key serv
 });
 
 
+test("CV upload accepts files up to 20 MB and keeps the bucket private", () => {
+  assert.match(app, /file\.size > 20 \* 1024 \* 1024/);
+  assert.match(app, /CV doit faire moins de 20 Mo/);
+  assert.match(app, /storage\.from\("cvs"\)\.upload/);
+  assert.match(app, /createSignedUrl\(path, 60\)/);
+});
+
 test("employer approval seeds the verified public company profile from the submitted request", async () => {
   const migration = await readFile(new URL("../supabase/migrations/20261205230000_seed_company_profile_on_employer_approval.sql", import.meta.url), "utf8");
   assert.match(migration, /private\.is_admin\(\)/);
