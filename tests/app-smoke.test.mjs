@@ -140,3 +140,15 @@ test("remote job search expands sparse first-page results with one rate-limited 
   assert.match(app, /}, 9000\)/);
   assert.match(app, /if \(requestId !== jobicySearchSequence\) return;/);
 });
+
+
+test("unverified seeded listings cannot accept in-app applications", () => {
+  const start = app.indexOf("async function showJob(id)");
+  const end = app.indexOf("\\nasync function showCompanyProfile", start);
+  assert.ok(start >= 0 && end > start, "Job details handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /const hasVerifiedEmployer = Boolean\(j\.employer_id && j\.profiles\?\.company_name\)/);
+  assert.match(handler, /!hasVerifiedEmployer \?/);
+  assert.match(handler, /Demo listing: no verified employer is linked/);
+  assert.match(handler, /إعلان تجريبي/);
+});
