@@ -214,3 +214,15 @@ test("application submission catches network and database exceptions and restore
   assert.match(handler, /submitButton\.disabled = false/);
   assert.match(handler, /لم نؤكد إرسال الطلب/);
 });
+
+
+test("job details remain visible when the existing-application status lookup fails", () => {
+  const start = app.indexOf("async function showJob(id)");
+  const end = app.indexOf("\nasync function showCompanyProfile", start);
+  assert.ok(start >= 0 && end > start, "Job details handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /try \{\s*const alreadyApplied = await hasApplied/);
+  assert.match(handler, /existing application status could not be checked/i);
+  assert.match(handler, /You can still review the job/);
+  assert.match(handler, /will be checked again before submission/);
+});
