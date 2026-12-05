@@ -131,3 +131,12 @@ test("company messaging RLS migration preserves participant checks and caches au
   assert.match(migration, /p\.role = 'employer'/);
   assert.match(migration, /prior\.sender_id = company_messages\.recipient_id/);
 });
+
+
+test("remote job search expands sparse first-page results with one rate-limited cursor page", () => {
+  assert.match(app, /if \(filtered\.length < 8 && data\.nextCursor\)/);
+  assert.match(app, /setTimeout\(resolve, 1100\)/);
+  assert.match(app, /nextParams\.set\("cursor", data\.nextCursor\)/);
+  assert.match(app, /}, 9000\)/);
+  assert.match(app, /if \(requestId !== jobicySearchSequence\) return;/);
+});
