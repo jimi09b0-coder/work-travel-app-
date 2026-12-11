@@ -46,3 +46,25 @@ test('critical candidate and employer workflows remain present', () => {
     'window.workwayAskAssistant'
   ]) assert.ok(app.includes(marker), `Missing workflow marker: ${marker}`);
 });
+
+
+test('account deletion is authenticated, explicitly confirmed, and server-side only', () => {
+  const deletion = read('../supabase/functions/workway-delete-account/index.ts');
+  assert.match(app, /async function requestAccountDeletion\(\)/);
+  assert.match(app, /functions\.invoke\("workway-delete-account"/);
+  assert.match(app, /confirmation: "DELETE_MY_ACCOUNT"/);
+  assert.match(deletion, /auth\.getUser\(token\)/);
+  assert.match(deletion, /body\.confirmation !== "DELETE_MY_ACCOUNT"/);
+  assert.match(deletion, /auth\.admin\.deleteUser\(userId\)/);
+  assert.match(deletion, /removePrefixFiles\(admin, userId\)/);
+  assert.match(deletion, /removePrefixFiles\(admin, "applications\/" \+ userId\)/);
+  assert.match(deletion, /update\(\{ is_active: false \}\)/);
+  assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS|sb_secret_/i);
+});
+
+test('privacy policy explains in-app account deletion and support fallback', () => {
+  const privacy = read('../privacy.html');
+  assert.match(privacy, /Delete account/);
+  assert.match(privacy, /protected server function/);
+  assert.match(privacy, /Jimi09b0@gmail\.com/);
+});
