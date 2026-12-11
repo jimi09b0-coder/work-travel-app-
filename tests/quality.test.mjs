@@ -68,3 +68,15 @@ test('privacy policy explains in-app account deletion and support fallback', () 
   assert.match(privacy, /protected server function/);
   assert.match(privacy, /Jimi09b0@gmail\.com/);
 });
+
+
+test('privacy and terms pages are packaged for offline and Android use', async () => {
+  const sw = read('../sw.js');
+  assert.match(sw, /workway-smart-v38/);
+  assert.match(sw, /"\.\/privacy\.html"/);
+  assert.match(sw, /"\.\/terms\.html"/);
+  for (const path of ['../.github/workflows/build-android-apk.yml', '../.github/workflows/build-android-aab.yml', '../.github/workflows/build-android-signed.yml']) {
+    const workflow = read(path);
+    assert.match(workflow, /cp index\.html privacy\.html terms\.html/);
+  }
+});
