@@ -1,6 +1,17 @@
 // WorkWay Smart offline support: network-first navigation, cached assets fallback.
-const CACHE_NAME = "workway-smart-v36";
+const CACHE_NAME = "workway-smart-v37";
 const CORE = ["./", "./index.html", "./offline.html", "./style.css", "./app.js", "./manifest.webmanifest", "./favicon.svg", "./icons/icon-192.svg", "./icons/icon-512.svg"];
+async function matchCachedAsset(request) {
+  const exact = await caches.match(request);
+  if (exact) return exact;
+  // HTML references versioned assets (for example app.js?v=...).
+  // The pre-cache stores canonical paths, so retry without the cache-busting query.
+  const canonicalUrl = new URL(request.url);
+  canonicalUrl.search = "";
+  canonicalUrl.hash = "";
+  return caches.match(new Request(canonicalUrl.href));
+}
+
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -14,11 +25,11 @@ self.addEventListener("fetch", event => {
     event.respondWith(fetch(req).then(response => {
       if (response && response.ok) caches.open(CACHE_NAME).then(cache => cache.put(req, response.clone()));
       return response;
-    }).catch(() => caches.match(req).then(cached => cached || caches.match("./offline.html") || caches.match("./index.html"))));
+    }).catch(() => matchCachedAsset(req).then(cached => cached || caches.match("./offline.html") || caches.match("./index.html"))));
     return;
   }
   event.respondWith(fetch(req).then(response => {
     if (response && response.ok) caches.open(CACHE_NAME).then(cache => cache.put(req, response.clone()));
     return response;
-  }).catch(() => caches.match(req).then(cached => cached || Response.error())));
+  }).catch(() => matchCachedAsset(req).then(cached => cached || Response.error())));
 });
