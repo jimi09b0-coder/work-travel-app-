@@ -28,12 +28,11 @@ function readKey(name: string, dictionaryName: string): string {
 
 async function removePrefixFiles(admin: ReturnType<typeof createClient>, prefix: string) {
   const bucket = admin.storage.from("cvs");
-  let offset = 0;
   const limit = 100;
   while (true) {
     const { data, error } = await bucket.list(prefix, {
       limit,
-      offset,
+      offset: 0,
       sortBy: { column: "name", order: "asc" },
     });
     if (error) throw new Error("تعذر فحص ملفات الحساب في التخزين.");
@@ -44,8 +43,7 @@ async function removePrefixFiles(admin: ReturnType<typeof createClient>, prefix:
       const { error: removeError } = await bucket.remove(files);
       if (removeError) throw new Error("تعذر حذف بعض ملفات الحساب من التخزين.");
     }
-    if (!data || data.length < limit) break;
-    offset += limit;
+    if (!data || data.length < limit || files.length === 0) break;
   }
 }
 
