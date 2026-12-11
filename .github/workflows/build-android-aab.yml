@@ -70,7 +70,11 @@ jobs:
           done
           exit 1
       - name: Verify bundle
-        run: test -s android/app/build/outputs/bundle/release/app-release.aab
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -s "$AAB"
+          unzip -t "$AAB"
+          unzip -Z1 "$AAB" | grep -qx 'base/manifest/AndroidManifest.xml'
       - name: Upload unsigned Android App Bundle
         uses: actions/upload-artifact@v4
         with:
