@@ -351,9 +351,9 @@ test("employer request panel localizes status and fails closed on lookup errors"
 
 
 test("offline asset fallback resolves versioned URLs from the canonical pre-cache", () => {
-  assert.match(sw, /CACHE_NAME\\s*=\\s*["']workway-smart-v37["']/);
-  assert.match(sw, /async function matchCachedAsset\\(request\\)/);
-  assert.match(sw, /canonicalUrl\\.search = ""/);
-  assert.match(sw, /canonicalUrl\\.hash = ""/);
-  assert.match(sw, /matchCachedAsset\\(req\\)/);
+  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v37["']/);
+  assert.match(sw, /async function matchCachedAsset\(request\)/);
+  assert.match(sw, /canonicalUrl\.search = ""/);
+  assert.match(sw, /canonicalUrl\.hash = ""/);
+  assert.match(sw, /matchCachedAsset\(req\)/);
 });
