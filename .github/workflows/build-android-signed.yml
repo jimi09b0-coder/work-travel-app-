@@ -25,9 +25,9 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # GitHub's ubuntu-latest runner already provides the Android SDK.
+      # Do not reinstall command-line tools here: setup-android@v3 can
+      # trigger interactive acceptance prompts for unrelated optional licenses.
       - name: Set up Gradle caching
         uses: gradle/actions/setup-gradle@v4
 
