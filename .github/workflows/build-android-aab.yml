@@ -7,6 +7,8 @@ on:
       - 'package.json'
       - 'capacitor.config.json'
       - 'index.html'
+      - 'privacy.html'
+      - 'terms.html'
       - 'app.js'
       - 'style.css'
       - 'supabase-config.js'
@@ -44,7 +46,7 @@ jobs:
       - name: Prepare complete web assets
         run: |
           mkdir -p www/icons
-          cp index.html app.js style.css supabase-config.js favicon.svg manifest.webmanifest sw.js offline.html www/
+          cp index.html privacy.html terms.html app.js style.css supabase-config.js favicon.svg manifest.webmanifest sw.js offline.html www/
           cp -R icons/. www/icons/
           test -s www/index.html
           test -s www/app.js
