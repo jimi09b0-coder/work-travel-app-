@@ -1332,7 +1332,7 @@ async function renderEmployerDashboard() {
     <div class="account-card dashboard employer-dashboard">
       <div class="dashboard-header">
         <div class="account-identity"><span class="eyebrow">ESPACE ENTREPRISE</span><h2>🏢 ${esc(profile?.full_name || "Entreprise")}</h2><p class="account-email">✉️ ${esc(user.email)}</p></div>
-        <div class="account-actions"><button class="refresh-button" onclick="renderEmployerDashboard()">↻ Actualiser</button><button class="back-button" onclick="logout()">Se déconnecter</button></div>
+        <div class="account-actions"><button class="refresh-button" onclick="renderEmployerDashboard()">↻ Actualiser</button><button class="danger-button" style="border:1px solid #b42318;color:#b42318;background:#fff" onclick="requestAccountDeletion()">${getLanguage() === "ar" ? "🗑️ حذف الحساب" : getLanguage() === "en" ? "🗑️ Delete account" : "🗑️ Supprimer le compte"}</button><button class="back-button" onclick="logout()">Se déconnecter</button></div>
       </div>
       <div class="dashboard-stats">
         <div class="stat-card"><span>💼</span><strong>${jobList.length}</strong><small>Mes offres</small></div>
@@ -1887,7 +1887,7 @@ async function renderDashboard() {
     <div class="account-card dashboard">
       <div class="dashboard-header">
         <div class="account-identity"><span class="eyebrow">${dc.title}</span><h2>👋 ${dc.hello} ${esc(name)}</h2><p class="account-email">✉️ ${esc(user.email)}</p></div>
-        <div class="account-actions"><button class="refresh-button" onclick="renderDashboard()">${dc.refresh}</button><button class="back-button" onclick="logout()">${dc.logout}</button></div>
+        <div class="account-actions"><button class="refresh-button" onclick="renderDashboard()">${dc.refresh}</button><button class="danger-button" style="border:1px solid #b42318;color:#b42318;background:#fff" onclick="requestAccountDeletion()">${dashboardLang === "ar" ? "🗑️ حذف الحساب" : dashboardLang === "en" ? "🗑️ Delete account" : "🗑️ Supprimer le compte"}</button><button class="back-button" onclick="logout()">${dc.logout}</button></div>
       </div>
       <div class="dashboard-welcome"><div><strong>${dc.space}</strong><p>${dc.intro}</p></div><div class="completion"><div><span>${dc.completion}</span><strong>${profileCompletion}%</strong></div><div class="progress-track"><span style="width:${profileCompletion}%"></span></div><small>${profileCompletion === 100 ? dc.ready : dc.completeHint}</small></div></div>
       <div class="dashboard-notifications">
@@ -2077,6 +2077,53 @@ async function saveCV(e) {
 async function logout() {
   await supabase.auth.signOut();
   renderAuth("login", "Vous êtes déconnecté.");
+}
+
+async function requestAccountDeletion() {
+  const lang = getLanguage();
+  const copy = {
+    ar: {
+      warning: "تحذير نهائي: سيؤدي ذلك إلى حذف حسابك وملفك الشخصي وطلبات التوظيف والرسائل وملفات CV المرتبطة بك. عروض شركتك ستتوقف عن الظهور. لا يمكن التراجع عن هذا الإجراء.\n\nاكتب DELETE للتأكيد:",
+      mismatch: "لم تكتب كلمة التأكيد الصحيحة. لم يتم إرسال طلب الحذف.",
+      failed: "تعذر حذف الحساب: ",
+      success: "تم حذف حسابك وبياناته. يمكنك إغلاق التطبيق الآن."
+    },
+    fr: {
+      warning: "Confirmation finale : votre compte, profil, candidatures, messages et fichiers CV associés seront supprimés. Les offres de votre entreprise seront désactivées. Cette action est irréversible.\n\nTapez DELETE pour confirmer :",
+      mismatch: "Le texte de confirmation est incorrect. Aucune demande de suppression n'a été envoyée.",
+      failed: "Impossible de supprimer le compte : ",
+      success: "Votre compte et ses données ont été supprimés. Vous pouvez fermer l’application."
+    },
+    en: {
+      warning: "Final confirmation: your account, profile, applications, messages and related CV files will be deleted. Your company job listings will be deactivated. This action cannot be undone.\n\nType DELETE to confirm:",
+      mismatch: "The confirmation text did not match. No deletion request was sent.",
+      failed: "Could not delete account: ",
+      success: "Your account and its data have been deleted. You can now close the app."
+    }
+  };
+  const c = copy[lang] || copy.fr;
+  const typed = window.prompt(c.warning);
+  if (typed === null) return;
+  if (typed.trim() !== "DELETE") return alert(c.mismatch);
+  if (!window.confirm(lang === "ar" ? "هل أنت متأكد تماماً؟ سيتم تنفيذ الحذف الآن." : lang === "en" ? "Are you absolutely sure? Deletion will start now." : "Confirmez-vous définitivement ? La suppression va commencer.")) return;
+
+  const button = document.querySelector(".danger-button");
+  if (button) { button.disabled = true; button.textContent = lang === "ar" ? "جارٍ الحذف…" : lang === "en" ? "Deleting…" : "Suppression…"; }
+  try {
+    const { data, error } = await supabase.functions.invoke("workway-delete-account", {
+      body: { confirmation: "DELETE_MY_ACCOUNT" }
+    });
+    if (error || data?.success !== true) {
+      if (button) { button.disabled = false; button.textContent = lang === "ar" ? "🗑️ حذف الحساب" : lang === "en" ? "🗑️ Delete account" : "🗑️ Supprimer le compte"; }
+      return alert(c.failed + (data?.error || error?.message || "Erreur inconnue."));
+    }
+    await supabase.auth.signOut({ scope: "local" });
+    alert(c.success);
+    renderAuth("login", lang === "ar" ? "تم حذف الحساب." : lang === "en" ? "Account deleted." : "Compte supprimé.");
+  } catch (error) {
+    if (button) button.disabled = false;
+    alert(c.failed + (error?.message || "Erreur inconnue."));
+  }
 }
 
 async function searchJobs(saveHistory = false) {
