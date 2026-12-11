@@ -77,7 +77,7 @@ test("Android APK workflow prepares and verifies a complete build", async () => 
   }
   assert.match(workflow, /gradle\/actions\/setup-gradle@v4/);
   assert.match(workflow, /assembleDebug --no-daemon/);
-  assert.match(workflow, /test -s android\/app\/build\/outputs\/apk\/debug\/app-debug\.apk/);
+  assert.match(workflow, /APK=android\/app\/build\/outputs\/apk\/debug\/app-debug\.apk[\s\S]*?test -s "\$APK"[\s\S]*?unzip -t "\$APK"[\s\S]*?AndroidManifest\.xml/);
 });
 
 test("sector specialty searches are localized for Arabic, French and English", () => {
