@@ -310,7 +310,7 @@ main,section,footer{visibility:visible;opacity:1}
     message.hidden = true;
     try {
       const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-      const client = createClient("https://zwdixozyrvhmjrhboqti.supabase.co", "sb_publishable_b3p64FMUtYtk0ejBuZAPtw_nn_lHTZ0");
+      const client = createClient("https://qtbidcnjbcqjfzcrykxm.supabase.co", "sb_publishable_UFTeplXZ21UES9zGSZNJ7Q_AvADOU3-");
       const { data, error } = await client.auth.signUp({
         email, password,
         options: { data: { full_name: name }, emailRedirectTo: window.location.origin + window.location.pathname }
@@ -353,7 +353,7 @@ main,section,footer{visibility:visible;opacity:1}
     message.hidden = true;
     try {
       const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-      const client = createClient("https://zwdixozyrvhmjrhboqti.supabase.co", "sb_publishable_b3p64FMUtYtk0ejBuZAPtw_nn_lHTZ0");
+      const client = createClient("https://qtbidcnjbcqjfzcrykxm.supabase.co", "sb_publishable_UFTeplXZ21UES9zGSZNJ7Q_AvADOU3-");
       const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
       if (!data || !data.user) throw new Error("Connexion non confirmée. Réessayez.");
@@ -383,7 +383,7 @@ main,section,footer{visibility:visible;opacity:1}
     if (resendButton) { resendButton.disabled = true; resendButton.textContent = "Envoi en cours…"; }
     try {
       const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-      const client = createClient("https://zwdixozyrvhmjrhboqti.supabase.co", "sb_publishable_b3p64FMUtYtk0ejBuZAPtw_nn_lHTZ0");
+      const client = createClient("https://qtbidcnjbcqjfzcrykxm.supabase.co", "sb_publishable_UFTeplXZ21UES9zGSZNJ7Q_AvADOU3-");
       const { error } = await client.auth.resend({ type: "signup", email });
       if (error) throw error;
       show("Demande envoyée. Vérifiez votre boîte de réception et le dossier spam.");
@@ -403,7 +403,7 @@ main,section,footer{visibility:visible;opacity:1}
     if (resetButton) { resetButton.disabled = true; resetButton.textContent = "Envoi en cours…"; }
     try {
       const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-      const client = createClient("https://zwdixozyrvhmjrhboqti.supabase.co", "sb_publishable_b3p64FMUtYtk0ejBuZAPtw_nn_lHTZ0");
+      const client = createClient("https://qtbidcnjbcqjfzcrykxm.supabase.co", "sb_publishable_UFTeplXZ21UES9zGSZNJ7Q_AvADOU3-");
       const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
       if (error) throw error;
       show("Si ce compte existe, un lien de réinitialisation a été envoyé. Vérifiez votre boîte de réception et le dossier spam.");
@@ -653,7 +653,7 @@ document.addEventListener("click", function(event) {
   },20000);
 })();
 </script>
-<script type="module" src="app.js?v=20261211-01"></script>
+<script type="module" src="app.js?v=20261218-01"></script>
 <nav class="mobile-app-nav" aria-label="التنقل الرئيسي">
   <a href="#home"><span aria-hidden="true">⌂</span><small data-i18n="mobile_home">الرئيسية</small></a>
   <a href="#offres"><span aria-hidden="true">⌕</span><small data-i18n="mobile_search">البحث</small></a>
