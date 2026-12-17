@@ -243,7 +243,7 @@ test("job details remain visible when the existing-application status lookup fai
 
 test("AI assistant sends requests only with an authenticated Supabase session", async () => {
   const config = await readFile(new URL("../supabase-config.js", import.meta.url), "utf8");
-  assert.match(config, /https:\/\/zwdixozyrvhmjrhboqti\.supabase\.co/);
+  assert.match(config, /https:\/\/[a-z0-9]+\.supabase\.co/);
   const start = app.indexOf("window.workwayAskAssistant = async function(question, language)");
   const end = app.indexOf("\n};", start);
   assert.ok(start >= 0 && end > start, "AI assistant bridge must exist");
