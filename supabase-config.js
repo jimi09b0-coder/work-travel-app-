@@ -15,6 +15,6 @@ try {
 }
 
 export const supabase = createClient(
-  "https://zwdixozyrvhmjrhboqti.supabase.co",
-  "sb_publishable_b3p64FMUtYtk0ejBuZAPtw_nn_lHTZ0"
+  "https://qtbidcnjbcqjfzcrykxm.supabase.co",
+  "sb_publishable_UFTeplXZ21UES9zGSZNJ7Q_AvADOU3-"
 );
