@@ -2264,7 +2264,7 @@ async function searchJobicyJobs(query) {
     if (!supabase) await loadSupabaseClient();
     if (!supabase?.functions?.invoke) throw new Error("Service de recherche global indisponible.");
     const { data: aggregate, error: aggregateError } = await supabase.functions.invoke("global-jobs", {
-      body: { q: "", country: "", limit: 250 }
+      body: { q: searchPhrase, country: selectedCountry || (countryTerms[0] || ""), limit: 250 }
     });
     if (requestId !== jobicySearchSequence) return;
     if (aggregateError) throw aggregateError;
@@ -2379,7 +2379,7 @@ async function searchJobicyJobs(query) {
         '<p class="job-source">Source : <a href="' + sourceHome + '" target="_blank" rel="noopener noreferrer">' + sourceName + '</a>. La candidature se fait sur le site source.</p></article>';
     }).join("");
     const externalCount = $("externalJobCount");
-    if (externalCount) externalCount.textContent = filtered.length + " offres · 5 sources";
+    if (externalCount) externalCount.textContent = filtered.length + " offres · 7 sources max.";
     if (feedback) feedback.textContent = (partialMatches ? "Résultats partiels correspondant à certains mots de votre recherche. " : "") + filtered.length + " offre(s) récupérée(s) depuis plusieurs sources. Les annonces restent externes et la candidature se fait sur le site d’origine.";
   } catch (error) {
     if (requestId !== jobicySearchSequence) return;
