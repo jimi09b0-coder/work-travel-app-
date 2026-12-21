@@ -43,7 +43,7 @@ const fetchJson = async (url: string, timeout = 9000): Promise<any> => {
     return await response.json();
   } finally { clearTimeout(timer); }
 };
-const normalize = (job: Partial<UnifiedJob>): UnifiedJob | null => {
+const normalize = (job: Partial<Omit<UnifiedJob, "postedAt">> & { postedAt?: string | number | null }): UnifiedJob | null => {
   const url = validUrl(job.url);
   const title = clean(job.title, 250);
   if (!url || !title) return null;
