@@ -384,7 +384,8 @@ test("remote job search matches French and Arabic country names without treating
   assert.match(handler, /"المانيا":\["germany","deutschland"\]/);
   assert.match(handler, /const countryTerms =/);
   assert.match(handler, /const keywordWithoutCountry =/);
-  assert.match(handler, /const searchPhrase = \[keywordWithoutCountry, selectedCity\]/);
+  assert.match(handler, /const searchPhrase = keywordWithoutCountry\.trim\(\)/);
+  assert.match(handler, /const locationWords = normalizedCountryKey\(selectedCity\)/);
   assert.match(handler, /!\["a","au","aux","de","des","du","en","la","le","les","pour","the","in","at","to","and","or"\]\.includes\(term\)/);
   assert.match(handler, /const matchesCountry = job =>/);
   assert.match(handler, /const matchesSearch = job => matchesKeyword\(job\) && matchesCountry\(job\)/);
