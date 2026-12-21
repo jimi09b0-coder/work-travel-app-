@@ -2330,34 +2330,14 @@ async function searchJobicyJobs(query) {
     };
     const matchesSearch = job => matchesKeyword(job) && matchesCountry(job);
     let filtered = items.filter(matchesSearch).sort((a,b) => relevanceScore(b) - relevanceScore(a));
-    // If the first page has fewer than eight relevant jobs, check one more page.
-    // Jobicy asks clients to leave at least one second between requests from the same IP.
-    // Keep this bounded to one cursor request so searches remain predictable.
-    if (filtered.length < 8 && data.nextCursor) {
-      try {
-        await new Promise(resolve => setTimeout(resolve, 1100));
-        if (requestId !== jobicySearchSequence) return;
-        const nextParams = new URLSearchParams(params);
-        nextParams.set("cursor", data.nextCursor);
-        const nextData = await fetchJsonWithTimeout("https://jobicy.com/api/jobs?" + nextParams.toString(), {
-          method:"GET", headers:{Accept:"application/json"}, credentials:"omit", referrerPolicy:"no-referrer"
-        }, 9000);
-        if (requestId !== jobicySearchSequence) return;
-        if (nextData?.success !== false && Array.isArray(nextData.jobs)) {
-          items = dedupeJobicyItems([...items, ...nextData.jobs]);
-          filtered = items.filter(matchesSearch).sort((a,b) => relevanceScore(b) - relevanceScore(a));
-        }
-      } catch (pageError) {
-        // Keep first-page results if the optional cursor request fails or times out.
-        console.warn("WorkWay skipped a delayed Jobicy cursor page:", pageError);
-      }
-    }
+    // The server aggregator already queries and combines all configured providers.
+    // Do not run the legacy Jobicy cursor pagination here: its old variables are not in scope.
     const partialMatches = queryTerms.length > 1 && filtered.some(job =>
       queryTerms.some(term => !haystackFor(job).includes(term))
     );
     if (!filtered.length) {
-      resultsBox.innerHTML = '<div class="empty-state"><h3>Aucune offre trouvée dans les sources connectées</h3><p>Les sources connectées ne contiennent pas de résultat correspondant. Essayez un autre métier ou ouvrez les sites partenaires.</p><div class="empty-search-actions"><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">🔎 Rechercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">💼 Rechercher sur LinkedIn</button></div><p>Sources : Jobicy, Remotive et Arbeitnow</p></div>';
-      if (feedback) feedback.textContent = "Aucune offre correspondante dans le flux Jobicy. Essayez un mot-clé différent ou utilisez un site externe.";
+      resultsBox.innerHTML = '<div class="empty-state"><h3>Aucune offre trouvée dans les sources connectées</h3><p>Les sources connectées ne contiennent pas de résultat correspondant. Essayez un autre métier ou ouvrez les sites partenaires.</p><div class="empty-search-actions"><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">🔎 Rechercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">💼 Rechercher sur LinkedIn</button></div><p>Sources : Jobicy, Remotive, Arbeitnow, Remote OK, Himalayas, Adzuna et Jooble (selon disponibilité).</p></div>';
+      if (feedback) feedback.textContent = "Aucune offre correspondante dans les sources connectées. Essayez un autre métier, une autre localisation ou un autre mot-clé.";
       return;
     }
     resultsBox.innerHTML = filtered.map(job => {
@@ -2369,7 +2349,7 @@ async function searchJobicyJobs(query) {
       const excerpt = String(job.jobExcerpt || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,350);
       const date = job.pubDate ? new Date(job.pubDate).toLocaleDateString() : "";
       const href = safeExternalUrl(job.url);
-      const sourceHome = ({jobicy:"https://jobicy.com/",remotive:"https://remotive.com/",arbeitnow:"https://www.arbeitnow.com/",remoteok:"https://remoteok.com/",himalayas:"https://himalayas.app/"})[job.sourceKey] || "https://www.google.com/";
+      const sourceHome = ({jobicy:"https://jobicy.com/",remotive:"https://remotive.com/",arbeitnow:"https://www.arbeitnow.com/",remoteok:"https://remoteok.com/",himalayas:"https://himalayas.app/",adzuna:"https://www.adzuna.com/",jooble:"https://jooble.org/"})[job.sourceKey] || "https://www.google.com/";
       const sourceName = esc(job.sourceLabel || "Source externe");
       return '<article class="job-card external-job-card"><div class="job-card-title"><h3>' + title + '</h3><span class="match-score">' + sourceName + (job.remote ? " · À distance" : "") + '</span></div>' +
         '<div class="job-meta"><span>🏢 ' + company + '</span><span>📍 ' + location + '</span><span>💼 ' + esc(types) + '</span>' +
