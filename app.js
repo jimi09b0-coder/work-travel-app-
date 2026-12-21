@@ -2369,12 +2369,14 @@ async function searchJobicyJobs(query) {
       const excerpt = String(job.jobExcerpt || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,350);
       const date = job.pubDate ? new Date(job.pubDate).toLocaleDateString() : "";
       const href = safeExternalUrl(job.url);
-      return '<article class="job-card external-job-card"><div class="job-card-title"><h3>' + title + '</h3><span class="match-score">' + esc(job.sourceLabel || "Source externe") + (job.remote ? " · À distance" : "") + '</span></div>' +
+      const sourceHome = ({jobicy:"https://jobicy.com/",remotive:"https://remotive.com/",arbeitnow:"https://www.arbeitnow.com/"})[job.sourceKey] || "https://www.google.com/";
+      const sourceName = esc(job.sourceLabel || "Source externe");
+      return '<article class="job-card external-job-card"><div class="job-card-title"><h3>' + title + '</h3><span class="match-score">' + sourceName + (job.remote ? " · À distance" : "") + '</span></div>' +
         '<div class="job-meta"><span>🏢 ' + company + '</span><span>📍 ' + location + '</span><span>💼 ' + esc(types) + '</span>' +
         (industries ? '<span>🏷️ ' + esc(industries) + '</span>' : '') + (date ? '<span>🗓️ ' + esc(date) + '</span>' : '') + '</div>' +
         '<p>' + esc(excerpt || "Consultez l’annonce d’origine pour les détails et conditions.") + '</p>' +
-        (href ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Voir l’offre sur Jobicy ↗</a>' : '<a class="primary-button" href="https://www.google.com/search?q=' + encodeURIComponent(keyword + " " + location + " " + selectedCountry + " remote job") + '" target="_blank" rel="noopener noreferrer">Trouver une annonce similaire ↗</a>') +
-        '<p class="job-source">Source : <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a>. La candidature se fait sur le site source.</p></article>';
+        (href ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Voir l’offre sur ' + sourceName + ' ↗</a>' : '<a class="primary-button" href="https://www.google.com/search?q=' + encodeURIComponent(keyword + " " + location + " " + selectedCountry + " job") + '" target="_blank" rel="noopener noreferrer">Trouver une annonce similaire ↗</a>') +
+        '<p class="job-source">Source : <a href="' + sourceHome + '" target="_blank" rel="noopener noreferrer">' + sourceName + '</a>. La candidature se fait sur le site source.</p></article>';
     }).join("");
     const externalCount = $("externalJobCount");
     if (externalCount) externalCount.textContent = filtered.length + " offres";
