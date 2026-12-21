@@ -357,3 +357,20 @@ test("offline asset fallback resolves versioned URLs from the canonical pre-cach
   assert.match(sw, /canonicalUrl\.hash = ""/);
   assert.match(sw, /matchCachedAsset\(req\)/);
 });
+
+
+test("remote job search matches French and Arabic country names without treating them as keywords", () => {
+  const start = app.indexOf("async function searchJobicyJobs(query)");
+  const end = app.indexOf("\nwindow.searchJobicyJobs", start);
+  assert.ok(start >= 0 && end > start, "External job search must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /const countryAliases =/);
+  assert.match(handler, /"فرنسا":\["france"\]/);
+  assert.match(handler, /"المانيا":\["germany","deutschland"\]/);
+  assert.match(handler, /const countryTerms =/);
+  assert.match(handler, /const keywordWithoutCountry =/);
+  assert.match(handler, /const searchPhrase = \[keywordWithoutCountry, selectedCity\]/);
+  assert.match(handler, /!\["a","au","aux","de","des","du","en","la","le","les","pour","the","in","at","to","and","or"\]\.includes\(term\)/);
+  assert.match(handler, /const matchesCountry = job =>/);
+  assert.match(handler, /const matchesSearch = job => matchesKeyword\(job\) && matchesCountry\(job\)/);
+});
