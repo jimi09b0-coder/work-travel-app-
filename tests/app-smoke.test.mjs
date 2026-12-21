@@ -140,7 +140,7 @@ test("global job search invokes the multi-provider aggregator", () => {
   assert.match(handler, /supabase\.functions\.invoke\("global-jobs"/);
   assert.match(handler, /limit: 250/);
   assert.match(handler, /sourceLabel: job\.sourceLabel/);
-  assert.match(handler, /const sourceHome = \(\{jobicy:/);
+  assert.match(handler, /const sourceHome = \(\{jobicy:/);\n  assert.match(handler, /remoteok:"https:\/\/remoteok\.com\//);\n  assert.match(handler, /himalayas:"https:\/\/himalayas\.app\//);
   assert.match(handler, /La candidature se fait sur le site source/);
 });
 
