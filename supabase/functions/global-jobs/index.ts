@@ -153,6 +153,57 @@ async function himalayas(): Promise<UnifiedJob[]> {
     remote: true, salary: j.salary || "",
   })).filter(Boolean) as UnifiedJob[];
 }
+const adzunaCountryCodes: Record<string, string> = {
+  algeria: "dz", australia: "au", austria: "at", belgium: "be", brazil: "br",
+  canada: "ca", germany: "de", france: "fr", india: "in", ireland: "ie",
+  italy: "it", mexico: "mx", netherlands: "nl", newzealand: "nz", poland: "pl",
+  singapore: "sg", southafrica: "za", spain: "es", switzerland: "ch",
+  unitedarabemirates: "ae", unitedkingdom: "gb", unitedstates: "us"
+};
+function countryCode(value: string): string {
+  const key = clean(value, 100).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+  const aliases: Record<string, string> = { usa:"unitedstates", uk:"unitedkingdom", deutschland:"germany", espana:"spain", emirates:"unitedarabemirates", algerie:"algeria" };
+  return adzunaCountryCodes[aliases[key] || key] || "";
+}
+async function adzuna(q: string, country: string): Promise<UnifiedJob[]> {
+  const appId = Deno.env.get("ADZUNA_APP_ID") || "";
+  const appKey = Deno.env.get("ADZUNA_APP_KEY") || "";
+  const code = countryCode(country);
+  if (!appId || !appKey || !code || !q) return [];
+  const url = new URL("https://api.adzuna.com/v1/api/jobs/" + code + "/search/1");
+  url.search = new URLSearchParams({ app_id: appId, app_key: appKey, results_per_page: "50", what: q, "content-type": "application/json" }).toString();
+  const data = await fetchJson(url.toString(), 11000);
+  return (Array.isArray(data?.results) ? data.results : []).map((j: any) => normalize({
+    id: "adzuna:" + j.id, title: j.title, company: j.company?.display_name || j.company,
+    location: j.location?.display_name || country, description: j.description,
+    url: j.redirect_url, source: "adzuna", sourceLabel: "Adzuna", postedAt: j.created,
+    employmentType: j.contract_type || j.contract_time, category: j.category?.label,
+    remote: /remote|work from home/i.test([j.title,j.description,j.location?.display_name].join(" ")),
+    salary: j.salary_min || j.salary_max ? [j.salary_min,j.salary_max].filter(Boolean).join(" - ") : ""
+  })).filter(Boolean) as UnifiedJob[];
+}
+async function jooble(q: string, country: string): Promise<UnifiedJob[]> {
+  const raw = Deno.env.get("JOOBLE_API_KEYS_JSON") || "";
+  const singleKey = Deno.env.get("JOOBLE_API_KEY") || "";
+  let keys: Record<string,string> = {};
+  try { keys = raw ? JSON.parse(raw) : {}; } catch { console.warn("Invalid JOOBLE_API_KEYS_JSON"); }
+  const key = keys[countryCode(country)] || keys[country.toLowerCase()] || singleKey;
+  if (!key || !q || !country) return [];
+  const response = await fetch("https://jooble.org/api/" + encodeURIComponent(key), {
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ keywords: q, location: country, page: "1", ResultOnPage: "50", companysearch: false }),
+    signal: AbortSignal.timeout(11000)
+  });
+  if (!response.ok) throw new Error("Jooble HTTP " + response.status);
+  const data = await response.json();
+  return (Array.isArray(data?.jobs) ? data.jobs : []).map((j: any) => normalize({
+    id: "jooble:" + (j.id || j.link), title: j.title, company: j.company,
+    location: j.location || country, description: j.snippet, url: j.link,
+    source: "jooble", sourceLabel: "Jooble", postedAt: j.updated,
+    employmentType: j.type, category: "", remote: /remote|worldwide/i.test([j.title,j.location,j.snippet].join(" ")),
+    salary: j.salary
+  })).filter(Boolean) as UnifiedJob[];
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -166,8 +217,18 @@ Deno.serve(async (req: Request) => {
       input = await req.json().catch(() => ({}));
     }
     const limit = Math.min(250, Math.max(1, Number(input.limit) || 150));
-    const settled = await Promise.allSettled([cachedProvider("jobicy", 60 * 60 * 1000, jobicy), cachedProvider("remotive", 6 * 60 * 60 * 1000, remotive), cachedProvider("arbeitnow", 60 * 60 * 1000, arbeitnow), cachedProvider("remoteok", 60 * 60 * 1000, remoteok), cachedProvider("himalayas", 60 * 60 * 1000, himalayas)]);
-    const providers = ["Jobicy", "Remotive", "Arbeitnow", "Remote OK", "Himalayas"];
+    const query = clean(input.q, 160);
+    const requestedCountry = clean(input.country, 100);
+    const settled = await Promise.allSettled([
+      cachedProvider("jobicy", 60 * 60 * 1000, jobicy),
+      cachedProvider("remotive", 6 * 60 * 60 * 1000, remotive),
+      cachedProvider("arbeitnow", 60 * 60 * 1000, arbeitnow),
+      cachedProvider("remoteok", 60 * 60 * 1000, remoteok),
+      cachedProvider("himalayas", 60 * 60 * 1000, himalayas),
+      adzuna(query, requestedCountry),
+      jooble(query, requestedCountry)
+    ]);
+    const providers = ["Jobicy", "Remotive", "Arbeitnow", "Remote OK", "Himalayas", "Adzuna", "Jooble"];
     const all: UnifiedJob[] = [];
     const providerStatus: Record<string, { ok: boolean; count: number }> = {};
     settled.forEach((result, i) => {
@@ -183,7 +244,7 @@ Deno.serve(async (req: Request) => {
       seen.add(key); return true;
     });
     // Interleave providers so one large feed cannot crowd out the others.
-    const buckets = ["jobicy", "remotive", "arbeitnow", "remoteok", "himalayas"].map(source => unique.filter(j => j.source === source).slice(0, 100));
+    const buckets = ["jobicy", "remotive", "arbeitnow", "remoteok", "himalayas", "adzuna", "jooble"].map(source => unique.filter(j => j.source === source).slice(0, 100));
     const balanced: UnifiedJob[] = [];
     for (let row = 0; row < 100 && balanced.length < limit; row++) {
       for (const bucket of buckets) if (bucket[row] && balanced.length < limit) balanced.push(bucket[row]);
