@@ -141,6 +141,21 @@ test("remote job search expands sparse first-page results with one rate-limited 
   assert.match(app, /if \(requestId !== jobicySearchSequence\) return;/);
 });
 
+test("remote search separates location from keywords and expands multilingual job terms", () => {
+  const start = app.indexOf("async function searchJobicyJobs(query)");
+  const end = app.indexOf("window.searchJobicyJobs = searchJobicyJobs;", start);
+  assert.ok(start >= 0 && end > start, "Remote job search handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /const searchPhrase = keywordWithoutCountry\.trim\(\)/);
+  assert.match(handler, /const locationWords = normalizedCountryKey\(selectedCity\)/);
+  assert.match(handler, /const termAliases =/);
+  for (const term of ["farmworker", "cleaner", "driver", "waiter", "nurse", "warehouse"]) {
+    assert.ok(handler.includes(term), "Missing cross-language job alias: " + term);
+  }
+  assert.match(handler, /const matchesKeyword = job => !expandedTerms\.length \|\| expandedTerms\.some/);
+  assert.match(handler, /geo\.includes\("anywhere"\).*geo\.includes\("worldwide"\).*geo\.includes\("remote"\)/);
+});
+
 
 
 test("unverified internal job cards are visibly labeled as demo and cannot imply direct applications", () => {
