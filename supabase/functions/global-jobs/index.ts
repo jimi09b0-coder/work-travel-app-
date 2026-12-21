@@ -51,7 +51,7 @@ const normalize = (job: Partial<UnifiedJob>): UnifiedJob | null => {
     id: clean(job.id || url, 500), title, company: clean(job.company || "Employeur non précisé", 250),
     location: clean(job.location || "Localisation non précisée", 250),
     description: clean(job.description, 1600), url, source: clean(job.source, 60),
-    sourceLabel: clean(job.sourceLabel, 80), postedAt: job.postedAt || null,
+    sourceLabel: clean(job.sourceLabel, 80), postedAt: job.postedAt ? (typeof job.postedAt === "number" ? new Date(job.postedAt * 1000).toISOString() : clean(job.postedAt, 80)) : null,
     employmentType: clean(job.employmentType || "Non précisé", 150),
     category: clean(job.category, 180), remote: Boolean(job.remote), salary: clean(job.salary, 150) || null,
   };
