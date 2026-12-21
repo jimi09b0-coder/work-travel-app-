@@ -9,7 +9,10 @@ const [html, app, sw] = await Promise.all([
 ]);
 
 test("main app entry point and primary sections exist", () => {
-  assert.match(html, /<script type="module" src="app\.js\?v=/);
+  assert.match(html, /<script src="app\.js\?v=/);
+  assert.doesNotMatch(html, /<script type="module" src="app\.js/);
+  assert.match(app, /window\.setLanguage\s*=/);
+  assert.match(app, /window\.runSmartSearch\s*=/);
   for (const id of ["home", "offres", "voyage", "compte"]) {
     assert.ok(html.includes('id="' + id + '"'), "Missing main section: " + id);
   }
