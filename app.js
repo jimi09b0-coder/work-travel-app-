@@ -2261,7 +2261,7 @@ async function searchJobicyJobs(query) {
   try {
     // Fetch a broad recent feed and filter locally. Keyword/tag query parameters
     // vary across providers and can return empty feeds for valid job searches.
-    const params = new URLSearchParams({count:"100"});
+    const params = new URLSearchParams({count:"200"});
     const data = await fetchJsonWithTimeout("https://jobicy.com/api/jobs?" + params.toString(), {
       method:"GET", headers:{Accept:"application/json"}, credentials:"omit", referrerPolicy:"no-referrer"
     }, 15000);
@@ -2277,7 +2277,10 @@ async function searchJobicyJobs(query) {
       chauffeur:["driver","driving","truck","lorry","delivery","chauffeur"],
       restauration:["restaurant","waiter","waitress","server","hospitality","food service","catering"],
       hotellerie:["hotel","hospitality","housekeeping","front desk","guest service"],
-      cuisine:["cook","chef","kitchen","culinary","cuisinier"],
+      cuisine:["cook","chef","head chef","kitchen","culinary","cuisinier"],
+      chef:["chef","cook","head chef","kitchen manager"],
+      rang:["waiter","head waiter","restaurant server","food server","maitre d"],
+      serveur:["waiter","waitress","server","food server"],
       construction:["construction","builder","laborer","carpenter","mason","electrician","plumber"],
       informatique:["it","software","developer","programmer","technology","tech support","computer"],
       infirmier:["nurse","nursing","registered nurse","caregiver","healthcare"],
@@ -2285,7 +2288,18 @@ async function searchJobicyJobs(query) {
       comptable:["accountant","accounting","bookkeeper","finance"],
       soudeur:["welder","welding","fabricator"],
       vendeur:["sales","retail","cashier","shop assistant"],
-      logistique:["logistics","warehouse","picker","packer","supply chain"]
+      logistique:["logistics","warehouse","picker","packer","supply chain"],
+      education:["teacher","teaching","educator","tutor","school"],
+      marketing:["marketing","digital marketing","social media","seo","communications"],
+      ressources:["human resources","recruiter","recruitment","talent acquisition","hr"],
+      maintenance:["maintenance","technician","repair","mechanic","facilities"],
+      mecanicien:["mechanic","automotive technician","vehicle technician"],
+      administration:["administrative","administrator","office assistant","data entry"],
+      finance:["finance","financial analyst","banking","accountant"],
+      design:["designer","graphic design","ux","ui","creative"],
+      juridique:["legal","lawyer","paralegal","compliance"],
+      production:["manufacturing","production","factory","assembly","quality control"],
+      service:["customer service","customer support","call center","helpdesk"]
     };
     const expandedTerms = queryTerms.flatMap(term => termAliases[term] || [term]);
     const relevanceScore = job => {
