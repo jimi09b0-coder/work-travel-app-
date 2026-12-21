@@ -56,13 +56,18 @@ jobs:
           set -euo pipefail
           KEYSTORE="$RUNNER_TEMP/workway-release-check.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
-          if ! keytool -list -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
-            echo "::error::Keystore could not be opened with ANDROID_KEYSTORE_PASSWORD or the alias was not found. Update the keystore and matching GitHub secrets."
+          if ! keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD >/dev/null 2>&1; then
+            echo "::error::The keystore file is present but ANDROID_KEYSTORE_PASSWORD does not open this PKCS12 keystore. Update that secret to the exact store password used when creating workway-release.jks."
+            rm -f "$KEYSTORE"
+            exit 1
+          fi
+          if ! keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::The keystore password is correct, but ANDROID_KEY_ALIAS does not exist in this keystore. Set it to the alias shown by keytool -list."
             rm -f "$KEYSTORE"
             exit 1
           fi
           rm -f "$KEYSTORE"
-          echo "Keystore password and alias verified."
+          echo "PKCS12 keystore password and alias verified."
 
       - name: Install dependencies
         run: npm install
