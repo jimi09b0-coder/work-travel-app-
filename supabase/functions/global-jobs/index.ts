@@ -161,7 +161,7 @@ const adzunaCountryCodes: Record<string, string> = {
   unitedarabemirates: "ae", unitedkingdom: "gb", unitedstates: "us"
 };
 function normalizedCountryKey(value: string): string {
-  return clean(value, 100).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z]/g, "");
+  return clean(value, 100).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
 }
 const countryAliases: Record<string, string> = {
   usa:"unitedstates", unitedstatesofamerica:"unitedstates", uk:"unitedkingdom",
