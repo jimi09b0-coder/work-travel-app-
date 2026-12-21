@@ -2369,7 +2369,7 @@ async function searchJobicyJobs(query) {
       const excerpt = String(job.jobExcerpt || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,350);
       const date = job.pubDate ? new Date(job.pubDate).toLocaleDateString() : "";
       const href = safeExternalUrl(job.url);
-      const sourceHome = ({jobicy:"https://jobicy.com/",remotive:"https://remotive.com/",arbeitnow:"https://www.arbeitnow.com/"})[job.sourceKey] || "https://www.google.com/";
+      const sourceHome = ({jobicy:"https://jobicy.com/",remotive:"https://remotive.com/",arbeitnow:"https://www.arbeitnow.com/",remoteok:"https://remoteok.com/",himalayas:"https://himalayas.app/"})[job.sourceKey] || "https://www.google.com/";
       const sourceName = esc(job.sourceLabel || "Source externe");
       return '<article class="job-card external-job-card"><div class="job-card-title"><h3>' + title + '</h3><span class="match-score">' + sourceName + (job.remote ? " · À distance" : "") + '</span></div>' +
         '<div class="job-meta"><span>🏢 ' + company + '</span><span>📍 ' + location + '</span><span>💼 ' + esc(types) + '</span>' +
@@ -2379,7 +2379,7 @@ async function searchJobicyJobs(query) {
         '<p class="job-source">Source : <a href="' + sourceHome + '" target="_blank" rel="noopener noreferrer">' + sourceName + '</a>. La candidature se fait sur le site source.</p></article>';
     }).join("");
     const externalCount = $("externalJobCount");
-    if (externalCount) externalCount.textContent = filtered.length + " offres";
+    if (externalCount) externalCount.textContent = filtered.length + " offres · 5 sources";
     if (feedback) feedback.textContent = (partialMatches ? "Résultats partiels correspondant à certains mots de votre recherche. " : "") + filtered.length + " offre(s) récupérée(s) depuis plusieurs sources. Les annonces restent externes et la candidature se fait sur le site d’origine.";
   } catch (error) {
     if (requestId !== jobicySearchSequence) return;
