@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [html, app, sw] = await Promise.all([
+const [html, app, sw, globalJobs] = await Promise.all([
   readFile(new URL("../index.html", import.meta.url), "utf8"),
   readFile(new URL("../app.js", import.meta.url), "utf8"),
-  readFile(new URL("../sw.js", import.meta.url), "utf8")
+  readFile(new URL("../sw.js", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/functions/global-jobs/index.ts", import.meta.url), "utf8")
 ]);
 
 test("main app entry point and primary sections exist", () => {
@@ -411,4 +412,21 @@ test("remote job search matches French and Arabic country names without treating
   assert.match(handler, /!\["a","au","aux","de","des","du","en","la","le","les","pour","the","in","at","to","and","or"\]\.includes\(term\)/);
   assert.match(handler, /const matchesCountry = job =>/);
   assert.match(handler, /const matchesSearch = job => matchesKeyword\(job\) && matchesCountry\(job\)/);
+});
+
+test("global job aggregator keeps deployed country aliases and Arabic fallback in source control", () => {
+  assert.match(globalJobs, /const countryAliases: Record<string, string>/);
+  assert.match(globalJobs, /"المغرب":"morocco"/);
+  assert.match(globalJobs, /const canonical = countryAliases\[raw\]/);
+  assert.match(globalJobs, /const candidates = code \? \(countryNamesByCode\[code\] \|\| \[\]\) : \[canonical, raw\]/);
+});
+
+test("global job aggregator exposes safe per-provider status without leaking API credentials", () => {
+  assert.match(globalJobs, /providerStatus: Record<string, \{ ok: boolean; count: number; error\?: string; skipped\?: string \}>/);
+  assert.match(globalJobs, /credentials_not_configured/);
+  assert.match(globalJobs, /country_not_supported/);
+  assert.match(globalJobs, /console\.warn\("Job provider failed:"/);
+  assert.doesNotMatch(globalJobs, /ADZUNA_APP_KEY\s*[:=]\s*["'][^"']+["']/);
+  assert.match(app, /const providerSummary = Object\.entries\(aggregate\.providers \|\| \{\}\)/);
+  assert.match(app, /" Sources : " \+ providerSummary/);
 });
