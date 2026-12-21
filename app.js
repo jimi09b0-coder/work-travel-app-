@@ -2383,7 +2383,7 @@ async function searchJobicyJobs(query) {
     if (feedback) feedback.textContent = (partialMatches ? "Résultats partiels correspondant à certains mots de votre recherche. " : "") + filtered.length + " offre(s) récupérée(s) depuis plusieurs sources. Les annonces restent externes et la candidature se fait sur le site d’origine.";
   } catch (error) {
     if (requestId !== jobicySearchSequence) return;
-    resultsBox.innerHTML = '<div class="empty-state"><h3>La recherche externe est momentanément indisponible</h3><p>Vérifiez la connexion, puis réessayez ou ouvrez Indeed et LinkedIn.</p><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">Chercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">Chercher sur LinkedIn</button></div>';
+    resultsBox.innerHTML = '<div class="empty-state"><h3>La recherche externe est momentanément indisponible</h3><p>Vérifiez la connexion, puis réessayez ou consultez les sites partenaires.</p><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">Chercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">Chercher sur LinkedIn</button></div>';
     if (feedback) feedback.textContent = "Impossible de contacter le flux externe pour le moment.";
   }
 }
