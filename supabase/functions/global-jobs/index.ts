@@ -160,10 +160,56 @@ const adzunaCountryCodes: Record<string, string> = {
   singapore: "sg", southafrica: "za", spain: "es", switzerland: "ch",
   unitedarabemirates: "ae", unitedkingdom: "gb", unitedstates: "us"
 };
+function normalizedCountryKey(value: string): string {
+  return clean(value, 100).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z]/g, "");
+}
+const countryAliases: Record<string, string> = {
+  usa:"unitedstates", unitedstatesofamerica:"unitedstates", uk:"unitedkingdom",
+  deutschland:"germany", allemagne:"germany", espana:"spain", espagne:"spain",
+  belgique:"belgium", italie:"italy", paysbas:"netherlands", hollande:"netherlands",
+  etatsunis:"unitedstates", etatsunisamerique:"unitedstates", suisse:"switzerland",
+  australie:"australia", algerie:"algeria", maroc:"morocco",
+  emirats:"unitedarabemirates", emiratsarabesunis:"unitedarabemirates",
+  arabiesaoudite:"saudiarabia", afriquedusud:"southafrica",
+  japon:"japan", inde:"india", irlande:"ireland", suede:"sweden", norvege:"norway",
+  "الجزائر":"algeria", "المغرب":"morocco", "فرنسا":"france",
+  "ألمانيا":"germany", "المانيا":"germany", "إسبانيا":"spain", "اسبانيا":"spain",
+  "بلجيكا":"belgium", "إيطاليا":"italy", "ايطاليا":"italy", "هولندا":"netherlands",
+  "سويسرا":"switzerland", "كندا":"canada", "أستراليا":"australia",
+  "المملكة المتحدة":"unitedkingdom", "بريطانيا":"unitedkingdom",
+  "الولايات المتحدة":"unitedstates", "الإمارات":"unitedarabemirates",
+  "السعودية":"saudiarabia", "الهند":"india", "اليابان":"japan"
+};
+const countryNamesByCode: Record<string, string[]> = {
+  dz:["algeria","algerie","الجزائر"], au:["australia","australie","أستراليا"],
+  at:["austria","autriche"], be:["belgium","belgique","بلجيكا"],
+  br:["brazil","bresil"], ca:["canada","كندا"], de:["germany","deutschland","allemagne","ألمانيا","المانيا"],
+  fr:["france","فرنسا"], in:["india","inde","الهند"], ie:["ireland","irlande"],
+  it:["italy","italie","إيطاليا","ايطاليا"], mx:["mexico","mexique"],
+  nl:["netherlands","holland","paysbas","هولندا"], nz:["new zealand","nouvelle zelande"],
+  pl:["poland","pologne"], sg:["singapore","singapour"], za:["south africa","afrique du sud"],
+  es:["spain","espana","espagne","إسبانيا","اسبانيا"], ch:["switzerland","suisse","سويسرا"],
+  ae:["united arab emirates","uae","emiratsarabesunis","الإمارات"],
+  gb:["united kingdom","uk","royaumeuni","المملكة المتحدة","بريطانيا"],
+  us:["united states","usa","etatsunis","الولايات المتحدة"]
+};
 function countryCode(value: string): string {
-  const key = clean(value, 100).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
-  const aliases: Record<string, string> = { usa:"unitedstates", uk:"unitedkingdom", deutschland:"germany", espana:"spain", emirates:"unitedarabemirates", algerie:"algeria" };
-  return adzunaCountryCodes[aliases[key] || key] || "";
+  const raw = clean(value, 100).toLowerCase().trim();
+  const key = normalizedCountryKey(raw);
+  const canonical = countryAliases[raw] || countryAliases[key] || key;
+  return adzunaCountryCodes[canonical] || "";
+}
+function countryMatches(location: string, requested: string): boolean {
+  const code = countryCode(requested);
+  const raw = clean(requested, 100).toLowerCase().trim();
+  const canonical = countryAliases[raw] || countryAliases[normalizedCountryKey(raw)] || normalizedCountryKey(raw);
+  const hay = normalizedCountryKey(location);
+  if (!hay) return false;
+  const candidates = code ? (countryNamesByCode[code] || []) : [canonical, raw];
+  return candidates.some(name => {
+    const term = normalizedCountryKey(name);
+    return term.length > 1 && hay.includes(term);
+  });
 }
 async function adzuna(q: string, country: string): Promise<UnifiedJob[]> {
   const appId = Deno.env.get("ADZUNA_APP_ID") || "";
@@ -230,13 +276,33 @@ Deno.serve(async (req: Request) => {
     ]);
     const providers = ["Jobicy", "Remotive", "Arbeitnow", "Remote OK", "Himalayas", "Adzuna", "Jooble"];
     const all: UnifiedJob[] = [];
-    const providerStatus: Record<string, { ok: boolean; count: number }> = {};
+    const providerStatus: Record<string, { ok: boolean; count: number; error?: string; skipped?: string }> = {};
     settled.forEach((result, i) => {
       if (result.status === "fulfilled") {
         providerStatus[providers[i]] = { ok: true, count: result.value.length };
         all.push(...result.value);
-      } else providerStatus[providers[i]] = { ok: false, count: 0 };
+      } else {
+        const reason = result.reason instanceof Error ? result.reason.message : "Provider unavailable";
+        const safeReason = /^(?:HTTP|Jooble HTTP) \d{3}$/.test(reason) ? reason : "Provider unavailable";
+        console.warn("Job provider failed:", providers[i], safeReason);
+        providerStatus[providers[i]] = { ok: false, count: 0, error: safeReason };
+      }
     });
+    if (!query || !requestedCountry) {
+      providerStatus.Adzuna = { ok: false, count: 0, skipped: "keyword_and_country_required" };
+      providerStatus.Jooble = { ok: false, count: 0, skipped: "keyword_and_country_required" };
+    } else {
+      const adzunaConfigured = Boolean(Deno.env.get("ADZUNA_APP_ID") && Deno.env.get("ADZUNA_APP_KEY"));
+      if (!adzunaConfigured) providerStatus.Adzuna = { ok: false, count: 0, skipped: "credentials_not_configured" };
+      else if (!countryCode(requestedCountry)) providerStatus.Adzuna = { ok: false, count: 0, skipped: "country_not_supported" };
+      let joobleKeys: Record<string, string> = {};
+      try {
+        const rawKeys = Deno.env.get("JOOBLE_API_KEYS_JSON") || "";
+        joobleKeys = rawKeys ? JSON.parse(rawKeys) : {};
+      } catch { /* jooble() reports an unavailable provider without exposing secrets */ }
+      const joobleConfigured = Boolean(joobleKeys[countryCode(requestedCountry)] || joobleKeys[requestedCountry.toLowerCase()] || Deno.env.get("JOOBLE_API_KEY"));
+      if (!joobleConfigured) providerStatus.Jooble = { ok: false, count: 0, skipped: "credentials_not_configured" };
+    }
     const seen = new Set<string>();
     const unique = all.filter(j => {
       const key = (j.title + "|" + j.company + "|" + j.location).toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -246,8 +312,10 @@ Deno.serve(async (req: Request) => {
     // Interleave providers so one large feed cannot crowd out the others.
     const buckets = ["jobicy", "remotive", "arbeitnow", "remoteok", "himalayas", "adzuna", "jooble"].map(source => unique.filter(j => j.source === source).slice(0, 100));
     const balanced: UnifiedJob[] = [];
-    for (let row = 0; row < 100 && balanced.length < limit; row++) {
-      for (const bucket of buckets) if (bucket[row] && balanced.length < limit) balanced.push(bucket[row]);
+    // Keep a broad candidate pool before location filtering. Otherwise jobs for
+    // a requested country can be crowded out by unrelated countries.
+    for (let row = 0; row < 100; row++) {
+      for (const bucket of buckets) if (bucket[row]) balanced.push(bucket[row]);
     }
     const q = clean(input.q, 160).toLowerCase();
     const country = clean(input.country, 100).toLowerCase();
@@ -255,12 +323,11 @@ Deno.serve(async (req: Request) => {
     const matches = balanced.filter(j => {
       const hay = [j.title, j.company, j.location, j.description, j.category, j.employmentType].join(" ").toLowerCase();
       const qOk = !terms.length || terms.some((term: string) => hay.includes(term));
-      const loc = j.location.toLowerCase();
-      const countryOk = !country || loc.includes(country) || /worldwide|anywhere|remote/i.test(loc) && j.remote;
+      const countryOk = !country || countryMatches(j.location, country) || /worldwide|anywhere|remote/i.test(j.location) && j.remote;
       return qOk && countryOk;
     });
     return new Response(JSON.stringify({
-      jobs: matches, total: matches.length, providers: providerStatus,
+      jobs: matches.slice(0, limit), total: matches.length, providers: providerStatus,
       generatedAt: new Date().toISOString(),
       notice: "Les annonces restent hébergées par leurs sources. Vérifiez leur disponibilité et postulez sur le site d'origine.",
     }), { headers: { ...corsHeaders, "Cache-Control": "public, max-age=300" } });
