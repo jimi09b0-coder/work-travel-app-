@@ -2221,7 +2221,30 @@ async function searchJobicyJobs(query) {
   const keyword = String(query || "").trim();
   const selectedCountry = $("countryFilter")?.value?.trim() || "";
   const selectedCity = $("externalSearchLocation")?.value?.trim() || "";
-  const searchPhrase = [keyword, selectedCity, selectedCountry].filter(Boolean).join(" ").trim();
+  // Jobicy generally publishes geographic labels in English. Keep country
+  // selection separate from keyword matching and normalize common FR/AR names.
+  const countryAliases = {
+    france:["france"], allemagne:["germany","deutschland"], germany:["germany","deutschland"],
+    espagne:["spain","espana"], spain:["spain"], belgique:["belgium"], belgium:["belgium"],
+    italie:["italy"], italy:["italy"], portugal:["portugal"], suisse:["switzerland"],
+    switzerland:["switzerland"], "royaume-uni":["united kingdom","uk","england"], "united kingdom":["united kingdom","uk"],
+    canada:["canada"], "etats-unis":["united states","usa"], "united states":["united states","usa"],
+    australie:["australia"], maroc:["morocco"], algerie:["algeria"], الجزائر:["algeria"],
+    "pays-bas":["netherlands","holland"], "emirats arabes unis":["united arab emirates","uae"],
+    "arabie saoudite":["saudi arabia"], "afrique du sud":["south africa"], japon:["japan"],
+    inde:["india"], irlande:["ireland"], suede:["sweden"], norvege:["norway"]
+  };
+  const normalizedCountryKey = value => normalizeSmartText(value).replace(/\\s+/g," ").trim();
+  const countryFor = value => countryAliases[normalizedCountryKey(value)] || [];
+  const queryCountry = Object.keys(countryAliases).find(name => {
+    const normalized = normalizedCountryKey(name);
+    return normalized && normalizeSmartText(keyword).includes(normalized);
+  });
+  const countryTerms = [...new Set([...countryFor(selectedCountry), ...(queryCountry ? countryFor(queryCountry) : [])])];
+  const keywordWithoutCountry = queryCountry
+    ? keyword.replace(new RegExp(queryCountry,"ig")," ")
+    : keyword;
+  const searchPhrase = [keywordWithoutCountry, selectedCity].filter(Boolean).join(" ").trim();
   resultsBox.innerHTML = '<div class="empty-state"><h3>Recherche d’offres à distance…</h3><p>Connexion au flux public Jobicy.</p></div>';
   if (feedback) feedback.textContent = selectedCountry || selectedCity ? "Recherche des offres récentes en tenant compte de la localisation choisie…" : "Recherche des offres à distance publiées récemment…";
   try {
@@ -2246,7 +2269,14 @@ async function searchJobicyJobs(query) {
       return phraseScore + titleScore + (queryTerms.length ? termHits / queryTerms.length * 20 : 0);
     };
     const matchesKeyword = job => !queryTerms.length || queryTerms.every(term => haystackFor(job).includes(term));
-    let filtered = items.filter(matchesKeyword).sort((a,b) => relevanceScore(b) - relevanceScore(a));
+    const matchesCountry = job => {
+      if (!countryTerms.length) return true;
+      const geo = normalizeSmartText(job.jobGeo || "");
+      return geo.includes("anywhere") || geo.includes("worldwide") || geo.includes("remote") ||
+        countryTerms.some(country => geo.includes(normalizeSmartText(country)));
+    };
+    const matchesSearch = job => matchesKeyword(job) && matchesCountry(job);
+    let filtered = items.filter(matchesSearch).sort((a,b) => relevanceScore(b) - relevanceScore(a));
     // If the first page has fewer than eight relevant jobs, check one more page.
     // Jobicy asks clients to leave at least one second between requests from the same IP.
     // Keep this bounded to one cursor request so searches remain predictable.
@@ -2262,7 +2292,7 @@ async function searchJobicyJobs(query) {
         if (requestId !== jobicySearchSequence) return;
         if (nextData?.success !== false && Array.isArray(nextData.jobs)) {
           items = dedupeJobicyItems([...items, ...nextData.jobs]);
-          filtered = items.filter(matchesKeyword).sort((a,b) => relevanceScore(b) - relevanceScore(a));
+          filtered = items.filter(matchesSearch).sort((a,b) => relevanceScore(b) - relevanceScore(a));
         }
       } catch (pageError) {
         // Keep first-page results if the optional cursor request fails or times out.
@@ -2272,7 +2302,7 @@ async function searchJobicyJobs(query) {
     let partialMatches = false;
     // If a strict multi-word search is empty, show relevant partial matches instead of a dead end.
     if (!filtered.length && queryTerms.length > 1) {
-      filtered = items.filter(job => queryTerms.some(term => haystackFor(job).includes(term)))
+      filtered = items.filter(job => matchesCountry(job) && queryTerms.some(term => haystackFor(job).includes(term)))
         .sort((a,b) => relevanceScore(b) - relevanceScore(a));
       partialMatches = filtered.length > 0;
     }
