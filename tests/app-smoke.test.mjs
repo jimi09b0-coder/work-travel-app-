@@ -18,6 +18,19 @@ test("main app entry point and primary sections exist", () => {
   }
 });
 
+test("every inline event handler can reach its app function globally", () => {
+  const handlers = [...html.matchAll(/\\bon(?:click|change|submit)\\s*=\\s*(["'])(.*?)\\1/gs)]
+    .map(match => match[2]);
+  const names = new Set(handlers.flatMap(handler =>
+    [...handler.matchAll(/\\b([A-Za-z_$][\\w$]*)\\s*\\(/g)].map(match => match[1])
+  ));
+  for (const name of names) {
+    if (!new RegExp("function\\\\s+" + name + "\\\\s*\\\\(").test(app)) continue;
+    assert.match(app, new RegExp("window\\\\." + name + "\\\\s*="),
+      "Inline event handler cannot access " + name + " on window");
+  }
+});
+
 test("mobile navigation targets existing app sections", () => {
   assert.match(html, /class="mobile-app-nav"/);
   for (const target of ['href="#home"', 'href="#offres"', 'href="#voyage"', 'href="#compte"']) {
