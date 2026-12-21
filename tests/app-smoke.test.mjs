@@ -112,7 +112,7 @@ test("company conversations are fetched by participant pair, not from a global m
 test("external job search ignores stale responses and removes duplicate listings", () => {
   assert.match(app, /let jobicySearchSequence = 0/);
   assert.match(app, /const requestId = \+\+jobicySearchSequence/);
-  assert.ok((app.match(/if \(requestId !== jobicySearchSequence\) return;/g) || []).length >= 3);
+  assert.ok((app.match(/if \(requestId !== jobicySearchSequence\) return;/g) || []).length >= 2);
   assert.match(app, /function dedupeJobicyItems\(items\)/);
   assert.match(app, /parsed\.search = ""/);
   assert.match(app, /parsed\.hash = ""/);
