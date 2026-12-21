@@ -2268,7 +2268,10 @@ async function searchJobicyJobs(query) {
       const termHits = queryTerms.filter(term => hay.includes(term)).length;
       return phraseScore + titleScore + (queryTerms.length ? termHits / queryTerms.length * 20 : 0);
     };
-    const matchesKeyword = job => !queryTerms.length || queryTerms.every(term => haystackFor(job).includes(term));
+    // Remote job feeds frequently omit some search words from their metadata.
+    // Accept a listing when at least one meaningful role term matches; country
+    // filtering remains separate and still respects worldwide/remote listings.
+    const matchesKeyword = job => !queryTerms.length || queryTerms.some(term => haystackFor(job).includes(term));
     const matchesCountry = job => {
       if (!countryTerms.length) return true;
       const geo = normalizeSmartText(job.jobGeo || "");
@@ -2299,13 +2302,9 @@ async function searchJobicyJobs(query) {
         console.warn("WorkWay skipped a delayed Jobicy cursor page:", pageError);
       }
     }
-    let partialMatches = false;
-    // If a strict multi-word search is empty, show relevant partial matches instead of a dead end.
-    if (!filtered.length && queryTerms.length > 1) {
-      filtered = items.filter(job => matchesCountry(job) && queryTerms.some(term => haystackFor(job).includes(term)))
-        .sort((a,b) => relevanceScore(b) - relevanceScore(a));
-      partialMatches = filtered.length > 0;
-    }
+    const partialMatches = queryTerms.length > 1 && filtered.some(job =>
+      queryTerms.some(term => !haystackFor(job).includes(term))
+    );
     if (!filtered.length) {
       resultsBox.innerHTML = '<div class="empty-state"><h3>Aucune offre à distance trouvée</h3><p>Le flux Jobicy ne contient pas de résultat récent pour cette recherche. Essayez un autre mot-clé ou poursuivez sur Indeed ou LinkedIn.</p><div class="empty-search-actions"><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">🔎 Rechercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">💼 Rechercher sur LinkedIn</button></div><p>Source : <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a></p></div>';
       if (feedback) feedback.textContent = "Aucune offre correspondante dans le flux Jobicy. Essayez un mot-clé différent ou utilisez un site externe.";
