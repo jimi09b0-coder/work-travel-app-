@@ -2256,18 +2256,26 @@ async function searchJobicyJobs(query) {
   // of the title/description search prevents "remote worldwide" jobs vanishing.
   const searchPhrase = keywordWithoutCountry.trim();
   const locationWords = normalizedCountryKey(selectedCity).split(/\s+/).filter(word => word.length > 2);
-  resultsBox.innerHTML = '<div class="empty-state"><h3>Recherche d’offres à distance…</h3><p>Connexion au flux public Jobicy.</p></div>';
-  if (feedback) feedback.textContent = selectedCountry || selectedCity ? "Recherche des offres récentes en tenant compte de la localisation choisie…" : "Recherche des offres à distance publiées récemment…";
+  resultsBox.innerHTML = '<div class="empty-state"><h3>Recherche d’offres à distance…</h3><p>Connexion aux sources mondiales de recrutement.</p></div>';
+  if (feedback) feedback.textContent = selectedCountry || selectedCity ? "Recherche multi-sources par métier et localisation…" : "Recherche multi-sources des offres récentes…";
   try {
-    // Fetch a broad recent feed and filter locally. Keyword/tag query parameters
-    // vary across providers and can return empty feeds for valid job searches.
-    const params = new URLSearchParams({count:"200"});
-    const data = await fetchJsonWithTimeout("https://jobicy.com/api/jobs?" + params.toString(), {
-      method:"GET", headers:{Accept:"application/json"}, credentials:"omit", referrerPolicy:"no-referrer"
-    }, 15000);
+    // One secure server-side aggregator queries several permitted job feeds.
+    // The browser receives normalized listings and never exposes provider secrets.
+    if (!supabase) await loadSupabaseClient();
+    if (!supabase?.functions?.invoke) throw new Error("Service de recherche global indisponible.");
+    const { data: aggregate, error: aggregateError } = await supabase.functions.invoke("global-jobs", {
+      body: { q: "", country: "", limit: 250 }
+    });
     if (requestId !== jobicySearchSequence) return;
-    if (data?.success === false) throw new Error(data.error || "Source indisponible");
-    let items = dedupeJobicyItems(data.jobs);
+    if (aggregateError) throw aggregateError;
+    if (!aggregate || !Array.isArray(aggregate.jobs)) throw new Error("Réponse invalide du moteur global.");
+    let items = aggregate.jobs.map(job => ({
+      id: job.id, jobTitle: job.title, companyName: job.company,
+      jobGeo: job.location, jobExcerpt: job.description, url: job.url,
+      pubDate: job.postedAt, jobType: job.employmentType,
+      jobIndustry: job.category, sourceLabel: job.sourceLabel,
+      sourceKey: job.source, remote: job.remote, annualSalary: job.salary
+    }));
     const normalizedQuery = normalizeSmartText(searchPhrase);
     const queryTerms = [...new Set(normalizedQuery.split(/\s+/).filter(term => term && !["a","au","aux","de","des","du","en","la","le","les","pour","the","in","at","to","and","or"].includes(term)))];
     const haystackFor = job => normalizeSmartText([job.jobTitle,job.companyName,job.jobIndustry,job.jobType,job.jobGeo,job.jobExcerpt].flat().join(" "));
@@ -2348,7 +2356,7 @@ async function searchJobicyJobs(query) {
       queryTerms.some(term => !haystackFor(job).includes(term))
     );
     if (!filtered.length) {
-      resultsBox.innerHTML = '<div class="empty-state"><h3>Aucune offre à distance trouvée</h3><p>Le flux Jobicy ne contient pas de résultat récent pour cette recherche. Essayez un autre mot-clé ou poursuivez sur Indeed ou LinkedIn.</p><div class="empty-search-actions"><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">🔎 Rechercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">💼 Rechercher sur LinkedIn</button></div><p>Source : <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a></p></div>';
+      resultsBox.innerHTML = '<div class="empty-state"><h3>Aucune offre trouvée dans les sources connectées</h3><p>Les sources connectées ne contiennent pas de résultat correspondant. Essayez un autre métier ou ouvrez les sites partenaires.</p><div class="empty-search-actions"><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">🔎 Rechercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">💼 Rechercher sur LinkedIn</button></div><p>Sources : Jobicy, Remotive et Arbeitnow</p></div>';
       if (feedback) feedback.textContent = "Aucune offre correspondante dans le flux Jobicy. Essayez un mot-clé différent ou utilisez un site externe.";
       return;
     }
@@ -2361,7 +2369,7 @@ async function searchJobicyJobs(query) {
       const excerpt = String(job.jobExcerpt || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,350);
       const date = job.pubDate ? new Date(job.pubDate).toLocaleDateString() : "";
       const href = safeExternalUrl(job.url);
-      return '<article class="job-card external-job-card"><div class="job-card-title"><h3>' + title + '</h3><span class="match-score">Jobicy · À distance</span></div>' +
+      return '<article class="job-card external-job-card"><div class="job-card-title"><h3>' + title + '</h3><span class="match-score">' + esc(job.sourceLabel || "Source externe") + (job.remote ? " · À distance" : "") + '</span></div>' +
         '<div class="job-meta"><span>🏢 ' + company + '</span><span>📍 ' + location + '</span><span>💼 ' + esc(types) + '</span>' +
         (industries ? '<span>🏷️ ' + esc(industries) + '</span>' : '') + (date ? '<span>🗓️ ' + esc(date) + '</span>' : '') + '</div>' +
         '<p>' + esc(excerpt || "Consultez l’annonce d’origine pour les détails et conditions.") + '</p>' +
@@ -2370,7 +2378,7 @@ async function searchJobicyJobs(query) {
     }).join("");
     const externalCount = $("externalJobCount");
     if (externalCount) externalCount.textContent = filtered.length + " offres";
-    if (feedback) feedback.textContent = (partialMatches ? "Résultats partiels correspondant à certains mots de votre recherche. " : "") + filtered.length + " offre(s) à distance récupérée(s) depuis Jobicy. Les annonces sont externes et la candidature se fait sur leur site d’origine.";
+    if (feedback) feedback.textContent = (partialMatches ? "Résultats partiels correspondant à certains mots de votre recherche. " : "") + filtered.length + " offre(s) récupérée(s) depuis plusieurs sources. Les annonces restent externes et la candidature se fait sur le site d’origine.";
   } catch (error) {
     if (requestId !== jobicySearchSequence) return;
     resultsBox.innerHTML = '<div class="empty-state"><h3>La recherche externe est momentanément indisponible</h3><p>Vérifiez la connexion, puis réessayez ou ouvrez Indeed et LinkedIn.</p><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">Chercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">Chercher sur LinkedIn</button></div>';
