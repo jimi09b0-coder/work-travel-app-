@@ -65,7 +65,7 @@ test("external job portals open separately without replacing WorkWay", () => {
   const portalFunction = app.slice(app.indexOf("function openGlobalJobPortal"), app.indexOf("window.openGlobalJobPortal = openGlobalJobPortal;"));
   assert.ok(portalFunction.includes('window.open(url, "_blank", "noopener,noreferrer")'));
   assert.ok(!portalFunction.includes("window.location.assign(url)"));
-  for (const portal of ["Google", "Jooble", "Glassdoor", "RemoteOK", "WeWorkRemotely", "Wellfound", "Jobicy", "UNJobs", "ReliefWeb", "Devex", "JobBankCanada", "FranceTravail"]) {
+  for (const portal of ["Google", "Jooble", "Glassdoor", "RemoteOK", "WeWorkRemotely", "Wellfound", "Jobicy", "UNJobs", "ReliefWeb", "Devex", "JobBankCanada", "FranceTravail", "Bayt", "GulfTalent", "Naukri", "Reed", "Careerjet", "Adzuna", "USAJobs", "Bundesagentur"]) {
     assert.ok(app.includes(portal + ":"), "Missing external job portal: " + portal);
   }
 });
