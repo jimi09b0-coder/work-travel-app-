@@ -118,7 +118,7 @@ test("external job search ignores stale responses and removes duplicate listings
   assert.match(app, /parsed\.hash = ""/);
   assert.match(app, /keys\.some\(key => seen\.has\(key\)\)/);
   assert.match(app, /job:" \+ identity/);
-  assert.match(app, /dedupeJobicyItems\(\[\.\.\.items, \.\.\.nextData\.jobs\]\)/);
+  assert.match(app, /return \(Array\.isArray\(items\) \? items : \[\]\)\.filter\(job =>/);
 });
 
 
