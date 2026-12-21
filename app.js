@@ -2240,11 +2240,22 @@ async function searchJobicyJobs(query) {
     const normalized = normalizedCountryKey(name);
     return normalized && normalizeSmartText(keyword).includes(normalized);
   });
-  const countryTerms = [...new Set([...countryFor(selectedCountry), ...(queryCountry ? countryFor(queryCountry) : [])])];
+  const locationCountry = Object.keys(countryAliases).find(name => {
+    const normalized = normalizedCountryKey(name);
+    return normalized && normalizedCountryKey(selectedCity).includes(normalized);
+  });
+  const countryTerms = [...new Set([
+    ...countryFor(selectedCountry),
+    ...(queryCountry ? countryFor(queryCountry) : []),
+    ...(locationCountry ? countryFor(locationCountry) : [])
+  ])];
   const keywordWithoutCountry = queryCountry
     ? keyword.replace(new RegExp(queryCountry,"ig")," ")
     : keyword;
-  const searchPhrase = [keywordWithoutCountry, selectedCity].filter(Boolean).join(" ").trim();
+  // A country/city is a location constraint, not a job keyword. Keeping it out
+  // of the title/description search prevents "remote worldwide" jobs vanishing.
+  const searchPhrase = keywordWithoutCountry.trim();
+  const locationWords = normalizedCountryKey(selectedCity).split(/\s+/).filter(word => word.length > 2);
   resultsBox.innerHTML = '<div class="empty-state"><h3>Recherche d’offres à distance…</h3><p>Connexion au flux public Jobicy.</p></div>';
   if (feedback) feedback.textContent = selectedCountry || selectedCity ? "Recherche des offres récentes en tenant compte de la localisation choisie…" : "Recherche des offres à distance publiées récemment…";
   try {
@@ -2260,23 +2271,40 @@ async function searchJobicyJobs(query) {
     const normalizedQuery = normalizeSmartText(searchPhrase);
     const queryTerms = [...new Set(normalizedQuery.split(/\s+/).filter(term => term && !["a","au","aux","de","des","du","en","la","le","les","pour","the","in","at","to","and","or"].includes(term)))];
     const haystackFor = job => normalizeSmartText([job.jobTitle,job.companyName,job.jobIndustry,job.jobType,job.jobGeo,job.jobExcerpt].flat().join(" "));
+    const termAliases = {
+      agriculture:["agriculture","agricultural","farm","farmer","farming","farmworker","harvest","crop","orchard","greenhouse","livestock","poultry"],
+      nettoyage:["cleaning","cleaner","housekeeping","janitor","custodian","entretien","proprete"],
+      chauffeur:["driver","driving","truck","lorry","delivery","chauffeur"],
+      restauration:["restaurant","waiter","waitress","server","hospitality","food service","catering"],
+      hotellerie:["hotel","hospitality","housekeeping","front desk","guest service"],
+      cuisine:["cook","chef","kitchen","culinary","cuisinier"],
+      construction:["construction","builder","laborer","carpenter","mason","electrician","plumber"],
+      informatique:["it","software","developer","programmer","technology","tech support","computer"],
+      infirmier:["nurse","nursing","registered nurse","caregiver","healthcare"],
+      securite:["security","guard","safety","surveillance"],
+      comptable:["accountant","accounting","bookkeeper","finance"],
+      soudeur:["welder","welding","fabricator"],
+      vendeur:["sales","retail","cashier","shop assistant"],
+      logistique:["logistics","warehouse","picker","packer","supply chain"]
+    };
+    const expandedTerms = queryTerms.flatMap(term => termAliases[term] || [term]);
     const relevanceScore = job => {
       const hay = haystackFor(job);
       const title = normalizeSmartText(job.jobTitle || "");
       const phraseScore = normalizedQuery && hay.includes(normalizedQuery) ? 30 : 0;
       const titleScore = normalizedQuery && title.includes(normalizedQuery) ? 50 : 0;
-      const termHits = queryTerms.filter(term => hay.includes(term)).length;
-      return phraseScore + titleScore + (queryTerms.length ? termHits / queryTerms.length * 20 : 0);
+      const termHits = expandedTerms.filter(term => hay.includes(normalizeSmartText(term))).length;
+      const locationHits = locationWords.filter(term => hay.includes(term)).length;
+      return phraseScore + titleScore + (expandedTerms.length ? termHits / expandedTerms.length * 30 : 0) + locationHits * 8;
     };
-    // Remote job feeds frequently omit some search words from their metadata.
-    // Accept a listing when at least one meaningful role term matches; country
-    // filtering remains separate and still respects worldwide/remote listings.
-    const matchesKeyword = job => !queryTerms.length || queryTerms.some(term => haystackFor(job).includes(term));
+    // Search synonyms across French, Arabic-normalized, and English job metadata.
+    const matchesKeyword = job => !expandedTerms.length || expandedTerms.some(term => haystackFor(job).includes(normalizeSmartText(term)));
     const matchesCountry = job => {
-      if (!countryTerms.length) return true;
       const geo = normalizeSmartText(job.jobGeo || "");
-      return geo.includes("anywhere") || geo.includes("worldwide") || geo.includes("remote") ||
-        countryTerms.some(country => geo.includes(normalizeSmartText(country)));
+      if (geo.includes("anywhere") || geo.includes("worldwide") || geo.includes("remote")) return true;
+      if (countryTerms.length) return countryTerms.some(country => geo.includes(normalizeSmartText(country)));
+      if (locationWords.length) return locationWords.every(word => geo.includes(word));
+      return true;
     };
     const matchesSearch = job => matchesKeyword(job) && matchesCountry(job);
     let filtered = items.filter(matchesSearch).sort((a,b) => relevanceScore(b) - relevanceScore(a));
