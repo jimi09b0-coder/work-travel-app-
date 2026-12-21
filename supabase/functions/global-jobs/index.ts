@@ -43,6 +43,52 @@ const fetchJson = async (url: string, timeout = 9000): Promise<any> => {
     return await response.json();
   } finally { clearTimeout(timer); }
 };
+const cacheUrl = Deno.env.get("SUPABASE_URL") || "";
+const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const memoryCache = new Map<string, { payload: any; expiresAt: number }>();
+const inFlight = new Map<string, Promise<any>>();
+async function cachedProvider(name: string, ttlMs: number, loader: () => Promise<any>): Promise<any> {
+  const now = Date.now();
+  const local = memoryCache.get(name);
+  if (local && local.expiresAt > now) return local.payload;
+  if (inFlight.has(name)) return await inFlight.get(name)!;
+  const task = (async () => {
+    if (cacheUrl && serviceKey) {
+      try {
+        const read = await fetch(cacheUrl + "/rest/v1/job_feed_cache?provider=eq." + encodeURIComponent(name) + "&select=payload,fetched_at", {
+          headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey, Accept: "application/json" },
+        });
+        if (read.ok) {
+          const rows = await read.json();
+          const row = Array.isArray(rows) ? rows[0] : null;
+          const age = row?.fetched_at ? now - new Date(row.fetched_at).getTime() : Infinity;
+          if (row?.payload && age >= 0 && age < ttlMs) {
+            memoryCache.set(name, { payload: row.payload, expiresAt: now + Math.max(1000, ttlMs - age) });
+            return row.payload;
+          }
+        }
+      } catch (error) { console.warn("Job feed cache read failed:", name, String(error)); }
+    }
+    const payload = await loader();
+    memoryCache.set(name, { payload, expiresAt: now + ttlMs });
+    if (cacheUrl && serviceKey) {
+      try {
+        const write = await fetch(cacheUrl + "/rest/v1/job_feed_cache", {
+          method: "POST",
+          headers: {
+            apikey: serviceKey, Authorization: "Bearer " + serviceKey,
+            "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal",
+          },
+          body: JSON.stringify({ provider: name, payload, fetched_at: new Date().toISOString() }),
+        });
+        if (!write.ok) console.warn("Job feed cache write failed:", name, write.status);
+      } catch (error) { console.warn("Job feed cache write failed:", name, String(error)); }
+    }
+    return payload;
+  })();
+  inFlight.set(name, task);
+  try { return await task; } finally { inFlight.delete(name); }
+}
 const normalize = (job: Partial<Omit<UnifiedJob, "postedAt">> & { postedAt?: string | number | null }): UnifiedJob | null => {
   const url = validUrl(job.url);
   const title = clean(job.title, 250);
@@ -120,7 +166,7 @@ Deno.serve(async (req: Request) => {
       input = await req.json().catch(() => ({}));
     }
     const limit = Math.min(250, Math.max(1, Number(input.limit) || 150));
-    const settled = await Promise.allSettled([jobicy(), remotive(), arbeitnow(), remoteok(), himalayas()]);
+    const settled = await Promise.allSettled([cachedProvider("jobicy", 60 * 60 * 1000, jobicy), cachedProvider("remotive", 6 * 60 * 60 * 1000, remotive), cachedProvider("arbeitnow", 60 * 60 * 1000, arbeitnow), cachedProvider("remoteok", 60 * 60 * 1000, remoteok), cachedProvider("himalayas", 60 * 60 * 1000, himalayas)]);
     const providers = ["Jobicy", "Remotive", "Arbeitnow", "Remote OK", "Himalayas"];
     const all: UnifiedJob[] = [];
     const providerStatus: Record<string, { ok: boolean; count: number }> = {};
