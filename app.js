@@ -2928,7 +2928,15 @@ function openGlobalJobPortal(source) {
     ReliefWeb:"https://reliefweb.int/jobs?"+new URLSearchParams({search:role||preference,location:country||city}),
     Devex:"https://www.devex.com/jobs/search?"+new URLSearchParams({query:role||preference,location:city||country}),
     JobBankCanada:"https://www.jobbank.gc.ca/jobsearch/jobsearch?"+new URLSearchParams({searchstring:role,locationstring:city||country}),
-    FranceTravail:"https://candidat.francetravail.fr/offres/recherche?"+new URLSearchParams({motsCles:role,lieu:city||country})
+    FranceTravail:"https://candidat.francetravail.fr/offres/recherche?"+new URLSearchParams({motsCles:role,lieu:city||country}),
+    Bayt:"https://www.google.com/search?q="+encodeURIComponent("site:bayt.com jobs "+[role,city,country].filter(Boolean).join(" ")),
+    GulfTalent:"https://www.google.com/search?q="+encodeURIComponent("site:gulftalent.com jobs "+[role,city,country].filter(Boolean).join(" ")),
+    Naukri:"https://www.google.com/search?q="+encodeURIComponent("site:naukri.com jobs "+[role,city,country].filter(Boolean).join(" ")),
+    Reed:"https://www.google.com/search?q="+encodeURIComponent("site:reed.co.uk jobs "+[role,city,country].filter(Boolean).join(" ")),
+    Careerjet:"https://www.google.com/search?q="+encodeURIComponent("site:careerjet.com jobs "+[role,city,country].filter(Boolean).join(" ")),
+    Adzuna:"https://www.google.com/search?q="+encodeURIComponent("site:adzuna.com jobs "+[role,city,country].filter(Boolean).join(" ")),
+    USAJobs:"https://www.usajobs.gov/Search/Results?"+new URLSearchParams({k:role||"jobs",l:city||country}),
+    Bundesagentur:"https://www.arbeitsagentur.de/jobsuche/suche?"+new URLSearchParams({was:role||"jobs",wo:city||country})
   };
   const url=urls[source];
   if(!url){alert("مصدر البحث غير معروف.");return;}
