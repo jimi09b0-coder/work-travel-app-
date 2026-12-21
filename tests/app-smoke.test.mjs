@@ -421,6 +421,12 @@ test("global job aggregator keeps deployed country aliases and Arabic fallback i
   assert.match(globalJobs, /const candidates = code \? \(countryNamesByCode\[code\] \|\| \[\]\) : \[canonical, raw\]/);
 });
 
+test("country normalization removes real Unicode diacritics", () => {
+  assert.match(globalJobs, /normalize\("NFD"\)\.replace\(\/\[\\u0300-\\u036f\]\/g, ""\)/);
+  assert.match(globalJobs, /allemagne:"germany"/);
+  assert.match(globalJobs, /espagne:"spain"/);
+});
+
 test("global job aggregator exposes safe per-provider status without leaking API credentials", () => {
   assert.match(globalJobs, /providerStatus: Record<string, \{ ok: boolean; count: number; error\?: string; skipped\?: string \}>/);
   assert.match(globalJobs, /credentials_not_configured/);
