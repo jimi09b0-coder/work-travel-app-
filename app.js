@@ -2224,7 +2224,7 @@ async function searchJobicyJobs(query) {
   // Jobicy generally publishes geographic labels in English. Keep country
   // selection separate from keyword matching and normalize common FR/AR names.
   const countryAliases = {
-    france:["france"], "فرنسا":["france"], allemagne:["germany","deutschland"], "ألمانيا":["germany","deutschland"], germany:["germany","deutschland"],
+    france:["france"], "فرنسا":["france"], allemagne:["germany","deutschland"], "المانيا":["germany","deutschland"], germany:["germany","deutschland"],
     espagne:["spain","espana"], spain:["spain"], belgique:["belgium"], belgium:["belgium"],
     italie:["italy"], italy:["italy"], portugal:["portugal"], suisse:["switzerland"],
     switzerland:["switzerland"], "royaume-uni":["united kingdom","uk","england"], "united kingdom":["united kingdom","uk"],
