@@ -133,12 +133,15 @@ test("company messaging RLS migration preserves participant checks and caches au
 });
 
 
-test("remote job search expands sparse first-page results with one rate-limited cursor page", () => {
-  assert.match(app, /if \(filtered\.length < 8 && data\.nextCursor\)/);
-  assert.match(app, /setTimeout\(resolve, 1100\)/);
-  assert.match(app, /nextParams\.set\("cursor", data\.nextCursor\)/);
-  assert.match(app, /}, 9000\)/);
-  assert.match(app, /if \(requestId !== jobicySearchSequence\) return;/);
+test("global job search invokes the multi-provider aggregator", () => {
+  const start = app.indexOf("async function searchJobicyJobs(query)");
+  const end = app.indexOf("window.searchJobicyJobs = searchJobicyJobs;", start);
+  const handler = app.slice(start, end);
+  assert.match(handler, /supabase\.functions\.invoke\("global-jobs"/);
+  assert.match(handler, /limit: 250/);
+  assert.match(handler, /sourceLabel: job\.sourceLabel/);
+  assert.match(handler, /const sourceHome = \(\{jobicy:/);
+  assert.match(handler, /La candidature se fait sur le site source/);
 });
 
 test("remote search separates location from keywords and expands multilingual job terms", () => {
@@ -366,7 +369,7 @@ test("employer request panel localizes status and fails closed on lookup errors"
 
 
 test("offline asset fallback resolves versioned URLs from the canonical pre-cache", () => {
-  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v40["']/);
+  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v41["']/);
   assert.match(sw, /async function matchCachedAsset\(request\)/);
   assert.match(sw, /canonicalUrl\.search = ""/);
   assert.match(sw, /canonicalUrl\.hash = ""/);
