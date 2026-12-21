@@ -84,6 +84,29 @@ async function arbeitnow(): Promise<UnifiedJob[]> {
     employmentType: j.job_types, category: j.tags, remote: Boolean(j.remote), salary: "",
   })).filter(Boolean) as UnifiedJob[];
 }
+async function remoteok(): Promise<UnifiedJob[]> {
+  const data = await fetchJson("https://remoteok.com/api");
+  const rows = Array.isArray(data) ? data.slice(1) : [];
+  return rows.map((j: any) => normalize({
+    id: "remoteok:" + (j.id || j.slug || j.url), title: j.position,
+    company: j.company, location: j.location || "Worldwide / Remote",
+    description: j.description, url: j.url || (j.slug ? "https://remoteok.com/remote-jobs/" + j.slug : ""),
+    source: "remoteok", sourceLabel: "Remote OK", postedAt: j.date,
+    employmentType: j.type, category: j.tags, remote: true,
+    salary: j.salary || (j.salary_min || j.salary_max ? String(j.salary_min || "") + " - " + String(j.salary_max || "") : ""),
+  })).filter(Boolean) as UnifiedJob[];
+}
+async function himalayas(): Promise<UnifiedJob[]> {
+  const data = await fetchJson("https://himalayas.app/jobs/api?limit=100&offset=0");
+  return (Array.isArray(data?.jobs) ? data.jobs : []).map((j: any) => normalize({
+    id: "himalayas:" + (j.id || j.slug || j.applicationLink), title: j.title,
+    company: j.companyName || j.company, location: j.locationRestrictions || j.location || "Worldwide / Remote",
+    description: j.description || j.excerpt, url: j.applicationLink || j.url,
+    source: "himalayas", sourceLabel: "Himalayas", postedAt: j.pubDate || j.publishedAt,
+    employmentType: j.employmentType || j.type, category: j.categories || j.category,
+    remote: true, salary: j.salary || "",
+  })).filter(Boolean) as UnifiedJob[];
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -97,8 +120,8 @@ Deno.serve(async (req: Request) => {
       input = await req.json().catch(() => ({}));
     }
     const limit = Math.min(250, Math.max(1, Number(input.limit) || 150));
-    const settled = await Promise.allSettled([jobicy(), remotive(), arbeitnow()]);
-    const providers = ["Jobicy", "Remotive", "Arbeitnow"];
+    const settled = await Promise.allSettled([jobicy(), remotive(), arbeitnow(), remoteok(), himalayas()]);
+    const providers = ["Jobicy", "Remotive", "Arbeitnow", "Remote OK", "Himalayas"];
     const all: UnifiedJob[] = [];
     const providerStatus: Record<string, { ok: boolean; count: number }> = {};
     settled.forEach((result, i) => {
@@ -114,7 +137,7 @@ Deno.serve(async (req: Request) => {
       seen.add(key); return true;
     });
     // Interleave providers so one large feed cannot crowd out the others.
-    const buckets = ["jobicy", "remotive", "arbeitnow"].map(source => unique.filter(j => j.source === source).slice(0, 100));
+    const buckets = ["jobicy", "remotive", "arbeitnow", "remoteok", "himalayas"].map(source => unique.filter(j => j.source === source).slice(0, 100));
     const balanced: UnifiedJob[] = [];
     for (let row = 0; row < 100 && balanced.length < limit; row++) {
       for (const bucket of buckets) if (bucket[row] && balanced.length < limit) balanced.push(bucket[row]);
