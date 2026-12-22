@@ -2368,7 +2368,7 @@ async function searchJobicyJobs(query) {
         '<div class="job-meta"><span>🏢 ' + company + '</span><span>📍 ' + location + '</span><span>💼 ' + esc(types) + '</span>' +
         (industries ? '<span>🏷️ ' + esc(industries) + '</span>' : '') + (date ? '<span>🗓️ ' + esc(date) + '</span>' : '') + '</div>' +
         '<p>' + esc(excerpt || "Consultez l’annonce d’origine pour les détails et conditions.") + '</p>' +
-        (href ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Voir l’offre sur ' + sourceName + ' ↗</a>' : '<a class="primary-button" href="https://www.google.com/search?q=' + encodeURIComponent(keyword + " " + location + " " + selectedCountry + " job") + '" target="_blank" rel="noopener noreferrer">'+workwayCopy("البحث عن وظيفة مشابهة","Trouver une annonce similaire","Find a similar job")+' ↗</a>') +
+        (href ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">'+workwayCopy("عرض الوظيفة عبر","Voir l’offre sur","View job on")+' ' + sourceName + ' ↗</a>' : '<a class="primary-button" href="https://www.google.com/search?q=' + encodeURIComponent(keyword + " " + location + " " + selectedCountry + " job") + '" target="_blank" rel="noopener noreferrer">'+workwayCopy("البحث عن وظيفة مشابهة","Trouver une annonce similaire","Find a similar job")+' ↗</a>') +
         '<p class="job-source">'+workwayCopy("المصدر:","Source :","Source:")+' <a href="' + sourceHome + '" target="_blank" rel="noopener noreferrer">' + sourceName + '</a>. '+workwayCopy("يتم التقديم عبر الموقع الأصلي.","La candidature se fait sur le site source.","Apply on the original website.")+'</p></article>';
     }).join("");
     const externalCount = $("externalJobCount");
