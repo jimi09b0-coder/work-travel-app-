@@ -80,3 +80,14 @@ test('privacy and terms pages are packaged for offline and Android use', async (
     assert.match(workflow, /cp index\.html privacy\.html terms\.html/);
   }
 });
+
+
+test('public global job aggregator accepts anonymous visitors without weakening private functions', () => {
+  const supabaseConfig = read('../supabase/config.toml');
+  assert.match(supabaseConfig, /\[functions\.global-jobs\]/);
+  assert.match(supabaseConfig, /verify_jwt\s*=\s*false/);
+  const globalJobs = read('../supabase/functions/global-jobs/index.ts');
+  assert.match(globalJobs, /Deno\.serve\(async \(req: Request\)/);
+  assert.doesNotMatch(supabaseConfig, /\[functions\.workway-assistant\][\s\S]*?verify_jwt\s*=\s*false/);
+  assert.doesNotMatch(supabaseConfig, /\[functions\.workway-delete-account\][\s\S]*?verify_jwt\s*=\s*false/);
+});
