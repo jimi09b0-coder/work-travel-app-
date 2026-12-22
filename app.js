@@ -141,6 +141,33 @@ function setLanguage(lang){
 window.setLanguage = setLanguage;
 window.applyLanguage = applyLanguage;
 
+const WORKWAY_UI_PHRASES = [
+["Aller directement aux offres","Skip to jobs","الانتقال مباشرة إلى الوظائف"],
+["✨ Votre recherche, en plus intelligent","✨ Smarter job search","✨ بحثك بطريقة أذكى"],
+["Décrivez le travail ou la destination recherchée. WorkWay applique les filtres disponibles et calcule un score de correspondance pour les offres.","Describe the job or destination you want. WorkWay applies available filters and calculates a match score.","صف العمل أو الوجهة التي تبحث عنها. يطبق WorkWay عوامل التصفية المتاحة ويحسب درجة توافق الوظائف."],
+["Que recherchez-vous ?","What are you looking for?","ما الذي تبحث عنه؟"],["Trouver des offres","Find jobs","ابحث عن وظائف"],
+["LIENS UTILES","USEFUL LINKS","روابط مفيدة"],["🌐 Sites officiels pour travailler et préparer son départ","🌐 Official work and travel websites","🌐 مواقع رسمية للعمل والتحضير للسفر"],
+["Accédez aux portails de recrutement internationaux et aux services nationaux de l’emploi.","Access international recruitment portals and national employment services.","ادخل إلى منصات التوظيف الدولية وخدمات التشغيل الوطنية."],
+["Emplois et mobilité professionnelle en Europe","Jobs and professional mobility in Europe","وظائف والتنقل المهني في أوروبا"],["Recherche d’offres et services pour l’emploi","Job search and employment services","البحث عن الوظائف وخدمات التشغيل"],["Recherche d’emplois en Belgique","Find jobs in Belgium","ابحث عن وظائف في بلجيكا"],["Jobbörse officielle allemande","Official German job portal","منصة التوظيف الألمانية الرسمية"],["Service public de l’emploi en Espagne","Spanish public employment service","خدمة التوظيف العامة في إسبانيا"],["Informations officielles sur le travail à l’étranger","Official information about working abroad","معلومات رسمية حول العمل في الخارج"],["Recherche d’emplois à l’international","Search for jobs worldwide","البحث عن وظائف دولية"],["Portails Indeed disponibles par pays","Indeed job portals by country","منصات Indeed حسب الدولة"],["Opportunités de carrière des Nations Unies","United Nations career opportunities","فرص العمل لدى الأمم المتحدة"],["Portail officiel canadien de recherche d’emploi","Official Canadian job search portal","منصة البحث عن الوظائف الرسمية في كندا"],["Services et offres d’emploi en Australie","Employment services and jobs in Australia","خدمات التشغيل والوظائف في أستراليا"],["Offres d’emploi dans le Moyen-Orient et l’Afrique du Nord","Jobs in the Middle East and North Africa","وظائف في الشرق الأوسط وشمال أفريقيا"],
+["WORK BY SPECIALTY","WORK BY SPECIALTY","العمل حسب التخصص"],["Agriculture & Farming","Agriculture & Farming","الفلاحة والزراعة"],["Hotels & Hospitality","Hotels & Hospitality","الفنادق والضيافة"],["Restaurant & Kitchen","Restaurant & Kitchen","المطاعم والمطبخ"],["طباخ · نادل · Chef de rang","Cook · Waiter · Chef de rang","طباخ · نادل · رئيس صف المطعم"],["Construction & Trades","Construction & Trades","البناء والحرف"],["Transport & Logistics","Transport & Logistics","النقل والخدمات اللوجستية"],["IT & Technology","IT & Technology","الإعلام الآلي والتكنولوجيا"],["برمجة · دعم · شبكات · AI","Development · Support · Networks · AI","برمجة · دعم · شبكات · ذكاء اصطناعي"],["Healthcare & Care","Healthcare & Care","الصحة والرعاية"],["Cleaning & Services","Cleaning & Services","التنظيف والخدمات"],["Factory & Production","Factory & Production","المصانع والإنتاج"],["Administration & Finance","Administration & Finance","الإدارة والمالية"],["Retail & Sales","Retail & Sales","التجارة والمبيعات"],["Education","Education","التعليم"],["Security","Security","الأمن والحراسة"],["Beauty & Wellness","Beauty & Wellness","الجمال والعناية"],["Fishing & Seafood","Fishing & Seafood","الصيد والمنتجات البحرية"],["Maintenance & Crafts","Maintenance & Crafts","الصيانة والحرف"],
+["Tous les pays","All countries","كل الدول"],["Tous les secteurs","All sectors","كل القطاعات"],["Tous les modes","All work modes","كل أنماط العمل"],["Présentiel","On-site","حضوري"],["Hybride","Hybrid","مختلط"],["À distance","Remote","عن بُعد"],["Toutes les devises","All currencies","كل العملات"],
+["RECHERCHE EXTERNE","EXTERNAL SEARCH","بحث خارجي"],["🌐 Rechercher directement sur les sites officiels","🌐 Search official websites directly","🌐 ابحث مباشرة في المواقع الرسمية"],["Utilisez un métier et, si besoin, une ville. Le bouton ouvre la recherche correspondante.","Enter a job title and, if needed, a city. The button opens the matching search.","أدخل المهنة والمدينة عند الحاجة. يفتح الزر صفحة البحث المناسبة."],["💼 Métier / mot-clé","💼 Job title / keyword","💼 المهنة / كلمة البحث"],["📍 Ville / région","📍 City / region","📍 المدينة / المنطقة"],["🔎 Indeed dans le pays sélectionné","🔎 Indeed in selected country","🔎 البحث في Indeed بالدولة المحددة"],
+["OPPORTUNITÉS","OPPORTUNITIES","فرص العمل"],["🔎 Rechercher un emploi","🔎 Find a job","🔎 ابحث عن وظيفة"],["Filtrez les offres par métier, pays, ville ou secteur.","Filter jobs by role, country, city or sector.","صفِّ الوظائف حسب المهنة أو الدولة أو المدينة أو القطاع."],
+["Assistant WorkWay","WorkWay Assistant","مساعد WorkWay"],["Guide disponible","Help guide available","دليل المساعدة متاح"],["Aide","Help","مساعدة"],["Bonjour ! Je suis l’assistant WorkWay. Je peux vous guider pour rechercher un emploi, préparer votre profil, suivre vos candidatures et organiser votre départ.","Hello! I’m the WorkWay assistant. I can guide you through job search, profile setup, applications and travel preparation.","مرحباً! أنا مساعد WorkWay. أساعدك في البحث عن عمل وإعداد ملفك ومتابعة طلبات التوظيف والتحضير للسفر."],["Écrivez votre question…","Type your question…","اكتب سؤالك…"],["Envoyer","Send","إرسال"],["Assistant d’orientation. Vérifiez toujours les règles de visa auprès des autorités officielles.","Guidance assistant. Always confirm visa rules with official authorities.","مساعد إرشادي. تحقق دائماً من شروط التأشيرة لدى الجهات الرسمية."],
+["Se connecter","Sign in","تسجيل الدخول"],["Créer mon compte","Create my account","إنشاء حسابي"],["Créer un compte","Create an account","إنشاء حساب"],["J'ai déjà un compte","I already have an account","لدي حساب بالفعل"],["Nom complet","Full name","الاسم الكامل"],["Adresse e-mail","Email address","البريد الإلكتروني"],["Mot de passe","Password","كلمة المرور"],["Mot de passe oublié ?","Forgot password?","هل نسيت كلمة المرور؟"],["Compte sécurisé par Supabase Auth. Vos données sont accessibles depuis vos différents appareils.","Account secured by Supabase Auth. Your data is available across your devices.","حسابك محمي بواسطة Supabase Auth. يمكنك الوصول إلى بياناتك من أجهزتك المختلفة."],
+["Chargement…","Loading…","جارٍ التحميل…"],["Réinitialiser","Reset","إعادة ضبط"],["Conseil","Tip","نصيحة"],["Choisissez votre destination","Choose your destination","اختر وجهتك"],["Checklist avant le départ","Pre-departure checklist","قائمة التجهيز قبل السفر"],["Votre compte","Your account","حسابك"],["Mon compte","My account","حسابي"],["Favoris","Favorites","المفضلة"],["Candidatures","Applications","طلبات التوظيف"],["En cours","In progress","قيد المعالجة"],["Acceptées","Accepted","مقبولة"],["Postuler maintenant","Apply now","قدّم الآن"],["Voir les détails","View details","عرض التفاصيل"],["Déjà postulé","Already applied","تم التقديم"],["Aucune offre dans WorkWay pour ces critères","No WorkWay jobs match these filters","لا توجد وظائف في WorkWay تطابق هذه المعايير"],["La recherche externe est momentanément indisponible","External search is temporarily unavailable","البحث الخارجي غير متاح مؤقتاً"],["Vérifiez la connexion, puis réessayez ou consultez les sites partenaires.","Check your connection, try again, or visit partner sites.","تحقق من الاتصال ثم أعد المحاولة أو زر مواقع التوظيف الشريكة."]
+];
+function translateUnkeyedText(lang){
+  const index=lang==="ar"?2:lang==="en"?1:0;
+  const lookup=new Map();
+  for(const row of WORKWAY_UI_PHRASES) for(let i=0;i<3;i++){const source=String(row[i]||"").trim();if(source)lookup.set(source,row[index]);}
+  const root=document.body;if(!root)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){const p=node.parentElement;if(!p||p.closest("script,style,textarea,pre,code,[contenteditable='true']"))return NodeFilter.FILTER_REJECT;return lookup.has(node.nodeValue.trim())?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  for(const node of nodes){const raw=node.nodeValue;const leading=raw.match(/^\s*/)?.[0]||"";const trailing=raw.match(/\s*$/)?.[0]||"";const translated=lookup.get(raw.trim());if(translated&&translated!==raw.trim())node.nodeValue=leading+translated+trailing;}
+  root.querySelectorAll("input[placeholder],textarea[placeholder],[title],[aria-label]").forEach(el=>{for(const attr of ["placeholder","title","aria-label"]){const value=el.getAttribute(attr);if(value){const translated=lookup.get(value.trim());if(translated)el.setAttribute(attr,translated);}}});
+}
+
 function applyLanguage(requestedLang){
   const lang = Object.prototype.hasOwnProperty.call(I18N, requestedLang) ? requestedLang : getLanguage();
   const dict = I18N[lang] || I18N.fr;
@@ -192,6 +219,18 @@ function applyLanguage(requestedLang){
   document.title = lang === "ar" ? "WorkWay Smart | العمل والسفر" : lang === "en" ? "WorkWay Smart | Jobs & Travel" : "WorkWay Smart | Emploi & Voyage";
   translateSectorHub(lang);
   localizeDynamicJobs();
+  translateUnkeyedText(lang);
+  if (document.body && !window.__workwayLanguageObserver) {
+    window.__workwayLanguageObserver = new MutationObserver(() => {
+      if (window.__workwayLanguageTranslateQueued) return;
+      window.__workwayLanguageTranslateQueued = true;
+      Promise.resolve().then(() => {
+        window.__workwayLanguageTranslateQueued = false;
+        try { translateUnkeyedText(getLanguage()); } catch (error) { console.warn("WorkWay dynamic translation skipped:", error); }
+      });
+    });
+    window.__workwayLanguageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
   return true;
 }
 
