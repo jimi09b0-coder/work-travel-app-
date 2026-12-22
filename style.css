@@ -1332,3 +1332,69 @@ html[dir="rtl"] .favorite-button { inset-inline: auto 16px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Final layout corrections: nested sector hub, RTL cards, dashboard and travel */
+.search-section { box-sizing:border-box; }
+.work-sector-hub { width:100%; max-width:none; box-sizing:border-box; }
+.job-card { overflow:hidden; }
+.job-card-title { min-width:0; padding-inline:0 42px; }
+.job-card-title h3 { margin:0!important; overflow-wrap:anywhere; }
+.job-card .job-meta { margin-block:12px 8px; }
+.job-card > p { overflow-wrap:anywhere; }
+html[dir="rtl"] .job-card-title { padding-inline:42px 0; }
+html[dir="rtl"] .job-card h3 { text-align:right; }
+html[dir="rtl"] .favorite-button { inset-inline-start:15px; inset-inline-end:auto; }
+.job-details-panel { scroll-margin-top:18px; }
+.job-detail-card { border:1px solid #dce7f3; border-radius:22px; }
+.job-apply-box { border:1px solid #d7e5f5; border-radius:18px; background:#f7faff; }
+.account-section, .travel-section, .useful-sites-section, .about-section {
+  width:min(100% - 28px,1180px);
+  margin-inline:auto;
+}
+.account-card, .travel-tool, .travel-guide, .preferences-box {
+  border:1px solid #e0e9f4;
+  border-radius:22px;
+  box-shadow:0 10px 30px rgba(15,54,96,.065);
+}
+.dashboard-stats { gap:12px; }
+.dashboard-stats > * {
+  border:1px solid #e1eaf5;
+  border-radius:16px;
+  background:linear-gradient(145deg,#fff,#f7faff);
+}
+.dashboard-history, .application-history, .activity-list {
+  border-radius:16px;
+}
+.useful-sites-grid { gap:12px; }
+.useful-site-card {
+  border-radius:17px;
+  border-color:#e0e9f4;
+  box-shadow:0 6px 18px rgba(15,54,96,.045);
+}
+.travel-tool, .travel-guide { background:linear-gradient(145deg,#fff,#f7faff); }
+button:disabled, button[aria-disabled="true"] {
+  cursor:not-allowed;
+  opacity:.58;
+  transform:none!important;
+}
+@media(max-width:760px) {
+  .account-section, .travel-section, .useful-sites-section, .about-section {
+    width:calc(100% - 20px);
+    margin-inline:auto;
+  }
+  .feature-ribbon { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .feature-tile { padding:12px 10px; gap:9px; border-radius:14px; }
+  .feature-icon { flex-basis:36px; width:36px; height:36px; border-radius:11px; font-size:1.1rem; }
+  .feature-tile strong { font-size:.78rem; }
+  .feature-tile small { font-size:.68rem; }
+  .useful-sites-grid { grid-template-columns:1fr!important; }
+  .results-bar { align-items:flex-start; gap:10px; flex-direction:column; }
+  .results-actions { width:100%; }
+  .job-detail-card { padding:16px; }
+  .job-apply-box { padding:15px; }
+}
+@media(max-width:380px) {
+  .feature-ribbon { grid-template-columns:1fr; }
+  .feature-tile { min-height:66px; }
+}
