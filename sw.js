@@ -1,5 +1,5 @@
 // WorkWay Smart offline support: network-first navigation, cached assets fallback.
-const CACHE_NAME = "workway-smart-v46";
+const CACHE_NAME = "workway-smart-v47";
 const CORE = ["./", "./index.html", "./offline.html", "./privacy.html", "./terms.html", "./style.css", "./app.js", "./manifest.webmanifest", "./favicon.svg", "./icons/icon-192.svg", "./icons/icon-512.svg"];
 async function matchCachedAsset(request) {
   const exact = await caches.match(request);
