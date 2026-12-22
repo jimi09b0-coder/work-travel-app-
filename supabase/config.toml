@@ -1,0 +1,6 @@
+project_id = "qtbidcnjbcqjfzcrykxm"
+
+# Job listings are public third-party data. Candidate account and AI functions
+# remain JWT-protected; only this read-only aggregator accepts anonymous calls.
+[functions.global-jobs]
+verify_jwt = false
