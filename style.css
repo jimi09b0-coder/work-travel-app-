@@ -1037,3 +1037,10 @@ html[dir="rtl"] .ww-help-panel,html[dir="rtl"] .ww-help-panel input,html[dir="rt
 @media(max-width:900px){.smart-assistant{grid-template-columns:1fr}.useful-sites-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .search-input{grid-column:1/-1}}
 @media(max-width:600px){.feature-ribbon,.worldwide-strip,.smart-assistant,.useful-sites-section,.search-section{width:calc(100% - 24px)}.navbar{align-items:center;flex-wrap:wrap}.nav-links{width:100%;justify-content:space-between;gap:8px}.hero-content{padding-inline:16px}.hero-content h1{font-size:clamp(2rem,9vw,3rem)}.smart-search-control{flex-wrap:wrap}.smart-search-control input{flex-basis:calc(100% - 36px)}.smart-search-control button{width:100%}.useful-sites-grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.filters .search-input{grid-column:auto}.results-bar{align-items:flex-start;flex-direction:column}.jobs-grid{grid-template-columns:1fr}.sector-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html[dir="rtl"] .results-bar{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+
+/* Local Pydroid 3 / Python 3 connection indicator */
+.py3-status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:.75rem;font-weight:800;white-space:nowrap}
+.py3-status[data-connected="true"]{border-color:rgba(134,239,172,.65);background:rgba(22,163,74,.18)}
+.py3-status[data-connected="false"]{border-color:rgba(253,186,116,.65);background:rgba(194,65,12,.18)}
+@media(max-width:600px){.py3-status{font-size:.68rem;padding:4px 7px}}
