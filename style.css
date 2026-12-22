@@ -1041,6 +1041,7 @@ html[dir="rtl"] .ww-help-panel,html[dir="rtl"] .ww-help-panel input,html[dir="rt
 
 /* Local Pydroid 3 / Python 3 connection indicator */
 .py3-status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:.75rem;font-weight:800;white-space:nowrap}
+.py3-status[hidden]{display:none}
 .py3-status[data-connected="true"]{border-color:rgba(134,239,172,.65);background:rgba(22,163,74,.18)}
 .py3-status[data-connected="false"]{border-color:rgba(253,186,116,.65);background:rgba(194,65,12,.18)}
 @media(max-width:600px){.py3-status{font-size:.68rem;padding:4px 7px}}
