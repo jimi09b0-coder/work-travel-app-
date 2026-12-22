@@ -91,3 +91,14 @@ test('public global job aggregator accepts anonymous visitors without weakening 
   assert.doesNotMatch(supabaseConfig, /\[functions\.workway-assistant\][\s\S]*?verify_jwt\s*=\s*false/);
   assert.doesNotMatch(supabaseConfig, /\[functions\.workway-delete-account\][\s\S]*?verify_jwt\s*=\s*false/);
 });
+
+
+test('mobile-first visual refinement keeps RTL job cards and responsive layouts stable', () => {
+  const css = read('../style.css');
+  assert.match(css, /\.work-sector-hub\s*\{[^}]*width:100%/s);
+  assert.match(css, /html\[dir="rtl"\] \.job-card-title/);
+  assert.match(css, /html\[dir="rtl"\] \.favorite-button/);
+  assert.match(css, /@media\(max-width:760px\)/);
+  assert.match(css, /\.dashboard-stats/);
+  assert.match(css, /\.job-details-panel/);
+});
