@@ -100,11 +100,11 @@ function setLanguage(lang){
   // Apply the language synchronously: changing to Arabic must never hide or replace the page.
   document.documentElement.lang = selected;
   document.documentElement.dir = selected === "ar" ? "rtl" : "ltr";
-  document.documentElement.classList.toggle("rtl-language", lang === "ar");
+  document.documentElement.classList.toggle("rtl-language", selected === "ar");
   if (document.body) {
     document.body.lang = selected;
     document.body.dir = selected === "ar" ? "rtl" : "ltr";
-    document.body.classList.toggle("rtl-language", lang === "ar");
+    document.body.classList.toggle("rtl-language", selected === "ar");
   }
   // Keep language switching independent from legacy RTL CSS classes; dir alone controls text direction.
   try { localStorage.setItem("workTravelLanguage", selected); } catch (error) {
@@ -2762,13 +2762,9 @@ async function initializeApp() {
   if (appInitialized) return;
   appInitialized = true;
   try {
-    // On a saved Arabic preference, use the known-safe RTL path.
-    // Do not run the legacy translator during startup: it was the trigger for the blank screen.
-    if (getLanguage() === "ar") {
-      setLanguage("ar");
-    } else {
-      applyLanguage(getLanguage());
-    }
+    // Apply language, document direction and translations through one guarded path.
+    // The page remains visible if an individual legacy label cannot be translated.
+    setLanguage(getLanguage());
     bindStaticAuth();
     bindSmartSearch();
     handleAuthRedirectError();
