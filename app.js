@@ -261,6 +261,28 @@ let favoritesOnly = false;
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
+async function checkLocalPythonBridge(){
+  const host=window.location.hostname;
+  if(!["127.0.0.1","localhost"].includes(host)) return;
+  const badge=document.getElementById("py3ConnectionStatus");
+  if(!badge) return;
+  badge.hidden=false;
+  badge.textContent=getLanguage()==="ar"?"جارٍ الاتصال بـ Python 3…":getLanguage()==="en"?"Connecting to Python 3…":"Connexion à Python 3…";
+  try{
+    const response=await fetch("/api/health",{cache:"no-store",headers:{Accept:"application/json"}});
+    if(!response.ok) throw new Error("Python bridge endpoint unavailable");
+    const info=await response.json();
+    if(info?.status!=="ok"||!String(info.runtime||"").includes("Python 3")) throw new Error("Unexpected Python bridge response");
+    badge.textContent=getLanguage()==="ar"?"Python 3 متصل":getLanguage()==="en"?"Python 3 connected":"Python 3 connecté";
+    badge.dataset.connected="true";
+    badge.title="WorkWay Smart local Python 3 bridge · "+String(info.python||"");
+  }catch(error){
+    badge.textContent=getLanguage()==="ar"?"Python 3 غير متصل":getLanguage()==="en"?"Python 3 not connected":"Python 3 non connecté";
+    badge.dataset.connected="false";
+    badge.title=getLanguage()==="ar"?"شغّل py3_server.py داخل Pydroid 3":"Start py3_server.py in Pydroid 3";
+  }
+}
+
 function safeExternalUrl(value) { const raw=String(value || '').trim(); if (!raw) return ''; try { const url=new URL(raw, window.location.origin); return ['http:','https:'].includes(url.protocol) ? url.href : ''; } catch { return ''; } }
 
 async function currentUser() {
@@ -2811,6 +2833,7 @@ async function initializeApp() {
   if (appInitialized) return;
   appInitialized = true;
   try {
+    checkLocalPythonBridge();
     // Apply language, document direction and translations through one guarded path.
     // The page remains visible if an individual legacy label cannot be translated.
     setLanguage(getLanguage());
