@@ -87,6 +87,15 @@ const I18N = {
     application_back:"العودة إلى الوظيفة ←"
   }
 };
+function workwayLang(){ return getLanguage(); }
+function workwayCopy(ar,fr,en){ const lang=workwayLang(); return lang==="ar"?ar:lang==="en"?en:fr; }
+function localizeDynamicJobs(){
+  const country=document.getElementById("countryFilter"),sector=document.getElementById("typeFilter"),currency=document.getElementById("currencyFilter");
+  if(country?.options?.[0])country.options[0].textContent=workwayCopy("كل البلدان","Tous les pays","All countries");
+  if(sector?.options?.[0])sector.options[0].textContent=workwayCopy("كل القطاعات","Tous les secteurs","All sectors");
+  if(currency?.options?.[0])currency.options[0].textContent=workwayCopy("كل العملات","Toutes les devises","All currencies");
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{if(el.dataset.i18nPlaceholder==="search_placeholder")el.placeholder=workwayCopy("المهنة أو البلد أو المدينة…","Métier, pays ou ville...","Role, country or city…");});
+}
 function getLanguage(){
   try {
     const saved = localStorage.getItem("workTravelLanguage") || "fr";
@@ -182,6 +191,7 @@ function applyLanguage(requestedLang){
   if (select) select.value = lang;
   document.title = lang === "ar" ? "WorkWay Smart | العمل والسفر" : lang === "en" ? "WorkWay Smart | Jobs & Travel" : "WorkWay Smart | Emploi & Voyage";
   translateSectorHub(lang);
+  localizeDynamicJobs();
   return true;
 }
 
@@ -248,9 +258,9 @@ async function populateFilters() {
   const countries = [...new Set(jobs.map(j => j.country))].sort();
   const types = [...new Set([...jobs.map(j => j.type).filter(Boolean), "Agriculture"])].sort();
   const currencies = [...new Set(jobs.map(j => j.salary_currency).filter(Boolean))].sort();
-  $("countryFilter").innerHTML = '<option value="">Tous les pays</option>' + countries.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-  $("typeFilter").innerHTML = '<option value="">Tous les secteurs</option>' + types.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
-  if ($("currencyFilter")) $("currencyFilter").innerHTML = '<option value="">Toutes les devises</option>' + currencies.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  $("countryFilter").innerHTML = '<option value="">'+workwayCopy("كل البلدان","Tous les pays","All countries")+'</option>' + countries.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  $("typeFilter").innerHTML = '<option value="">'+workwayCopy("كل القطاعات","Tous les secteurs","All sectors")+'</option>' + types.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  if ($("currencyFilter")) $("currencyFilter").innerHTML = '<option value="">'+workwayCopy("كل العملات","Toutes les devises","All currencies")+'</option>' + currencies.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
 }
 
 function getSearchHistory() {
@@ -2344,26 +2354,26 @@ async function searchJobicyJobs(query) {
       return;
     }
     resultsBox.innerHTML = filtered.map(job => {
-      const title = esc(job.jobTitle || "Offre à distance");
-      const company = esc(job.companyName || "Employeur non précisé");
-      const location = esc(job.jobGeo || "Localisation non précisée");
-      const types = esc(Array.isArray(job.jobType) ? job.jobType.join(", ") : (job.jobType || "Non précisé"));
+      const title = esc(job.jobTitle || workwayCopy("وظيفة عن بُعد","Offre à distance","Remote job"));
+      const company = esc(job.companyName || workwayCopy("صاحب العمل غير محدد","Employeur non précisé","Employer not specified"));
+      const location = esc(job.jobGeo || workwayCopy("الموقع غير محدد","Localisation non précisée","Location not specified"));
+      const types = esc(Array.isArray(job.jobType) ? job.jobType.join(", ") : (job.jobType || workwayCopy("غير محدد","Non précisé","Not specified")));
       const industries = esc(Array.isArray(job.jobIndustry) ? job.jobIndustry.join(", ") : (job.jobIndustry || ""));
       const excerpt = String(job.jobExcerpt || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,350);
       const date = job.pubDate ? new Date(job.pubDate).toLocaleDateString() : "";
       const href = safeExternalUrl(job.url);
       const sourceHome = ({jobicy:"https://jobicy.com/",remotive:"https://remotive.com/",arbeitnow:"https://www.arbeitnow.com/",remoteok:"https://remoteok.com/",himalayas:"https://himalayas.app/",adzuna:"https://www.adzuna.com/",jooble:"https://jooble.org/"})[job.sourceKey] || "https://www.google.com/";
       const sourceName = esc(job.sourceLabel || "Source externe");
-      return '<article class="job-card external-job-card"><div class="job-card-title"><h3>' + title + '</h3><span class="match-score">' + sourceName + (job.remote ? " · À distance" : "") + '</span></div>' +
+      return '<article class="job-card external-job-card"><div class="job-card-title"><h3>' + title + '</h3><span class="match-score">' + sourceName + (job.remote ? " · "+workwayCopy("عن بُعد","À distance","Remote") : "") + '</span></div>' +
         '<div class="job-meta"><span>🏢 ' + company + '</span><span>📍 ' + location + '</span><span>💼 ' + esc(types) + '</span>' +
         (industries ? '<span>🏷️ ' + esc(industries) + '</span>' : '') + (date ? '<span>🗓️ ' + esc(date) + '</span>' : '') + '</div>' +
         '<p>' + esc(excerpt || "Consultez l’annonce d’origine pour les détails et conditions.") + '</p>' +
-        (href ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Voir l’offre sur ' + sourceName + ' ↗</a>' : '<a class="primary-button" href="https://www.google.com/search?q=' + encodeURIComponent(keyword + " " + location + " " + selectedCountry + " job") + '" target="_blank" rel="noopener noreferrer">Trouver une annonce similaire ↗</a>') +
-        '<p class="job-source">Source : <a href="' + sourceHome + '" target="_blank" rel="noopener noreferrer">' + sourceName + '</a>. La candidature se fait sur le site source.</p></article>';
+        (href ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Voir l’offre sur ' + sourceName + ' ↗</a>' : '<a class="primary-button" href="https://www.google.com/search?q=' + encodeURIComponent(keyword + " " + location + " " + selectedCountry + " job") + '" target="_blank" rel="noopener noreferrer">'+workwayCopy("البحث عن وظيفة مشابهة","Trouver une annonce similaire","Find a similar job")+' ↗</a>') +
+        '<p class="job-source">'+workwayCopy("المصدر:","Source :","Source:")+' <a href="' + sourceHome + '" target="_blank" rel="noopener noreferrer">' + sourceName + '</a>. '+workwayCopy("يتم التقديم عبر الموقع الأصلي.","La candidature se fait sur le site source.","Apply on the original website.")+'</p></article>';
     }).join("");
     const externalCount = $("externalJobCount");
-    if (externalCount) externalCount.textContent = filtered.length + " offres · 7 sources max.";
-    if (feedback) feedback.textContent = (partialMatches ? "Résultats partiels correspondant à certains mots de votre recherche. " : "") + filtered.length + " offre(s) récupérée(s) depuis plusieurs sources. Les annonces restent externes et la candidature se fait sur le site d’origine." + (providerSummary ? " Sources : " + providerSummary : "");
+    if (externalCount) externalCount.textContent = filtered.length + " "+workwayCopy("وظيفة · حتى 7 مصادر","offres · 7 sources max.","jobs · up to 7 sources");
+    if (feedback) feedback.textContent = (partialMatches ? workwayCopy("نتائج جزئية تطابق بعض كلمات البحث. ","Résultats partiels correspondant à certains mots de votre recherche. ","Partial results matching some search terms. ") : "") + workwayCopy("تم العثور على ","","Found ") + filtered.length + " " + workwayCopy("وظيفة من مصادر متعددة. التقديم يتم عبر الموقع الأصلي.","offre(s) récupérée(s) depuis plusieurs sources. Les annonces restent externes et la candidature se fait sur le site d’origine.","jobs from multiple sources. Apply on the original website.") + (providerSummary ? " "+workwayCopy("المصادر:","Sources :","Sources:")+" " + providerSummary : "");
   } catch (error) {
     if (requestId !== jobicySearchSequence) return;
     resultsBox.innerHTML = '<div class="empty-state"><h3>La recherche externe est momentanément indisponible</h3><p>Vérifiez la connexion, puis réessayez ou consultez les sites partenaires.</p><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">Chercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">Chercher sur LinkedIn</button></div>';
