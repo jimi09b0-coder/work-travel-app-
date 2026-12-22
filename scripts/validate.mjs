@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const required = ['index.html','app.js','style.css','supabase-config.js'];
+const required = ['index.html','app.js','style.css','supabase-config.js','py3_server.py'];
 for (const file of required) {
   if (!fs.existsSync(path.join(root,file))) throw new Error(`Missing required file: ${file}`);
 }
@@ -31,6 +31,8 @@ if (companySaveIndex < 0 || employerDashboardIndex < 0 || companySaveIndex > emp
   throw new Error('Company profile save handler must be defined at module scope before the employer dashboard and exported for its form.');
 }
 if (!js.includes('ar: {') || !js.includes('en: {') || !js.includes('fr: {')) throw new Error('Arabic, English and French language dictionaries are required.');
+if (!js.includes('const WORKWAY_UI_PHRASES') || !js.includes('translateUnkeyedText(lang)') || !js.includes('window.__workwayLanguageObserver')) throw new Error('Whole-app and dynamically rendered language translation is missing.');
+if (!html.includes('id="py3ConnectionStatus"') || !js.includes('async function checkLocalPythonBridge') || !fs.readFileSync(path.join(root,'py3_server.py'),'utf8').includes('/api/health')) throw new Error('Pydroid 3 / Python 3 local bridge is not connected.');
 
 if (!css.includes('.smart-assistant{')) throw new Error('Smart search interface styles are missing.');
 
