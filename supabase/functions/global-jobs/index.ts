@@ -47,6 +47,12 @@ const cacheUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const memoryCache = new Map<string, { payload: any; expiresAt: number }>();
 const inFlight = new Map<string, Promise<any>>();
+// The UI consumes at most 100 jobs per provider. Persist only that useful window
+// so oversized feeds cannot exceed PostgREST request-body limits (e.g. PGRST102).
+function cacheableProviderPayload(payload: any): any {
+  return Array.isArray(payload) ? payload.slice(0, 100) : payload;
+}
+
 async function cachedProvider(name: string, ttlMs: number, loader: () => Promise<any>): Promise<any> {
   const now = Date.now();
   const local = memoryCache.get(name);
@@ -79,7 +85,7 @@ async function cachedProvider(name: string, ttlMs: number, loader: () => Promise
             apikey: serviceKey, Authorization: "Bearer " + serviceKey,
             "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal",
           },
-          body: JSON.stringify({ provider: name, payload, fetched_at: new Date().toISOString() }),
+          body: JSON.stringify({ provider: name, payload: cacheableProviderPayload(payload), fetched_at: new Date().toISOString() }),
         });
         if (!write.ok) console.warn("Job feed cache write failed:", name, write.status);
       } catch (error) { console.warn("Job feed cache write failed:", name, String(error)); }
