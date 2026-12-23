@@ -217,7 +217,7 @@ function countryMatches(location: string, requested: string): boolean {
     const term = normalizedCountryKey(candidate);
     // Preserve Arabic text for direct matching; the Latin normalizer intentionally
     // removes non-Latin characters and must not make Arabic country names invisible.
-    const arabicName = /[\\u0600-\\u06ff]/.test(candidate);
+    const arabicName = /[\u0600-\u06ff]/.test(candidate);
     return (term.length > 1 && hay.includes(term)) || (arabicName && locationRaw.includes(candidate));
   });
 }
