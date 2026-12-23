@@ -47,6 +47,12 @@ const cacheUrl = Deno.env.get("SUPABASE_URL") || "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const memoryCache = new Map<string, { payload: any; expiresAt: number }>();
 const inFlight = new Map<string, Promise<any>>();
+// The UI consumes at most 100 jobs per provider. Persist only that useful window
+// so oversized feeds cannot exceed PostgREST request-body limits (e.g. PGRST102).
+function cacheableProviderPayload(payload: any): any {
+  return Array.isArray(payload) ? payload.slice(0, 100) : payload;
+}
+
 async function cachedProvider(name: string, ttlMs: number, loader: () => Promise<any>): Promise<any> {
   const now = Date.now();
   const local = memoryCache.get(name);
@@ -79,7 +85,7 @@ async function cachedProvider(name: string, ttlMs: number, loader: () => Promise
             apikey: serviceKey, Authorization: "Bearer " + serviceKey,
             "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal",
           },
-          body: JSON.stringify({ provider: name, payload, fetched_at: new Date().toISOString() }),
+          body: JSON.stringify({ provider: name, payload: cacheableProviderPayload(payload), fetched_at: new Date().toISOString() }),
         });
         if (!write.ok) console.warn("Job feed cache write failed:", name, write.status);
       } catch (error) { console.warn("Job feed cache write failed:", name, String(error)); }
@@ -203,12 +209,16 @@ function countryMatches(location: string, requested: string): boolean {
   const code = countryCode(requested);
   const raw = clean(requested, 100).toLowerCase().trim();
   const canonical = countryAliases[raw] || countryAliases[normalizedCountryKey(raw)] || normalizedCountryKey(raw);
+  const locationRaw = clean(location, 250).toLowerCase();
   const hay = normalizedCountryKey(location);
-  if (!hay) return false;
   const candidates = code ? (countryNamesByCode[code] || []) : [canonical, raw];
   return candidates.some(name => {
-    const term = normalizedCountryKey(name);
-    return term.length > 1 && hay.includes(term);
+    const candidate = String(name).toLowerCase();
+    const term = normalizedCountryKey(candidate);
+    // Preserve Arabic text for direct matching; the Latin normalizer intentionally
+    // removes non-Latin characters and must not make Arabic country names invisible.
+    const arabicName = /[\u0600-\u06ff]/.test(candidate);
+    return (term.length > 1 && hay.includes(term)) || (arabicName && locationRaw.includes(candidate));
   });
 }
 async function adzuna(q: string, country: string): Promise<UnifiedJob[]> {
