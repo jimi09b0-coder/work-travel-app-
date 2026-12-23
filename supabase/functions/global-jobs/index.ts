@@ -209,12 +209,16 @@ function countryMatches(location: string, requested: string): boolean {
   const code = countryCode(requested);
   const raw = clean(requested, 100).toLowerCase().trim();
   const canonical = countryAliases[raw] || countryAliases[normalizedCountryKey(raw)] || normalizedCountryKey(raw);
+  const locationRaw = clean(location, 250).toLowerCase();
   const hay = normalizedCountryKey(location);
-  if (!hay) return false;
   const candidates = code ? (countryNamesByCode[code] || []) : [canonical, raw];
   return candidates.some(name => {
-    const term = normalizedCountryKey(name);
-    return term.length > 1 && hay.includes(term);
+    const candidate = String(name).toLowerCase();
+    const term = normalizedCountryKey(candidate);
+    // Preserve Arabic text for direct matching; the Latin normalizer intentionally
+    // removes non-Latin characters and must not make Arabic country names invisible.
+    const arabicName = /[\\u0600-\\u06ff]/.test(candidate);
+    return (term.length > 1 && hay.includes(term)) || (arabicName && locationRaw.includes(candidate));
   });
 }
 async function adzuna(q: string, country: string): Promise<UnifiedJob[]> {
