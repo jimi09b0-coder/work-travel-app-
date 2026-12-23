@@ -12,3 +12,10 @@ test("global job cache keeps the original full payload in memory", async () => {
   const source = await readFile(new URL("../supabase/functions/global-jobs/index.ts", import.meta.url), "utf8");
   assert.match(source, /memoryCache\.set\(name, \{ payload, expiresAt: now \+ ttlMs \}\)/);
 });
+
+test("global job country filtering preserves direct Arabic country-name matching", async () => {
+  const source = await readFile(new URL("../supabase/functions/global-jobs/index.ts", import.meta.url), "utf8");
+  assert.match(source, /const locationRaw = clean\(location, 250\)\.toLowerCase\(\)/);
+  assert.match(source, /const arabicName = \/\[\\\\u0600-\\\\u06ff\]\//);
+  assert.match(source, /locationRaw\.includes\(candidate\)/);
+});
