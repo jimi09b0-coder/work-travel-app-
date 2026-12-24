@@ -464,3 +464,11 @@ test("global job aggregator exposes safe per-provider status without leaking API
   assert.match(app, /const providerSummary = Object\.entries\(aggregate\.providers \|\| \{\}\)/);
   assert.match(app, /" Sources : " \+ providerSummary/);
 });
+
+
+test("runtime diagnostics observe the classic app.js script actually used by the page", () => {
+  assert.match(html, /<script src="app\\.js\\?v=/);
+  assert.match(html, /document\\.querySelector\\('script\\[src\\*="app\\.js"\\]'\\)/);
+  assert.match(html, /if\\(appScript\\) appScript\\.addEventListener\\("error"/);
+  assert.doesNotMatch(html, /querySelector\\('script\\[type="module"\\]\\[src\\*="app\\.js"\\]'\\)/);
+});
