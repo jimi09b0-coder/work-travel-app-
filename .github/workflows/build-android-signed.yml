@@ -70,9 +70,17 @@ jobs:
           KEYSTORE="$RUNNER_TEMP/workway-release-check.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
           if ! keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD >/dev/null 2>&1; then
-            echo "::error::The keystore file is present but ANDROID_KEYSTORE_PASSWORD does not open this PKCS12 keystore. Update that secret to the exact store password used when creating workway-release.jks."
-            rm -f "$KEYSTORE"
-            exit 1
+            # Some PKCS12 exports use the private-key password for the store too.
+            # Try the already-configured key password without changing any GitHub secret.
+            if keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass:env ANDROID_KEY_PASSWORD >/dev/null 2>&1; then
+              echo "The configured private-key password also opens this PKCS12 keystore; using it as the store password for this run only."
+              ANDROID_KEYSTORE_PASSWORD="$ANDROID_KEY_PASSWORD"
+            else
+              KEYSTORE_SHA256="$(sha256sum "$KEYSTORE" | awk '{print $1}')"
+              echo "::error::Neither configured password opens the decoded PKCS12 keystore. Decoded keystore SHA-256: $KEYSTORE_SHA256. Compare this fingerprint with the local workway-release.jks; no secret values were printed."
+              rm -f "$KEYSTORE"
+              exit 1
+            fi
           fi
           if ! keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
             echo "::error::The keystore password is correct, but ANDROID_KEY_ALIAS does not exist in this keystore. Set it to the alias shown by keytool -list."
@@ -119,6 +127,15 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/workway-release.jks"
+          if ! keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/workway-release.jks" -storepass:env ANDROID_KEYSTORE_PASSWORD >/dev/null 2>&1; then
+            if keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/workway-release.jks" -storepass:env ANDROID_KEY_PASSWORD >/dev/null 2>&1; then
+              ANDROID_KEYSTORE_PASSWORD="$ANDROID_KEY_PASSWORD"
+            else
+              KEYSTORE_SHA256="$(sha256sum "$RUNNER_TEMP/workway-release.jks" | awk '{print $1}')"
+              echo "::error::Signing stopped: neither configured password opens the decoded PKCS12 keystore. Decoded keystore SHA-256: $KEYSTORE_SHA256."
+              exit 1
+            fi
+          fi
           APK_UNSIGNED="android/app/build/outputs/apk/release/app-release-unsigned.apk"
           AAB_UNSIGNED="android/app/build/outputs/bundle/release/app-release.aab"
           test -s "$APK_UNSIGNED"
