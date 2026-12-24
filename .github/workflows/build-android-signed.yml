@@ -6,6 +6,18 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/build-android-signed.yml"
+      - "index.html"
+      - "app.js"
+      - "style.css"
+      - "supabase-config.js"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "offline.html"
+      - "capacitor.config.json"
+      - "package.json"
+      - "package-lock.json"
+      - "icons/**"
+      - "android/**"
 
 permissions:
   contents: read
