@@ -75,10 +75,10 @@ test('global job detail and apply controls remain visible and responsive', () =>
   assert.match(app, /data-external-detail-toggle/);
   assert.match(app, /externalJobDetails-/);
   assert.match(app, /Complete the application on the source website, not inside WorkWay/);
-  assert.match(css, /\\.external-job-actions\\s*\\{/);
-  assert.match(css, /\\.external-job-details\\[hidden\\]\\s*\\{display:none\\}/);
-  assert.match(css, /\\.external-job-actions>a\\.primary-button/);
-  assert.match(css, /\\.external-job-actions\\{flex-direction:column\\}/);
+  assert.ok(css.includes(".external-job-actions{"));
+  assert.ok(css.includes(".external-job-details[hidden]{display:none}"));
+  assert.ok(css.includes(".external-job-actions>a.primary-button"));
+  assert.ok(css.includes(".external-job-actions{flex-direction:column}"));
 });
 
 test('privacy and terms pages are packaged for offline and Android use', async () => {
