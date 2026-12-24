@@ -814,7 +814,7 @@ document.addEventListener("click", function(event) {
       const note=needsLogin
         ? (lang()==="ar"?"للحصول على إجابة ذكية مخصصة، سجّل الدخول إلى حسابك.":lang()==="en"?"Sign in to get a personalized AI answer.":"Connectez-vous pour obtenir une réponse IA personnalisée.")
         : (lang()==="ar"?"تعذر الوصول إلى المساعد الذكي الآن. هذه إرشادات أساسية؛ حاول مجدداً لاحقاً.":lang()==="en"?"The AI assistant is temporarily unavailable. Here is basic guidance; please try again later.":"L’assistant IA est temporairement indisponible. Voici un conseil de base ; réessayez plus tard.");
-      pending.textContent=answer(q)+"\\n\\n"+note;
+      pending.textContent=answer(q)+"\n\n"+note;
     }
     messages.scrollTop=messages.scrollHeight;
   }
