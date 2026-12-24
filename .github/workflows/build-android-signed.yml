@@ -147,7 +147,20 @@ jobs:
           "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/workway-release.jks" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "$RUNNER_TEMP/WorkWay-Smart-release.apk" "$RUNNER_TEMP/workway-aligned.apk"
           "$BUILD_TOOLS/apksigner" verify --verbose "$RUNNER_TEMP/WorkWay-Smart-release.apk"
           jarsigner -keystore "$RUNNER_TEMP/workway-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" "$AAB_UNSIGNED" "$ANDROID_KEY_ALIAS"
-          jarsigner -verify -strict "$AAB_UNSIGNED"
+          # Android release bundles use a self-signed upload key. Verify the
+          # JAR signatures without PKIX strict mode, which rejects self-signed
+          # certificates even when the bundle signature is intact.
+          if ! jarsigner -verify "$AAB_UNSIGNED" > "$RUNNER_TEMP/aab-verify.log" 2>&1; then
+            cat "$RUNNER_TEMP/aab-verify.log"
+            echo "::error::AAB signature verification failed."
+            exit 1
+          fi
+          if ! grep -q "jar verified" "$RUNNER_TEMP/aab-verify.log"; then
+            cat "$RUNNER_TEMP/aab-verify.log"
+            echo "::error::Jarsigner did not confirm that the AAB is verified."
+            exit 1
+          fi
+          echo "AAB signature verified; self-signed upload certificate accepted."
           mkdir -p signed-release
           cp "$RUNNER_TEMP/WorkWay-Smart-release.apk" signed-release/WorkWay-Smart-release.apk
           cp "$AAB_UNSIGNED" signed-release/WorkWay-Smart-release.aab
