@@ -116,7 +116,10 @@ jobs:
 
       - name: Build release APK and AAB
         working-directory: android
-        run: ./gradlew assembleRelease bundleRelease --no-daemon
+        run: |
+          set -euo pipefail
+          echo "Starting Android release build with a 30-minute hard limit and Gradle diagnostics."
+          timeout --signal=TERM --kill-after=60s 30m ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace --max-workers=2
 
       - name: Sign and verify APK and AAB
         env:
