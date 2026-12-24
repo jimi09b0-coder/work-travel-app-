@@ -646,8 +646,8 @@ document.addEventListener("click", function(event) {
     var reason=event && event.reason;
     if(reason) showFailure(reason.message || reason);
   });
-  var module=document.querySelector('script[type="module"][src*="app.js"]');
-  if(module) module.addEventListener("error",function(){showFailure("فشل تحميل app.js أو إحدى المكتبات المطلوبة. تحقق من اتصال الإنترنت ثم أعد التحميل.");});
+  var appScript=document.querySelector('script[src*="app.js"]');
+  if(appScript) appScript.addEventListener("error",function(){showFailure("فشل تحميل app.js. تحقق من اتصال الإنترنت ثم أعد التحميل.");});
   window.setTimeout(function(){
     if(!window.__WORKWAY_MODULE_LOADED__) showFailure("تأخر تحميل التطبيق أو مكتبة الاتصال. انتظر قليلًا، ثم أعد المحاولة إذا استمر الخطأ.");
   },20000);
