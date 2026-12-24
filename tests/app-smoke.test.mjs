@@ -177,7 +177,7 @@ test("external job listings expose expandable in-app details and clearly route a
   assert.match(handler, /button\.setAttribute\("aria-expanded", String\(opening\)\)/);
   assert.match(handler, /Postuler sur/);
   assert.match(handler, /التقديم عبر/);
-  assert.match(handler, /Apply on the source website, not inside WorkWay/);
+  assert.match(handler, /Complete the application on the source website, not inside WorkWay/);
   assert.match(handler, /safeExternalUrl\(job\.url\)/);
   assert.match(handler, /target="_blank" rel="noopener noreferrer"/);
 });
