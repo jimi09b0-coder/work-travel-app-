@@ -2456,24 +2456,45 @@ async function searchJobicyJobs(query) {
       if (feedback) feedback.textContent = "Aucune offre correspondante dans les sources connectées. Essayez un autre métier, une autre localisation ou un autre mot-clé." + (providerSummary ? " Sources : " + providerSummary : "");
       return;
     }
-    resultsBox.innerHTML = filtered.map(job => {
+    resultsBox.innerHTML = filtered.map((job, index) => {
       const title = esc(job.jobTitle || workwayCopy("وظيفة عن بُعد","Offre à distance","Remote job"));
       const company = esc(job.companyName || workwayCopy("صاحب العمل غير محدد","Employeur non précisé","Employer not specified"));
       const location = esc(job.jobGeo || workwayCopy("الموقع غير محدد","Localisation non précisée","Location not specified"));
       const types = esc(Array.isArray(job.jobType) ? job.jobType.join(", ") : (job.jobType || workwayCopy("غير محدد","Non précisé","Not specified")));
       const industries = esc(Array.isArray(job.jobIndustry) ? job.jobIndustry.join(", ") : (job.jobIndustry || ""));
-      const excerpt = String(job.jobExcerpt || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,350);
+      const fullDescription = String(job.jobExcerpt || "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,8000);
+      const excerpt = fullDescription.slice(0,350);
       const date = job.pubDate ? new Date(job.pubDate).toLocaleDateString() : "";
       const href = safeExternalUrl(job.url);
       const sourceHome = ({jobicy:"https://jobicy.com/",remotive:"https://remotive.com/",arbeitnow:"https://www.arbeitnow.com/",remoteok:"https://remoteok.com/",himalayas:"https://himalayas.app/",adzuna:"https://www.adzuna.com/",jooble:"https://jooble.org/"})[job.sourceKey] || "https://www.google.com/";
       const sourceName = esc(job.sourceLabel || "Source externe");
+      const openDetailsLabel = workwayCopy("تفاصيل الوظيفة","Détails de l’offre","Job details");
+      const closeDetailsLabel = workwayCopy("إخفاء التفاصيل","Masquer les détails","Hide details");
+      const detailCopy = esc(fullDescription || workwayCopy("لم يوفّر المصدر وصفاً إضافياً. افتح الإعلان الأصلي لمعرفة الشروط الكاملة.","La source ne fournit pas de description supplémentaire. Ouvrez l’annonce d’origine pour connaître les conditions complètes.","The source did not provide more description. Open the original listing for full requirements."));
+      const applyLink = href
+        ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">'+workwayCopy("التقديم عبر","Postuler sur","Apply on")+' ' + sourceName + ' ↗</a>'
+        : '<a class="primary-button" href="https://www.google.com/search?q=' + encodeURIComponent(keyword + " " + location + " " + selectedCountry + " job") + '" target="_blank" rel="noopener noreferrer">'+workwayCopy("البحث عن وظيفة مشابهة","Trouver une annonce similaire","Find a similar job")+' ↗</a>';
       return '<article class="job-card external-job-card"><div class="job-card-title"><h3>' + title + '</h3><span class="match-score">' + sourceName + (job.remote ? " · "+workwayCopy("عن بُعد","À distance","Remote") : "") + '</span></div>' +
         '<div class="job-meta"><span>🏢 ' + company + '</span><span>📍 ' + location + '</span><span>💼 ' + esc(types) + '</span>' +
         (industries ? '<span>🏷️ ' + esc(industries) + '</span>' : '') + (date ? '<span>🗓️ ' + esc(date) + '</span>' : '') + '</div>' +
-        '<p>' + esc(excerpt || "Consultez l’annonce d’origine pour les détails et conditions.") + '</p>' +
-        (href ? '<a class="primary-button" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">'+workwayCopy("عرض الوظيفة عبر","Voir l’offre sur","View job on")+' ' + sourceName + ' ↗</a>' : '<a class="primary-button" href="https://www.google.com/search?q=' + encodeURIComponent(keyword + " " + location + " " + selectedCountry + " job") + '" target="_blank" rel="noopener noreferrer">'+workwayCopy("البحث عن وظيفة مشابهة","Trouver une annonce similaire","Find a similar job")+' ↗</a>') +
-        '<p class="job-source">'+workwayCopy("المصدر:","Source :","Source:")+' <a href="' + sourceHome + '" target="_blank" rel="noopener noreferrer">' + sourceName + '</a>. '+workwayCopy("يتم التقديم عبر الموقع الأصلي.","La candidature se fait sur le site source.","Apply on the original website.")+'</p></article>';
+        '<p>' + esc(excerpt || workwayCopy("راجع تفاصيل الإعلان قبل التقديم.","Consultez les détails avant de postuler.","Review the listing details before applying.")) + '</p>' +
+        '<div class="external-job-actions"><button type="button" class="secondary external-job-details-toggle" data-external-detail-toggle aria-expanded="false" aria-controls="externalJobDetails-' + index + '" data-open-label="' + esc(openDetailsLabel) + '" data-close-label="' + esc(closeDetailsLabel) + '">' + esc(openDetailsLabel) + '</button>' + applyLink + '</div>' +
+        '<div class="external-job-details" id="externalJobDetails-' + index + '" hidden><h4>' + workwayCopy("تفاصيل الإعلان","Détails de l’annonce","Listing details") + '</h4><p class="external-job-full-description">' + detailCopy + '</p><p class="job-source">' + workwayCopy("هذا إعلان من مصدر خارجي. يتم إكمال التقديم على موقع صاحب الإعلان، وليس داخل WorkWay.","Cette annonce provient d’une source externe. La candidature se termine sur le site d’origine, pas dans WorkWay.","This is an external listing. Complete the application on the source website, not inside WorkWay.") + '</p></div>' +
+        '<p class="job-source">'+workwayCopy("المصدر:","Source :","Source:")+' <a href="' + sourceHome + '" target="_blank" rel="noopener noreferrer">' + sourceName + '</a></p></article>';
     }).join("");
+    if (resultsBox.dataset.detailsBound !== "true") {
+      resultsBox.dataset.detailsBound = "true";
+      resultsBox.addEventListener("click", event => {
+        const button = event.target.closest?.("[data-external-detail-toggle]");
+        if (!button || !resultsBox.contains(button)) return;
+        const details = document.getElementById(button.getAttribute("aria-controls"));
+        if (!details) return;
+        const opening = details.hidden;
+        details.hidden = !opening;
+        button.setAttribute("aria-expanded", String(opening));
+        button.textContent = opening ? button.dataset.closeLabel : button.dataset.openLabel;
+      });
+    }
     const externalCount = $("externalJobCount");
     if (externalCount) externalCount.textContent = filtered.length + " "+workwayCopy("وظيفة · حتى 7 مصادر","offres · 7 sources max.","jobs · up to 7 sources");
     if (feedback) feedback.textContent = (partialMatches ? workwayCopy("نتائج جزئية تطابق بعض كلمات البحث. ","Résultats partiels correspondant à certains mots de votre recherche. ","Partial results matching some search terms. ") : "") + workwayCopy("تم العثور على ","","Found ") + filtered.length + " " + workwayCopy("وظيفة من مصادر متعددة. التقديم يتم عبر الموقع الأصلي.","offre(s) récupérée(s) depuis plusieurs sources. Les annonces restent externes et la candidature se fait sur le site d’origine.","jobs from multiple sources. Apply on the original website.") + (providerSummary ? " "+workwayCopy("المصادر:","Sources :","Sources:")+" " + providerSummary : "");
