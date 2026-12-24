@@ -467,8 +467,8 @@ test("global job aggregator exposes safe per-provider status without leaking API
 
 
 test("runtime diagnostics observe the classic app.js script actually used by the page", () => {
-  assert.match(html, /<script src="app\\.js\\?v=/);
-  assert.match(html, /document\\.querySelector\\('script\\[src\\*="app\\.js"\\]'\\)/);
-  assert.match(html, /if\\(appScript\\) appScript\\.addEventListener\\("error"/);
-  assert.doesNotMatch(html, /querySelector\\('script\\[type="module"\\]\\[src\\*="app\\.js"\\]'\\)/);
+  assert.ok(html.includes('<script src="app.js?v='));
+  assert.ok(html.includes("document.querySelector('script[src*=\"app.js\"]')"));
+  assert.ok(html.includes('if(appScript) appScript.addEventListener("error"'));
+  assert.ok(!html.includes("script[type=\"module\"][src*=\"app.js\"]"));
 });
