@@ -64,6 +64,7 @@ jobs:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           KEYSTORE="$RUNNER_TEMP/workway-release-check.jks"
@@ -78,8 +79,13 @@ jobs:
             rm -f "$KEYSTORE"
             exit 1
           fi
-          rm -f "$KEYSTORE"
-          echo "PKCS12 keystore password and alias verified."
+          if ! keytool -certreq -storetype PKCS12 -keystore "$KEYSTORE" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" -keypass:env ANDROID_KEY_PASSWORD -file "$RUNNER_TEMP/workway-release-check.csr" >/dev/null 2>&1; then
+            echo "::error::The keystore password and alias are valid, but ANDROID_KEY_PASSWORD cannot unlock the private key. For this PKCS12 keystore, set it to the exact private-key password (often the same as the store password). Do not regenerate the keystore."
+            rm -f "$KEYSTORE" "$RUNNER_TEMP/workway-release-check.csr"
+            exit 1
+          fi
+          rm -f "$KEYSTORE" "$RUNNER_TEMP/workway-release-check.csr"
+          echo "PKCS12 keystore, alias, and private-key password verified."
 
       - name: Install dependencies
         run: npm install
