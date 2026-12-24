@@ -7,6 +7,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const app = read('../app.js');
 const html = read('../index.html');
 const config = read('../supabase-config.js');
+const css = read('../style.css');
 
 test('frontend consistency validator passes', () => {
   const output = execFileSync(process.execPath, ['scripts/validate.mjs'], { encoding: 'utf8' });
