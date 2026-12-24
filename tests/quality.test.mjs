@@ -7,6 +7,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const app = read('../app.js');
 const html = read('../index.html');
 const config = read('../supabase-config.js');
+const css = read('../style.css');
 
 test('frontend consistency validator passes', () => {
   const output = execFileSync(process.execPath, ['scripts/validate.mjs'], { encoding: 'utf8' });
@@ -69,6 +70,16 @@ test('privacy policy explains in-app account deletion and support fallback', () 
   assert.match(privacy, /Jimi09b0@gmail\.com/);
 });
 
+
+test('global job detail and apply controls remain visible and responsive', () => {
+  assert.match(app, /data-external-detail-toggle/);
+  assert.match(app, /externalJobDetails-/);
+  assert.match(app, /Complete the application on the source website, not inside WorkWay/);
+  assert.ok(css.includes(".external-job-actions{"));
+  assert.ok(css.includes(".external-job-details[hidden]{display:none}"));
+  assert.ok(css.includes(".external-job-actions>a.primary-button"));
+  assert.ok(css.includes(".external-job-actions{flex-direction:column}"));
+});
 
 test('privacy and terms pages are packaged for offline and Android use', async () => {
   const sw = read('../sw.js');
