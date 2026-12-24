@@ -297,6 +297,16 @@ test("job details remain visible when the existing-application status lookup fai
 });
 
 
+test("help assistant falls back to localized guidance when AI is unavailable", () => {
+  const start = html.indexOf("async function askAssistant(question)");
+  const end = html.indexOf('form.addEventListener("submit"', start);
+  assert.ok(start >= 0 && end > start, "Help assistant submit handler must exist");
+  const handler = html.slice(start, end);
+  assert.match(handler, /pending\.textContent=answer\(q\)/);
+  assert.match(handler, /needsLogin/);
+  assert.match(handler, /temporarily unavailable|indisponible|تعذر الوصول/);
+});
+
 test("AI assistant sends requests only with an authenticated Supabase session", async () => {
   const config = await readFile(new URL("../supabase-config.js", import.meta.url), "utf8");
   assert.match(config, /https:\/\/[a-z0-9]+\.supabase\.co/);
