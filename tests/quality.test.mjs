@@ -70,6 +70,16 @@ test('privacy policy explains in-app account deletion and support fallback', () 
 });
 
 
+test('global job detail and apply controls remain visible and responsive', () => {
+  assert.match(app, /data-external-detail-toggle/);
+  assert.match(app, /externalJobDetails-/);
+  assert.match(app, /Complete the application on the source website, not inside WorkWay/);
+  assert.match(css, /\\.external-job-actions\\s*\\{/);
+  assert.match(css, /\\.external-job-details\\[hidden\\]\\s*\\{display:none\\}/);
+  assert.match(css, /\\.external-job-actions>a\\.primary-button/);
+  assert.match(css, /\\.external-job-actions\\{flex-direction:column\\}/);
+});
+
 test('privacy and terms pages are packaged for offline and Android use', async () => {
   const sw = read('../sw.js');
   assert.match(sw, /workway-smart-v[0-9]+/);
