@@ -164,6 +164,24 @@ test("global job search invokes the multi-provider aggregator", () => {
   assert.match(handler, /La candidature se fait sur le site source/);
 });
 
+test("external job listings expose expandable in-app details and clearly route applications to the source", () => {
+  const start = app.indexOf("async function searchJobicyJobs(query)");
+  const end = app.indexOf("\nwindow.searchJobicyJobs = searchJobicyJobs;", start);
+  assert.ok(start >= 0 && end > start, "External job search handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /const fullDescription = String\(job\.jobExcerpt \|\| ""\)/);
+  assert.match(handler, /slice\(0,8000\)/);
+  assert.match(handler, /data-external-detail-toggle/);
+  assert.match(handler, /aria-controls="externalJobDetails-/);
+  assert.match(handler, /details\.hidden = !opening/);
+  assert.match(handler, /button\.setAttribute\("aria-expanded", String\(opening\)\)/);
+  assert.match(handler, /Postuler sur/);
+  assert.match(handler, /التقديم عبر/);
+  assert.match(handler, /Apply on the source website, not inside WorkWay/);
+  assert.match(handler, /safeExternalUrl\(job\.url\)/);
+  assert.match(handler, /target="_blank" rel="noopener noreferrer"/);
+});
+
 test("remote search separates location from keywords and expands multilingual job terms", () => {
   const start = app.indexOf("async function searchJobicyJobs(query)");
   const end = app.indexOf("window.searchJobicyJobs = searchJobicyJobs;", start);
