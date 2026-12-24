@@ -161,7 +161,7 @@ test("global job search invokes the multi-provider aggregator", () => {
   assert.match(handler, /const sourceHome = \(\{jobicy:/);
   assert.match(handler, /remoteok:"https:\/\/remoteok\.com\//);
   assert.match(handler, /himalayas:"https:\/\/himalayas\.app\//);
-  assert.match(handler, /La candidature se fait sur le site source/);
+  assert.match(handler, /Complete the application on the source website/);
 });
 
 test("external job listings expose expandable in-app details and clearly route applications to the source", () => {
