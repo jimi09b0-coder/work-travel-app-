@@ -67,8 +67,8 @@ test("assistant UI has accessible controls", () => {
 });
 
 test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", async () => {
-  assert.match(html, /app\.js\?v=20261225-07/);
-  assert.match(html, /style\.css\?v=20261225-02/);
+  assert.match(html, /app\.js\?v=20261225-10/);
+  assert.match(html, /style\.css\?v=20261225-05/);
   assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v59["']/);
   const server = await readFile(new URL("../py3_server.py", import.meta.url), "utf8");
   assert.match(server, /Cache-Control.*no-store, no-cache, must-revalidate/);
