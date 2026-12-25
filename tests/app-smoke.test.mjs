@@ -111,6 +111,7 @@ test("sector specialty searches are localized for Arabic, French and English", (
   assert.match(app, /function localizeSectorTerm\(term,lang\)/);
   assert.match(app, /window\.localizeSectorTerm\\s*=\\s*localizeSectorTerm/);
   assert.match(app, /activeSectorBaseTerm\?localizeSectorTerm\(activeSectorBaseTerm,getLanguage\(\)\)/);
+  assert.match(app, /window\.localizeSectorTerm\(base,lang\)/);
 });
 
 test("signed Android release workflow requires private signing secrets and verifies outputs", async () => {
