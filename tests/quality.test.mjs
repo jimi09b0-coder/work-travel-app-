@@ -57,8 +57,10 @@ test('account deletion is authenticated, explicitly confirmed, and server-side o
   assert.match(deletion, /auth\.getUser\(token\)/);
   assert.match(deletion, /body\.confirmation !== "DELETE_MY_ACCOUNT"/);
   assert.match(deletion, /auth\.admin\.deleteUser\(userId\)/);
-  assert.match(deletion, /removePrefixFiles\(admin, userId\)/);
-  assert.match(deletion, /removePrefixFiles\(admin, "applications\/" \+ userId\)/);
+  assert.match(deletion, /removePrefixFiles\(admin, "cvs", userId\)/);
+  assert.match(deletion, /removePrefixFiles\(admin, "cvs", "applications\/" \+ userId\)/);
+  assert.match(deletion, /removePrefixFiles\(admin, "user-documents", userId\)/);
+  assert.match(deletion, /removePrefixFiles\(admin, "company-assets", userId\)/);
   assert.match(deletion, /update\(\{ is_active: false \}\)/);
   assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS|sb_secret_/i);
 });
