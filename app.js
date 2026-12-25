@@ -935,15 +935,15 @@ async function applyJob(e, id) {
   try {
   const normalizedJobId = Number(id);
   if (!Number.isSafeInteger(normalizedJobId) || normalizedJobId <= 0) {
-    alert("Identifiant de l’offre invalide. Veuillez réessayer depuis la liste des offres.");
+    alert(workwayCopy("معرّف الوظيفة غير صالح. أعد اختيار الإعلان من قائمة الوظائف.","Identifiant de l’offre invalide. Sélectionnez à nouveau l’annonce dans la liste.","Invalid job ID. Select the listing again from the jobs list."));
     return;
   }
   id = normalizedJobId;
   const user = await currentUser();
   if (!user) { openAccount("login"); return; }
   const {data:job,error:jobError} = await supabase.from("jobs").select("id,title,is_active,employer_id").eq("id",id).maybeSingle();
-  if (jobError || !job) { alert("Cette offre n'est plus disponible."); return; }
-  if (job.is_active === false) { alert("Cette offre est actuellement fermée. Vous ne pouvez plus envoyer de candidature."); return; }
+  if (jobError || !job) { alert(workwayCopy("هذا الإعلان لم يعد متاحاً.","Cette offre n’est plus disponible.","This listing is no longer available.")); return; }
+  if (job.is_active === false) { alert(workwayCopy("هذا الإعلان مغلق حالياً ولا يمكن إرسال طلب توظيف.","Cette offre est actuellement fermée. Vous ne pouvez plus envoyer de candidature.","This listing is currently closed and cannot accept applications.")); return; }
   // Re-check employer eligibility at submission time; never trust only the visible button.
   if (!job.employer_id) {
     alert(getLanguage() === "ar" ? "لا يمكن التقديم: هذا الإعلان غير مرتبط بصاحب عمل موثّق." : getLanguage() === "en" ? "You cannot apply: this listing is not linked to a verified employer." : "Candidature impossible : cette annonce n’est pas liée à un employeur vérifié.");
@@ -955,15 +955,15 @@ async function applyJob(e, id) {
     alert(getLanguage() === "ar" ? "تعذر التحقق من الشركة. لم يتم إرسال الطلب." : getLanguage() === "en" ? "The employer could not be verified. Your application was not sent." : "L’employeur n’a pas pu être vérifié. Votre candidature n’a pas été envoyée.");
     return;
   }
-  if (await hasApplied(id, user.id)) { alert("Vous avez déjà postulé à cette offre."); return; }
+  if (await hasApplied(id, user.id)) { alert(workwayCopy("سبق أن تقدمت إلى هذه الوظيفة.","Vous avez déjà postulé à cette offre.","You have already applied for this job.")); return; }
   const cover_letter = $("coverLetter").value.trim();
   const availability = $("applicationAvailability").value;
   const phone = $("applicationPhone").value.trim();
-  if (!cover_letter || !availability) return alert("Veuillez compléter la lettre de motivation et votre disponibilité.");
-  if (cover_letter.length < 30) return alert("Votre lettre de motivation doit contenir au moins 30 caractères.");
+  if (!cover_letter || !availability) return alert(workwayCopy("أكمل رسالة التحفيز وحدد موعد توفرك.","Veuillez compléter la lettre de motivation et votre disponibilité.","Complete your cover letter and select your availability."));
+  if (cover_letter.length < 30) return alert(workwayCopy("يجب ألا تقل رسالة التحفيز عن 30 حرفاً.","Votre lettre de motivation doit contenir au moins 30 caractères.","Your cover letter must contain at least 30 characters."));
   const { data: profile, error: profileError } = await supabase.from("profiles").select("full_name,phone,headline,bio,skills,languages,experience,education,cv_path,role,is_admin").eq("id", user.id).maybeSingle();
-  if (profileError) return alert("Impossible de charger votre profil : " + profileError.message);
-  if (!profile?.cv_path) return alert("Ajoutez votre CV dans votre espace candidat avant d'envoyer une candidature.");
+  if (profileError) return alert(workwayCopy("تعذر تحميل ملفك الشخصي: ","Impossible de charger votre profil : ","Could not load your profile: ") + profileError.message);
+  if (!profile?.cv_path) return alert(workwayCopy("أضف سيرتك الذاتية في حسابك قبل إرسال طلب التوظيف.","Ajoutez votre CV dans votre espace candidat avant d’envoyer une candidature.","Add your CV to your candidate account before applying."));
   const cvName = profile.cv_path.split("/").pop().replace(/^[0-9a-f-]+-/i, "") || "CV";
   // Use a cryptographically secure token; do not create a predictable CV copy name.
   let applicationToken;
@@ -972,12 +972,12 @@ async function applyJob(e, id) {
     applicationToken = crypto.randomUUID();
   } catch (tokenError) {
     console.warn("WorkWay: secure application token generation failed.", tokenError);
-    alert("Votre navigateur ne permet pas de sécuriser cette candidature. Essayez avec un navigateur récent.");
+    alert(workwayCopy("متصفحك لا يدعم تأمين هذا الطلب. استخدم متصفحاً حديثاً.","Votre navigateur ne permet pas de sécuriser cette candidature. Essayez avec un navigateur récent.","Your browser cannot secure this application. Please use a recent browser."));
     return;
   }
   const applicationCvPath = "applications/" + user.id + "/" + applicationToken + "-" + cvName;
   const { error: copyError } = await supabase.storage.from("cvs").copy(profile.cv_path, applicationCvPath);
-  if (copyError) return alert("Impossible de préparer la copie du CV pour cette candidature : " + copyError.message);
+  if (copyError) return alert(workwayCopy("تعذر تجهيز نسخة السيرة الذاتية لهذا الطلب: ","Impossible de préparer la copie du CV pour cette candidature : ","Could not prepare the CV copy for this application: ") + copyError.message);
   const profile_snapshot = {
     full_name: profile.full_name || user.user_metadata?.full_name || "",
     phone: phone || profile.phone || "", headline: profile.headline || "", bio: profile.bio || "",
@@ -988,10 +988,10 @@ async function applyJob(e, id) {
   if (error) {
     const { error: cleanupError } = await supabase.storage.from("cvs").remove([applicationCvPath]);
     if (cleanupError) console.warn("WorkWay: orphan CV copy cleanup failed.", cleanupError);
-    if (error.code === "23505") alert("Vous avez déjà postulé à cette offre."); else alert("Impossible d’enregistrer la candidature : " + error.message);
+    if (error.code === "23505") alert(workwayCopy("سبق أن تقدمت إلى هذه الوظيفة.","Vous avez déjà postulé à cette offre.","You have already applied for this job.")); else alert(workwayCopy("تعذر حفظ طلب التوظيف: ","Impossible d’enregistrer la candidature : ","Could not save the application: ") + error.message);
     return;
   }
-  showNotification("Candidature complète envoyée avec succès.", "success");
+  showNotification(workwayCopy("تم إرسال طلب التوظيف بنجاح.","Votre candidature a été envoyée avec succès.","Your application was submitted successfully."), "success");
   await renderDashboard();
   $("compte").scrollIntoView({behavior:"smooth"});
   } catch (error) {
