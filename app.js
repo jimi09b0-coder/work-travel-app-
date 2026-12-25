@@ -1023,7 +1023,7 @@ function openAccount(mode="register") {
 function renderPasswordRecovery() {
   $("account").innerHTML = `
     <div class="account-card">
-      <span class="eyebrow">ESPACE CANDIDAT</span>
+      <span class="eyebrow">${workwayCopy("مساحة المرشح","ESPACE CANDIDAT","CANDIDATE AREA")}</span>
       <h2>🔁 Réinitialiser le mot de passe</h2>
       <p>Choisissez un nouveau mot de passe pour votre compte.</p>
       <form class="application-form" id="recoveryForm">
@@ -1091,18 +1091,18 @@ function renderAuth(mode="register", message="") {
   $("account").innerHTML = `
     <div class="account-card">
       <span class="eyebrow">ESPACE CANDIDAT</span>
-      <h2>${mode === "login" ? "🔐 Connexion" : "👤 Créer mon compte"}</h2>
-      <p>${mode === "login" ? "Connectez-vous pour gérer votre profil et vos candidatures." : "Créez un profil pour postuler et enregistrer votre CV."}</p>
+      <h2>${mode === "login" ? workwayCopy("🔐 تسجيل الدخول","🔐 Connexion","🔐 Sign in") : workwayCopy("👤 إنشاء حساب","👤 Créer mon compte","👤 Create account")}</h2>
+      <p>${mode === "login" ? workwayCopy("سجّل الدخول لإدارة ملفك وطلبات التوظيف.","Connectez-vous pour gérer votre profil et vos candidatures.","Sign in to manage your profile and applications.") : workwayCopy("أنشئ ملفاً للتقديم إلى الوظائف وحفظ سيرتك الذاتية.","Créez un profil pour postuler et enregistrer votre CV.","Create a profile to apply for jobs and save your CV.")}</p>
       <p id="authMessage" class="auth-error" hidden></p>
       ${message ? `<p class="success-note">${esc(message)}</p>` : ""}
       <form class="application-form" id="authForm">
-        <input id="authName" type="text" placeholder="Nom complet" ${mode === "login" ? 'style="display:none"' : "required"}>
-        <input id="authEmail" type="email" placeholder="Adresse e-mail" required>
-        <input id="authPassword" type="password" placeholder="Mot de passe" minlength="6" required>
-        <button type="submit">${mode === "login" ? "Se connecter" : "Créer mon compte"}</button>
+        <input id="authName" type="text" placeholder="${workwayCopy("الاسم الكامل","Nom complet","Full name")}" ${mode === "login" ? 'style="display:none"' : "required"}>
+        <input id="authEmail" type="email" placeholder="${workwayCopy("البريد الإلكتروني","Adresse e-mail","Email address")}" required>
+        <input id="authPassword" type="password" placeholder="${workwayCopy("كلمة المرور","Mot de passe","Password")}" minlength="6" required>
+        <button type="submit">${mode === "login" ? workwayCopy("دخول","Se connecter","Sign in") : workwayCopy("إنشاء حساب","Créer mon compte","Create account")}</button>
       </form>
-      <button class="link-button" onclick="renderAuth('${mode === "login" ? "register" : "login"}')">${mode === "login" ? "Créer un compte" : "J'ai déjà un compte"}</button>
-      <p class="demo-note">Compte sécurisé par Supabase Auth. Vos données sont accessibles depuis vos différents appareils.</p>
+      <button class="link-button" onclick="renderAuth('${mode === "login" ? "register" : "login"}')">${mode === "login" ? workwayCopy("إنشاء حساب","Créer un compte","Create an account") : workwayCopy("لدي حساب بالفعل","J’ai déjà un compte","I already have an account")}</button>
+      <p class="demo-note">${workwayCopy("حسابك محمي بواسطة Supabase Auth. يمكنك الوصول إلى بياناتك من أجهزتك المختلفة.","Compte sécurisé par Supabase Auth. Vos données sont accessibles depuis vos différents appareils.","Your account is secured by Supabase Auth. Access your data across your devices.")}</p>
     </div>`;
   const authForm = $("authForm");
   if (authForm) {
@@ -1123,7 +1123,7 @@ function renderAuth(mode="register", message="") {
     const forgot = document.createElement("button");
     forgot.type = "button";
     forgot.className = "link-button";
-    forgot.textContent = "Mot de passe oublié ?";
+    forgot.textContent = workwayCopy("هل نسيت كلمة المرور؟","Mot de passe oublié ?","Forgot password?");
     forgot.addEventListener("click", forgotPassword);
     $("authForm").after(forgot);
     // Keep the confirmation resend action visible even before a failed login.
@@ -1141,31 +1141,31 @@ function authMessage(message, type="error") {
 function friendlyAuthError(error) {
   const message = String(error?.message || "");
   const lower = message.toLowerCase();
-  if (lower.includes("invalid login credentials")) return "E-mail ou mot de passe incorrect.";
-  if (lower.includes("email not confirmed")) return "Votre e-mail n’est pas encore confirmé.";
+  if (lower.includes("invalid login credentials")) return workwayCopy("البريد الإلكتروني أو كلمة المرور غير صحيحة.","E-mail ou mot de passe incorrect.","Incorrect email or password.");
+  if (lower.includes("email not confirmed")) return workwayCopy("لم يتم تأكيد بريدك الإلكتروني بعد.","Votre e-mail n’est pas encore confirmé.","Your email has not been confirmed yet.");
   if (lower.includes("email address not authorized") || lower.includes("email not authorized")) return "Le service e-mail de test de Supabase peut refuser les adresses qui ne font pas partie de l’équipe. Pour envoyer des confirmations à tous les utilisateurs, configurez un serveur SMTP personnalisé dans les paramètres Auth de Supabase.";
-  if (lower.includes("user already registered")) return "Un compte existe déjà avec cet e-mail. Utilisez « Se connecter ».";
+  if (lower.includes("user already registered")) return workwayCopy("يوجد حساب بهذا البريد. اختر تسجيل الدخول.","Un compte existe déjà avec cet e-mail. Utilisez « Se connecter ».","An account already exists for this email. Choose Sign in.");
   if ((lower.includes("email address") && lower.includes("invalid")) || String(error?.code || "").toLowerCase() === "email_address_invalid") return "Supabase a refusé cette adresse. Gmail est normalement accepté : vérifiez les espaces et les fautes de frappe. Si le refus continue, consultez les journaux Auth du projet Supabase pour voir la cause exacte (format, domaine de test ou réglage du fournisseur).";
-  if (lower.includes("rate limit")) return "Trop de tentatives. Attendez quelques minutes puis réessayez.";
-  if (lower.includes("network") || lower.includes("fetch")) return "Connexion réseau impossible. Vérifiez Internet puis réessayez.";
-  return message || "Une erreur d’authentification est survenue.";
+  if (lower.includes("rate limit")) return workwayCopy("محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.","Trop de tentatives. Attendez quelques minutes puis réessayez.","Too many attempts. Wait a few minutes and try again.");
+  if (lower.includes("network") || lower.includes("fetch")) return workwayCopy("تعذر الاتصال بالإنترنت. تحقق من الشبكة ثم أعد المحاولة.","Connexion réseau impossible. Vérifiez Internet puis réessayez.","Network connection failed. Check your internet and try again.");
+  return message || workwayCopy("حدث خطأ أثناء تسجيل الدخول. حاول مجدداً.","Une erreur d’authentification est survenue.","An authentication error occurred. Please try again.");
 }
 async function resendConfirmation(email) {
   const value = String(email || "").trim().toLowerCase();
-  if (!value) return authMessage("Saisissez votre adresse e-mail pour recevoir le lien de confirmation.");
+  if (!value) return authMessage(workwayCopy("أدخل بريدك الإلكتروني لاستلام رابط التأكيد.","Saisissez votre adresse e-mail pour recevoir le lien de confirmation.","Enter your email address to receive the confirmation link."));
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-    return authMessage("Cette adresse e-mail semble incomplète. Vérifiez la partie avant et après @, puis le domaine (ex. exemple@gmail.com).");
+    return authMessage(workwayCopy("يبدو أن البريد الإلكتروني غير مكتمل. تحقق من العنوان والنطاق.","Cette adresse e-mail semble incomplète. Vérifiez la partie avant et après @, puis le domaine (ex. exemple@gmail.com).","This email address looks incomplete. Check the address and domain."));
   }
   const button = document.getElementById("resendConfirmation");
-  if (button) { button.disabled = true; button.textContent = "Envoi en cours…"; }
+  if (button) { button.disabled = true; button.textContent = workwayCopy("جارٍ الإرسال…","Envoi en cours…","Sending…"); }
   try {
     const { error } = await supabase.auth.resend({ type: "signup", email: value });
     if (error) return authMessage(friendlyAuthError(error));
-    authMessage("Supabase a accepté la demande de renvoi, mais cela ne garantit pas la livraison. Vérifiez aussi le dossier spam. Si aucun e-mail n’arrive, le SMTP du projet doit être configuré.", "success");
+    authMessage(workwayCopy("قبل Supabase طلب إعادة الإرسال، لكن وصول الرسالة غير مضمون. تحقق من البريد غير المرغوب فيه وإعداد SMTP.","Supabase a accepté la demande de renvoi, mais cela ne garantit pas la livraison. Vérifiez aussi le dossier spam. Si aucun e-mail n’arrive, le SMTP du projet doit être configuré.","Supabase accepted the resend request, but delivery is not guaranteed. Check spam and the project's SMTP setup."), "success");
   } catch (error) {
     authMessage(friendlyAuthError(error));
   } finally {
-    if (button) { button.disabled = false; button.textContent = "📩 Renvoyer l’e-mail de confirmation"; }
+    if (button) { button.disabled = false; button.textContent = workwayCopy("📩 إعادة إرسال رسالة التأكيد","📩 Renvoyer l’e-mail de confirmation","📩 Resend confirmation email"); }
   }
 }
 function showResendConfirmation(email) {
