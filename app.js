@@ -2185,7 +2185,7 @@ function formatStorageSize(bytes) {
   return (value / (1024 * 1024)).toFixed(1) + " MB";
 }
 async function readWorkWayStorageUsage(excludeCvPath = null) {
-  const { data, error } = await supabase.rpc("workway_storage_usage", { p_exclude_cv_path: excludeCvPath });
+  const { data, error } = await supabase.functions.invoke("workway-storage-usage", { body: { exclude_cv_path: excludeCvPath } });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new Error("Storage usage response is empty");
