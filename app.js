@@ -1190,15 +1190,15 @@ async function register(e) {
   const name = $("authName")?.value.trim() || "";
   const email = $("authEmail")?.value.trim().toLowerCase() || "";
   const password = $("authPassword")?.value || "";
-  if (!name) return authMessage("Veuillez saisir votre nom complet.");
-  if (!email) return authMessage("Veuillez saisir votre adresse e-mail.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return authMessage("L’adresse e-mail semble incorrecte. Vérifiez-la (ex. exemple@gmail.com).");
-  if (password.length < 6) return authMessage("Le mot de passe doit contenir au moins 6 caractères.");
+  if (!name) return authMessage(workwayCopy("أدخل اسمك الكامل.","Veuillez saisir votre nom complet.","Enter your full name."));
+  if (!email) return authMessage(workwayCopy("أدخل بريدك الإلكتروني.","Veuillez saisir votre adresse e-mail.","Enter your email address."));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return authMessage(workwayCopy("صيغة البريد الإلكتروني غير صحيحة. تحقق منه.","L’adresse e-mail semble incorrecte. Vérifiez-la (ex. exemple@gmail.com).","The email address looks invalid. Please check it."));
+  if (password.length < 6) return authMessage(workwayCopy("يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.","Le mot de passe doit contenir au moins 6 caractères.","Password must contain at least 6 characters."));
   const button = $("authForm")?.querySelector('button[type="submit"], button[type="button"]');
-  if (button) { button.disabled = true; button.textContent = "Création du compte…"; }
+  if (button) { button.disabled = true; button.textContent = workwayCopy("جارٍ إنشاء الحساب…","Création du compte…","Creating account…"); }
   try {
     if (!supabase) await loadSupabaseClient();
-    if (!supabase) throw new Error("Service de compte indisponible. Vérifiez la connexion puis réessayez.");
+    if (!supabase) throw new Error(workwayCopy("خدمة الحساب غير متاحة. تحقق من الاتصال ثم أعد المحاولة.","Service de compte indisponible. Vérifiez la connexion puis réessayez.","Account service is unavailable. Check your connection and try again."));
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -1223,7 +1223,7 @@ async function register(e) {
     // Do not modify a new login form rendered after signup succeeds.
     if (button?.isConnected) {
       button.disabled = false;
-      button.textContent = "Créer mon compte";
+      button.textContent = workwayCopy("إنشاء حساب","Créer mon compte","Create account");
     }
   }
 }
@@ -1232,10 +1232,10 @@ async function login(e) {
   authMessage("");
   const email = $("authEmail")?.value.trim().toLowerCase() || "";
   const password = $("authPassword")?.value || "";
-  if (!email) return authMessage("Veuillez saisir votre adresse e-mail.");
-  if (!password) return authMessage("Veuillez saisir votre mot de passe.");
+  if (!email) return authMessage(workwayCopy("أدخل بريدك الإلكتروني.","Veuillez saisir votre adresse e-mail.","Enter your email address."));
+  if (!password) return authMessage(workwayCopy("أدخل كلمة المرور.","Veuillez saisir votre mot de passe.","Enter your password."));
   const button = $("authForm")?.querySelector('button[type="submit"], button[type="button"]');
-  if (button) { button.disabled = true; button.textContent = "Connexion…"; }
+  if (button) { button.disabled = true; button.textContent = workwayCopy("جارٍ تسجيل الدخول…","Connexion…","Signing in…"); }
   try {
     if (!supabase) await loadSupabaseClient();
     if (!supabase) throw new Error("Service de compte indisponible. Vérifiez la connexion puis réessayez.");
@@ -1245,7 +1245,7 @@ async function login(e) {
       if (String(error?.message || "").toLowerCase().includes("email not confirmed")) showResendConfirmation(email);
       return;
     }
-    if (!data?.user) return authMessage("Connexion non confirmée. Réessayez.");
+    if (!data?.user) return authMessage(workwayCopy("لم يتم تأكيد تسجيل الدخول. أعد المحاولة.","Connexion non confirmée. Réessayez.","Sign-in was not confirmed. Please try again."));
     await renderDashboard();
   } catch (error) {
     authMessage(friendlyAuthError(error));
@@ -1253,7 +1253,7 @@ async function login(e) {
     // Restore only the button that initiated this request; the dashboard may replace the form.
     if (button?.isConnected) {
       button.disabled = false;
-      button.textContent = "Se connecter";
+      button.textContent = workwayCopy("دخول","Se connecter","Sign in");
     }
   }
 }
