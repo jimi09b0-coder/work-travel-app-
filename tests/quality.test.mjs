@@ -207,3 +207,14 @@ test('dashboard, travel checklist and profile helper provide Arabic feedback', (
   }
   assert.ok(profile.split('workwayCopy(').length - 1 >= 8, 'Profile helper should use shared language helper');
 });
+
+
+test('global job search no-results and service errors are localized in Arabic', () => {
+  const start = app.indexOf('async function searchJobicyJobs(query)');
+  const end = app.indexOf('\nwindow.searchJobicyJobs', start);
+  assert.ok(start >= 0 && end > start, 'Global job search handler must exist');
+  const search = app.slice(start, end);
+  for (const phrase of ['لم نعثر على وظائف مطابقة', 'لم نعثر على وظيفة مطابقة', 'خدمة البحث العالمي غير متاحة']) {
+    assert.ok(search.includes(phrase), 'Missing Arabic search fallback: ' + phrase);
+  }
+});
