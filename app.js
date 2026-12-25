@@ -2095,6 +2095,11 @@ async function renderDashboard() {
         <section class="dashboard-panel"><div class="panel-heading"><div><span class="eyebrow">DOCUMENTS</span><h3>📄 ${dd.cvSection}</h3></div></div>
           <div class="cv-box"><div><strong>${dd.cvProfessional}</strong><p id="cvStatus" class="small-note">${profile?.cv_path ? `CV enregistré. <button type="button" class="cv-link" onclick="openCV()">Ouvrir</button> <button type="button" class="cv-delete" onclick="deleteCV()">Supprimer</button>` : "Ajoutez votre CV pour compléter votre profil."}</p></div><input type="file" id="cvFile" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
         </section>
+         <section class="dashboard-panel user-documents-panel">
+           <div class="panel-heading"><div><span class="eyebrow">${dashboardLang === "ar" ? "ملفاتي" : dashboardLang === "en" ? "MY FILES" : "MES FICHIERS"}</span><h3>🗂️ ${dashboardLang === "ar" ? "وثائقي الإضافية" : dashboardLang === "en" ? "Additional documents" : "Documents complémentaires"}</h3><p class="small-note">${dashboardLang === "ar" ? "وثائقك خاصة ولا يطلع عليها إلا حسابك." : dashboardLang === "en" ? "Your files are private and only accessible to your account." : "Vos fichiers sont privés et accessibles uniquement depuis votre compte."}</p></div></div>
+           <div class="user-documents-upload"><label for="userDocumentFile">${dashboardLang === "ar" ? "إضافة وثيقة (PDF أو Word أو صورة، حتى 10 MB)" : dashboardLang === "en" ? "Add a document (PDF, Word or image, up to 10 MB)" : "Ajouter un document (PDF, Word ou image, jusqu’à 10 Mo)"}</label><input type="file" id="userDocumentFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp"></div>
+           <div id="userDocumentsList" class="small-note" aria-live="polite">${dashboardLang === "ar" ? "جارٍ تحميل الوثائق…" : dashboardLang === "en" ? "Loading documents…" : "Chargement des documents…"}</div>
+         </section>
         <section class="dashboard-panel"><div class="panel-heading"><div><span class="eyebrow">${dd.activity}</span><h3>${dd.summary}</h3></div></div>
           <div class="activity-list"><div><span>🟡</span><strong>${pending}</strong><p>${dd.activityPending}</p></div><div><span>🟢</span><strong>${accepted}</strong><p>${dd.activityAccepted}</p></div><div><span>🔴</span><strong>${refused}</strong><p>${dd.activityRefused}</p></div></div>
         </section>
@@ -2110,6 +2115,8 @@ async function renderDashboard() {
           </article>`).join("") : '<p class="small-note">' + dc.empty + '</p>'}      </div>
     </div>`;
   $("cvFile").addEventListener("change", saveCV);
+  $("userDocumentFile")?.addEventListener("change", saveUserDocument);
+  await renderUserDocuments();
 }
 
 async function withdrawApplication(id) {
@@ -2188,6 +2195,66 @@ async function saveCV(e) {
   }
   $("cvStatus").innerHTML = `CV enregistré : ${esc(file.name)} <button type="button" class="cv-link" onclick="openCV()">📄 Ouvrir mon CV</button> <button type="button" class="cv-link" onclick="deleteCV()">🗑️ Supprimer</button>`;
   showNotification("CV enregistré avec succès.","success");
+}
+
+
+async function renderUserDocuments() {
+  const user = await currentUser();
+  const host = document.getElementById("userDocumentsList");
+  if (!user || !host) return;
+  const lang = getLanguage();
+  const copy = {
+    ar:{empty:"لا توجد وثائق إضافية بعد.",error:"تعذر تحميل الوثائق.",open:"فتح",remove:"حذف",confirm:"هل تريد حذف هذه الوثيقة؟",loading:"جارٍ تحميل الوثائق…"},
+    en:{empty:"No additional documents yet.",error:"Could not load documents.",open:"Open",remove:"Delete",confirm:"Delete this document?",loading:"Loading documents…"},
+    fr:{empty:"Aucun document complémentaire pour le moment.",error:"Impossible de charger les documents.",open:"Ouvrir",remove:"Supprimer",confirm:"Supprimer ce document ?",loading:"Chargement des documents…"}
+  }[lang] || {empty:"Aucun document complémentaire pour le moment.",error:"Impossible de charger les documents.",open:"Ouvrir",remove:"Supprimer",confirm:"Supprimer ce document ?",loading:"Chargement des documents…"};
+  host.textContent = copy.loading;
+  const {data,error} = await supabase.storage.from("user-documents").list(user.id,{limit:100,sortBy:{column:"created_at",order:"desc"}});
+  if (error) { host.textContent = copy.error + " " + error.message; return; }
+  const files = (data || []).filter(item => item.id && item.name && !item.name.startsWith("."));
+  if (!files.length) { host.textContent = copy.empty; return; }
+  host.innerHTML = files.map(file => {
+    const path = user.id + "/" + file.name;
+    return '<div class="user-document-row"><span>📎 ' + esc(file.name) + '</span><div><button type="button" class="cv-link" data-user-doc-open="' + esc(path) + '">' + copy.open + '</button> <button type="button" class="cv-delete" data-user-doc-delete="' + esc(path) + '">' + copy.remove + '</button></div></div>';
+  }).join("");
+  host.querySelectorAll("[data-user-doc-open]").forEach(button => button.addEventListener("click", async () => {
+    const path = button.dataset.userDocOpen || "";
+    if (!path.startsWith(user.id + "/")) return;
+    const {data,error} = await supabase.storage.from("user-documents").createSignedUrl(path,60);
+    if (error) return alert(copy.error + " " + error.message);
+    window.open(data.signedUrl,"_blank","noopener,noreferrer");
+  }));
+  host.querySelectorAll("[data-user-doc-delete]").forEach(button => button.addEventListener("click", async () => {
+    const path = button.dataset.userDocDelete || "";
+    if (!path.startsWith(user.id + "/") || !confirm(copy.confirm)) return;
+    button.disabled = true;
+    const {error} = await supabase.storage.from("user-documents").remove([path]);
+    if (error) { button.disabled = false; return alert(copy.error + " " + error.message); }
+    await renderUserDocuments();
+  }));
+}
+async function saveUserDocument(event) {
+  const input = event?.target;
+  const file = input?.files?.[0];
+  if (!file) return;
+  const user = await currentUser();
+  if (!user) { input.value = ""; return renderAuth("login"); }
+  const lang = getLanguage();
+  const message = {
+    ar:{type:"نوع الملف غير مسموح. استخدم PDF أو Word أو JPG أو PNG أو WebP.",size:"يجب ألا يتجاوز حجم الوثيقة 10 MB.",failed:"تعذر رفع الوثيقة: "},
+    en:{type:"Unsupported file type. Use PDF, Word, JPG, PNG or WebP.",size:"The document must be 10 MB or smaller.",failed:"Document upload failed: "},
+    fr:{type:"Format non autorisé. Utilisez PDF, Word, JPG, PNG ou WebP.",size:"Le document doit faire 10 Mo maximum.",failed:"Échec du téléversement : "}
+  }[lang] || {type:"Format non autorisé.",size:"Le document doit faire 10 Mo maximum.",failed:"Échec du téléversement : "};
+  const allowed = ["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","image/jpeg","image/png","image/webp"];
+  if (!allowed.includes(file.type) && !/\.(pdf|doc|docx|jpe?g|png|webp)$/i.test(file.name)) { input.value=""; return alert(message.type); }
+  if (file.size > 10 * 1024 * 1024) { input.value=""; return alert(message.size); }
+  const safe = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path = user.id + "/" + crypto.randomUUID() + "-" + safe;
+  const {error} = await supabase.storage.from("user-documents").upload(path,file,{upsert:false,contentType:file.type});
+  input.value = "";
+  if (error) return alert(message.failed + error.message);
+  await renderUserDocuments();
+  showNotification(lang === "ar" ? "تم حفظ الوثيقة بأمان." : lang === "en" ? "Document saved securely." : "Document enregistré en toute sécurité.","success");
 }
 
 async function logout() {
