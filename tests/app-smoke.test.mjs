@@ -109,9 +109,9 @@ test("sector specialty searches are localized for Arabic, French and English", (
   assert.match(app, /"عامل زراعي":\{ar:"عامل زراعي",fr:"ouvrier agricole",en:"farm worker"\}/);
   assert.match(app, /"Chef de rang":\{ar:"Chef de rang",fr:"chef de rang",en:"head waiter"\}/);
   assert.match(app, /function localizeSectorTerm\(term,lang\)/);
-  assert.match(app, /window\\.__WORKWAY_SECTOR_TRANSLATIONS__\\s*=\\s*sectorTermTranslations/);
-  assert.match(app, /window\\.localizeSectorTerm=localizeSectorTerm/);
-  assert.match(app, /window\.localizeSectorTerm\\s*=\\s*localizeSectorTerm/);
+  assert.match(app, /window\.__WORKWAY_SECTOR_TRANSLATIONS__\s*=\s*sectorTermTranslations/);
+  assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
+  assert.match(app, /window\.localizeSectorTerm\s*=\s*localizeSectorTerm/);
   assert.match(app, /activeSectorBaseTerm\?localizeSectorTerm\(activeSectorBaseTerm,getLanguage\(\)\)/);
   assert.match(app, /window\.localizeSectorTerm\(base,lang\)/);
 });
