@@ -164,3 +164,22 @@ test('global job search loading and failure feedback supports Arabic French and 
   }
   assert.ok(handler.includes('workwayCopy('), 'Global search feedback must use shared language helper');
 });
+
+
+test('authentication screens and signup/sign-in validation are localized in Arabic', () => {
+  const authStart = app.indexOf('function renderAuth(mode="register", message="")');
+  const authEnd = app.indexOf('\nfunction authMessage', authStart);
+  assert.ok(authStart >= 0 && authEnd > authStart, 'Authentication form renderer must exist');
+  const auth = app.slice(authStart, authEnd);
+  for (const phrase of ['مساحة المرشح', 'تسجيل الدخول', 'إنشاء حساب', 'الاسم الكامل', 'البريد الإلكتروني', 'كلمة المرور']) {
+    assert.ok(auth.includes(phrase), 'Missing Arabic authentication label: ' + phrase);
+  }
+  const registerStart = app.indexOf('async function register(e)');
+  const loginEnd = app.indexOf('\nfunction getProfileCompletion', registerStart);
+  assert.ok(registerStart >= 0 && loginEnd > registerStart, 'Signup and sign-in handlers must exist');
+  const handlers = app.slice(registerStart, loginEnd);
+  for (const phrase of ['أدخل اسمك الكامل', 'أدخل بريدك الإلكتروني', 'أدخل كلمة المرور', 'جارٍ تسجيل الدخول']) {
+    assert.ok(handlers.includes(phrase), 'Missing Arabic authentication feedback: ' + phrase);
+  }
+  assert.ok(handlers.split('workwayCopy(').length - 1 >= 8, 'Authentication feedback should use shared language helper');
+});
