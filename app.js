@@ -3205,6 +3205,6 @@ function translateSectorHub(lang){
   if(title)title.textContent=d.title; if(intro)intro.textContent=d.intro; if(eyebrow)eyebrow.textContent=d.eyebrow;
   hub.querySelectorAll("[data-work-sector]").forEach((card,i)=>{const label=card.querySelector("strong"),note=card.querySelector(".sector-card-note");if(label&&d.labels[i])label.textContent=d.labels[i];if(note&&d.cardNotes[i])note.textContent=d.cardNotes[i];});
   const panel=hub.querySelector("#sectorSpecialties"),heading=hub.querySelector("#sectorSpecialtyTitle"),prompt=panel?.querySelector("p"),close=hub.querySelector("#sectorClose");
-  panel?.querySelectorAll("#sectorSpecialtyChips .sector-chip:not(.sector-portal-button)").forEach(chip=>{const base=chip.dataset.baseTerm;if(base){chip.textContent=localizeSectorTerm(base,lang);chip.dataset.searchTerm=localizeSectorTerm(base,lang);}});
+  panel?.querySelectorAll("#sectorSpecialtyChips .sector-chip:not(.sector-portal-button)").forEach(chip=>{const base=chip.dataset.baseTerm;if(base){chip.textContent=window.localizeSectorTerm(base,lang);chip.dataset.searchTerm=window.localizeSectorTerm(base,lang);}});
 if(heading&&panel.dataset.sectorKey){const keys=["agriculture","hotel","restaurant","construction","transport","it","health","cleaning","factory","admin","retail","education","security","beauty","fishing","maintenance"];const idx=keys.indexOf(panel.dataset.sectorKey);heading.textContent=(idx>=0?d.labels[idx]:panel.dataset.sectorKey)+" — "+d.specialty;}if(prompt)prompt.textContent=d.choose;if(close)close.setAttribute("aria-label",d.close);
 }
