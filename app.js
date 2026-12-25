@@ -1324,32 +1324,32 @@ function optimizeCandidateProfile() {
   // Correct the known spelling error while preserving other user-entered titles.
   if (headline && (!headline.value.trim() || /^(agent sécurité|cgef de rang|chef de rang)$/i.test(headline.value.trim()))) {
     headline.value = /cgef de rang|chef de rang/i.test(headline.value.trim())
-      ? "Chef de rang – Service en restauration"
-      : "Agent de sécurité et d’accueil";
+      ? workwayCopy("رئيس صف – خدمة المطاعم","Chef de rang – Service en restauration","Restaurant floor supervisor")
+      : workwayCopy("موظف أمن واستقبال","Agent de sécurité et d’accueil","Security and reception officer");
   }
   const normalizedBio = normalize(bio?.value);
   if (bio && ["restaurant accueil presentation service restaurant", "restaurant accueil presentation service"].includes(normalizedBio)) {
-    bio.value = "Professionnel de l’hôtellerie et de la restauration, sérieux et polyvalent, avec une expérience dans différents services hôteliers. Motivé, je souhaite contribuer à la qualité de l’accueil, du service et au bon fonctionnement de l’équipe.";
+    bio.value = workwayCopy("مهني جاد ومتعدد المهارات في قطاع الفنادق والمطاعم، أمتلك خبرة في أقسام فندقية مختلفة، وأسعى للمساهمة في جودة الاستقبال والخدمة والعمل الجماعي.","Professionnel de l’hôtellerie et de la restauration, sérieux et polyvalent, avec une expérience dans différents services hôteliers. Motivé, je souhaite contribuer à la qualité de l’accueil, du service et au bon fonctionnement de l’équipe.","Reliable and versatile hospitality professional with experience across hotel departments, focused on excellent reception, service, and teamwork.");
   } else if (bio && !bio.value.trim()) {
-    bio.value = "Professionnel sérieux, ponctuel et motivé, prêt à mettre ses compétences au service d’une équipe. Je souhaite contribuer à un environnement de travail organisé et accueillant.";
+    bio.value = workwayCopy("مهني جاد ومنضبط ومتحمس، مستعد لتوظيف مهاراته ضمن فريق عمل والمساهمة في بيئة منظمة ومرحبة.","Professionnel sérieux, ponctuel et motivé, prêt à mettre ses compétences au service d’une équipe. Je souhaite contribuer à un environnement de travail organisé et accueillant.","Reliable, punctual, and motivated professional ready to contribute skills to a team and support an organized, welcoming workplace.");
   }
   const normalizedExperience = normalize(experience?.value);
   if (experience && ["j'ai 10 travailler en hotel dans tous les services", "j ai 10 travailler en hotel dans tous les services"].includes(normalizedExperience)) {
-    experience.value = "10 ans d’expérience dans différents services hôteliers.";
+    experience.value = workwayCopy("10 سنوات من الخبرة في أقسام فندقية مختلفة.","10 ans d’expérience dans différents services hôteliers.","10 years of experience across different hotel departments.");
   }
   const normalizedSkills = normalize(skills?.value);
   if (skills && ["securite accueil informatique"].includes(normalizedSkills)) {
-    skills.value = "Sécurité, accueil, service à la clientèle, polyvalence hôtelière, informatique, travail en équipe";
+    skills.value = workwayCopy("الأمن، الاستقبال، خدمة العملاء، تعدد المهارات الفندقية، المعلوماتية، العمل الجماعي","Sécurité, accueil, service à la clientèle, polyvalence hôtelière, informatique, travail en équipe","Security, reception, customer service, hotel operations, IT, teamwork");
   } else if (skills && !skills.value.trim()) {
-    skills.value = "Sécurité, accueil, surveillance, communication, informatique, travail en équipe";
+    skills.value = workwayCopy("الأمن، الاستقبال، المراقبة، التواصل، المعلوماتية، العمل الجماعي","Sécurité, accueil, surveillance, communication, informatique, travail en équipe","Security, reception, monitoring, communication, IT, teamwork");
   }
-  if (languages && !languages.value.trim()) languages.value = "Arabe, français, anglais";
+  if (languages && !languages.value.trim()) languages.value = workwayCopy("العربية، الفرنسية، الإنجليزية","Arabe, français, anglais","Arabic, French, English");
   if (education && /technicien hôtellerie tourisme/i.test(education.value.trim())) {
-    education.value = "Technicien en hôtellerie et tourisme";
+    education.value = workwayCopy("تقني في الفندقة والسياحة","Technicien en hôtellerie et tourisme","Hospitality and tourism technician");
   } else if (education && !education.value.trim()) {
     education.value = "Technicien en hôtellerie et tourisme";
   }
-  showNotification("Profil amélioré. Vérifiez les informations puis cliquez sur « Enregistrer mon profil ».", "success");
+  showNotification(workwayCopy("تم تحسين الملف. راجع المعلومات ثم اضغط على «حفظ ملفي».","Profil amélioré. Vérifiez les informations puis cliquez sur « Enregistrer mon profil ».","Profile improved. Review the details, then select “Save my profile”."), "success");
   $("profileName")?.focus();
 }
 
@@ -1358,11 +1358,11 @@ async function updateProfileName(e) {
   const user = await currentUser();
   if (!user) return renderAuth("login");
   const name = $("profileName").value.trim();
-  if (!name) return alert("Veuillez saisir votre nom.");
+  if (!name) return alert(workwayCopy("أدخل اسمك.","Veuillez saisir votre nom.","Enter your name."));
   const { error: profileError } = await supabase.from("profiles").update({full_name:name,updated_at:new Date().toISOString()}).eq("id",user.id);
-  if (profileError) return alert("Impossible de mettre à jour le profil : " + profileError.message);
+  if (profileError) return alert(workwayCopy("تعذر تحديث الملف: ","Impossible de mettre à jour le profil : ","Could not update profile: ") + profileError.message);
   const { error: authError } = await supabase.auth.updateUser({data:{full_name:name}});
-  if (authError) return alert("Profil enregistré, mais les données du compte n'ont pas pu être synchronisées : " + authError.message);
+  if (authError) return alert(workwayCopy("تم حفظ الملف، لكن تعذرت مزامنة بيانات الحساب: ","Profil enregistré, mais les données du compte n'ont pas pu être synchronisées : ","Profile saved, but account data could not be synchronized: ") + authError.message);
   await renderDashboard();
 }
 
@@ -1981,7 +1981,7 @@ async function renderDashboard() {
     supabase.from("profiles").select("full_name,phone,headline,bio,skills,languages,experience,education,cv_path,role,is_admin").eq("id",user.id).maybeSingle(),
     supabase.from("applications").select("id,job_id,created_at,status,cover_letter,availability,phone,profile_snapshot,cv_path,cv_name,jobs(title,city,country)").eq("user_id",user.id).order("created_at",{ascending:false})
   ]);
-  if (error) return alert("Erreur lors du chargement du compte : " + error.message);
+  if (error) return alert(workwayCopy("تعذر تحميل الحساب: ","Erreur lors du chargement du compte : ","Could not load account: ") + error.message);
   if (profile?.is_admin) return renderAdminPanel();
   if (profile?.role === 'employer') return renderEmployerDashboard();
   const name = profile?.full_name || user.user_metadata?.full_name || 'Candidat';
@@ -2010,7 +2010,7 @@ async function renderDashboard() {
       <h3>${dc.news}</h3>
     </div>
     <span class="notification-count">${notifications.filter(n => !n.is_read).length}</span>
-    ${notifications.some(n => !n.is_read) ? '<button type="button" class="link-button notification-read-all" onclick="markAllNotificationsRead()">✓ Tout marquer comme lu</button>' : ""}
+    ${notifications.some(n => !n.is_read) ? '<button type="button" class="link-button notification-read-all" onclick="markAllNotificationsRead()">✓ ' + workwayCopy("وضع علامة مقروء على الكل","Tout marquer comme lu","Mark all as read") + '</button>' : ""}
   </div>
 
   ${
@@ -2754,7 +2754,7 @@ function toggleTravelItem(index) {
 
 function clearTravelChecklist() {
   const country = $("travelCountry")?.value;
-  if (!country || !confirm("Réinitialiser votre checklist ?")) return;
+  if (!country || !confirm(workwayCopy("هل تريد إعادة ضبط قائمة التجهيز؟","Réinitialiser votre checklist ?","Reset your checklist?"))) return;
   localStorage.removeItem("workTravelChecklist_" + country);
   updateTravelGuide();
 }
