@@ -222,13 +222,16 @@ test('global job search no-results and service errors are localized in Arabic', 
 });
 
 
-test('shared starter storage quota is displayed and checked before uploads', () => {
+test('shared starter storage quota is authenticated and checked before uploads', () => {
   assert.match(app, /WORKWAY_STORAGE_QUOTA_BYTES = 300 \* 1024 \* 1024/);
-  assert.match(app, /supabase\.rpc\("workway_storage_usage"/);
+  assert.match(app, /functions\.invoke\("workway-storage-usage"/);
   assert.match(app, /checkStorageCapacity\(file/);
   assert.match(app, /id="workwayStorageQuota"/);
-  const migration = read('../supabase/migrations/20261226010000_workway_storage_quota_300mb.sql');
-  assert.match(migration, /314572800/);
-  assert.match(migration, /SECURITY DEFINER/);
-  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.workway_storage_usage/);
+  const storageFn = read('../supabase/functions/workway-storage-usage/index.ts');
+  assert.match(storageFn, /admin\.auth\.getUser\(token\)/);
+  assert.match(storageFn, /SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(storageFn, /quota_bytes: 314572800/);
+  assert.match(storageFn, /entryPath === excludeCvPath/);
+  const migration = read('../supabase/migrations/20261226011000_drop_public_storage_usage_rpc.sql');
+  assert.match(migration, /DROP FUNCTION IF EXISTS public\.workway_storage_usage/);
 });
