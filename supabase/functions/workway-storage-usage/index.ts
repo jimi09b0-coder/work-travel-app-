@@ -47,6 +47,10 @@ Deno.serve(async (req: Request) => {
     });
     const { data: userData, error: userError } = await admin.auth.getUser(token);
     if (userError || !userData.user) return json({ error: "انتهت جلسة الدخول. سجل الدخول مجدداً." }, 401);
+    let body: { exclude_cv_path?: string } = {};
+    try { body = await req.json(); } catch { /* An empty body is valid for a normal usage refresh. */ }
+    const candidatePrefix = userData.user.id + "/";
+    const excludeCvPath = typeof body.exclude_cv_path === "string" && body.exclude_cv_path.startsWith(candidatePrefix) && !body.exclude_cv_path.includes("..") ? body.exclude_cv_path : null;
 
     let usedBytes = 0;
     let fileCount = 0;
@@ -63,14 +67,17 @@ Deno.serve(async (req: Request) => {
         if (error) throw new Error("تعذر قراءة استهلاك مساحة التخزين.");
         const entries = data || [];
         for (const entry of entries as any[]) {
+          const entryPath = prefix ? prefix + "/" + entry.name : entry.name;
           if (entry.id || entry.metadata) {
-            const size = Number(entry.metadata?.size);
-            if (Number.isFinite(size) && size > 0) usedBytes += size;
-            fileCount += 1;
+            if (!(bucketName === "cvs" && entryPath === excludeCvPath)) {
+              const size = Number(entry.metadata?.size);
+              if (Number.isFinite(size) && size > 0) usedBytes += size;
+              fileCount += 1;
+            }
           } else if (entry.name) {
             visitedFolders += 1;
             if (visitedFolders > maxFolders) throw new Error("تجاوز فحص التخزين الحد الآمن للمجلدات.");
-            await walkBucket(bucketName, prefix ? prefix + "/" + entry.name : entry.name);
+            await walkBucket(bucketName, entryPath);
           }
         }
         if (entries.length < 1000) break;
