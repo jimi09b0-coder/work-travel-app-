@@ -22,6 +22,14 @@ class WorkWayHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def end_headers(self):
+        # Prevent Android WebView/Pydroid from keeping an obsolete JavaScript bundle.
+        path = urlsplit(self.path).path
+        if path != "/api/health" and path.endswith((".html", ".js", ".css", ".webmanifest")):
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+            self.send_header("Pragma", "no-cache")
+        super().end_headers()
+
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/api/health":
