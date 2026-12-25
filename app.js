@@ -2256,9 +2256,10 @@ async function searchJobs(saveHistory = false) {
   });
   displayJobs(list);
   if (saveHistory && raw) saveSearchHistory(raw);
-  // On explicit Enter, fall back to the public remote-job feed if the local filters return no matches.
+  // On explicit search, query the public multi-provider feed as well as local listings.
+  // This keeps global opportunities visible even when the database has local matches.
   // Do not fetch externally on every keystroke from the input's oninput handler.
-  if (saveHistory && raw && list.length === 0) await searchJobicyJobs(raw);
+  if (saveHistory && raw) await searchJobicyJobs(raw);
 }
 
 
