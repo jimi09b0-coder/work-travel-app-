@@ -66,6 +66,15 @@ test("assistant UI has accessible controls", () => {
   assert.match(html, /aria-live="polite"/);
 });
 
+test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", async () => {
+  assert.match(html, /app\.js\?v=20261225-07/);
+  assert.match(html, /style\.css\?v=20261225-02/);
+  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v56["']/);
+  const server = await readFile(new URL("../py3_server.py", import.meta.url), "utf8");
+  assert.match(server, /Cache-Control.*no-store, no-cache, must-revalidate/);
+  assert.match(server, /Pragma.*no-cache/);
+});
+
 test("offline cache has a version and core entry point", () => {
   assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v\d+["']/);
   assert.match(sw, /"\.\/index\.html"/);
