@@ -2092,6 +2092,11 @@ async function renderDashboard() {
       </section>
       <section class="employer-request-panel" id="employerRequestBox"></section>
       <div class="dashboard-grid">
+        <section class="dashboard-panel storage-quota-panel" id="workwayStorageQuota" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="panel-heading"><div><span class="eyebrow">${dashboardLang === "ar" ? "مساحة التخزين" : dashboardLang === "en" ? "STORAGE" : "STOCKAGE"}</span><h3>🗄️ ${dashboardLang === "ar" ? "سعة WorkWay Smart المشتركة" : dashboardLang === "en" ? "WorkWay Smart shared storage" : "Stockage partagé WorkWay Smart"}</h3><p class="small-note">${dashboardLang === "ar" ? "السعة التجريبية الحالية 300 MB لجميع ملفات التطبيق." : dashboardLang === "en" ? "The starter capacity is 300 MB for app files." : "La capacité de démarrage est de 300 Mo pour les fichiers de l’application."}</p></div></div>
+          <div class="storage-quota-track"><span id="storageQuotaBar"></span></div>
+          <p id="storageQuotaText" class="small-note" aria-live="polite">${dashboardLang === "ar" ? "جارٍ حساب المساحة…" : dashboardLang === "en" ? "Calculating storage…" : "Calcul du stockage…"}</p>
+        </section>
         <section class="dashboard-panel"><div class="panel-heading"><div><span class="eyebrow">DOCUMENTS</span><h3>📄 ${dd.cvSection}</h3></div></div>
           <div class="cv-box"><div><strong>${dd.cvProfessional}</strong><p id="cvStatus" class="small-note">${profile?.cv_path ? `CV enregistré. <button type="button" class="cv-link" onclick="openCV()">Ouvrir</button> <button type="button" class="cv-delete" onclick="deleteCV()">Supprimer</button>` : "Ajoutez votre CV pour compléter votre profil."}</p></div><input type="file" id="cvFile" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
         </section>
@@ -2116,7 +2121,7 @@ async function renderDashboard() {
     </div>`;
   $("cvFile").addEventListener("change", saveCV);
   $("userDocumentFile")?.addEventListener("change", saveUserDocument);
-  await renderUserDocuments();
+  await Promise.all([renderUserDocuments(), renderStorageQuota()]);
 }
 
 async function withdrawApplication(id) {
@@ -2172,6 +2177,69 @@ async function openCV() {
   window.open(data.signedUrl, "_blank", "noopener,noreferrer");
 }
 
+
+const WORKWAY_STORAGE_QUOTA_BYTES = 300 * 1024 * 1024;
+function formatStorageSize(bytes) {
+  const value = Math.max(0, Number(bytes) || 0);
+  if (value < 1024 * 1024) return Math.round(value / 1024) + " KB";
+  return (value / (1024 * 1024)).toFixed(1) + " MB";
+}
+async function readWorkWayStorageUsage(excludeCvPath = null) {
+  const { data, error } = await supabase.rpc("workway_storage_usage", { p_exclude_cv_path: excludeCvPath });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new Error("Storage usage response is empty");
+  return {
+    used: Math.max(0, Number(row.used_bytes) || 0),
+    quota: Math.max(1, Number(row.quota_bytes) || WORKWAY_STORAGE_QUOTA_BYTES),
+    files: Math.max(0, Number(row.file_count) || 0)
+  };
+}
+async function checkStorageCapacity(file, excludeCvPath = null) {
+  try {
+    const usage = await readWorkWayStorageUsage(excludeCvPath);
+    if (usage.used + file.size <= usage.quota) return true;
+    const lang = getLanguage();
+    alert(lang === "ar"
+      ? "امتلأت مساحة WorkWay Smart التجريبية (300 MB). احذف ملفات قديمة أو وسّع سعة التخزين قبل رفع ملفات جديدة."
+      : lang === "en"
+      ? "The WorkWay Smart starter storage quota (300 MB) is full. Delete older files or increase storage before uploading."
+      : "Le quota de démarrage WorkWay Smart (300 Mo) est atteint. Supprimez des fichiers ou augmentez le stockage avant un nouvel envoi.");
+    return false;
+  } catch (error) {
+    console.error("WorkWay storage quota check failed:", error);
+    const lang = getLanguage();
+    alert(lang === "ar"
+      ? "تعذر التحقق من مساحة التخزين. أوقفنا الرفع مؤقتاً لحماية ملفاتك."
+      : lang === "en"
+      ? "Storage capacity could not be verified. Upload was paused to protect your files."
+      : "Impossible de vérifier l’espace de stockage. L’envoi est suspendu pour protéger vos fichiers.");
+    return false;
+  }
+}
+async function renderStorageQuota() {
+  const panel = document.getElementById("workwayStorageQuota");
+  const bar = document.getElementById("storageQuotaBar");
+  const label = document.getElementById("storageQuotaText");
+  if (!panel || !bar || !label) return;
+  const lang = getLanguage();
+  try {
+    const usage = await readWorkWayStorageUsage();
+    const percent = Math.min(100, (usage.used / usage.quota) * 100);
+    bar.style.width = percent.toFixed(1) + "%";
+    panel.setAttribute("aria-valuenow", String(Math.round(percent)));
+    label.textContent = lang === "ar"
+      ? formatStorageSize(usage.used) + " مستخدمة من " + formatStorageSize(usage.quota) + " • " + usage.files + " ملف"
+      : lang === "en"
+      ? formatStorageSize(usage.used) + " used of " + formatStorageSize(usage.quota) + " • " + usage.files + " files"
+      : formatStorageSize(usage.used) + " utilisés sur " + formatStorageSize(usage.quota) + " • " + usage.files + " fichiers";
+  } catch (error) {
+    bar.style.width = "0%";
+    label.textContent = lang === "ar" ? "تعذر قراءة مساحة التخزين حالياً." : lang === "en" ? "Storage usage is temporarily unavailable." : "Utilisation du stockage temporairement indisponible.";
+    console.warn("WorkWay storage meter unavailable:", error);
+  }
+}
+
 async function saveCV(e) {
   const file = e.target.files[0];
   const user = await currentUser();
@@ -2183,6 +2251,7 @@ async function saveCV(e) {
   const path = `${user.id}/${crypto.randomUUID()}-${safe}`;
   const {data:previousProfile,error:loadError} = await supabase.from("profiles").select("cv_path").eq("id",user.id).maybeSingle();
   if (loadError) return alert("Impossible de vérifier votre CV actuel : " + loadError.message);
+  if (!await checkStorageCapacity(file, previousProfile?.cv_path || null)) return;
   const {error:uploadError} = await supabase.storage.from("cvs").upload(path,file,{upsert:false,contentType:file.type});
   if (uploadError) return alert("Échec du téléchargement : " + uploadError.message);
   const {data:profileUpdated,error:profileError} = await supabase.rpc("update_own_cv_path",{p_cv_path:path});
@@ -2194,6 +2263,7 @@ async function saveCV(e) {
     await supabase.storage.from("cvs").remove([previousProfile.cv_path]);
   }
   $("cvStatus").innerHTML = `CV enregistré : ${esc(file.name)} <button type="button" class="cv-link" onclick="openCV()">📄 Ouvrir mon CV</button> <button type="button" class="cv-link" onclick="deleteCV()">🗑️ Supprimer</button>`;
+  await renderStorageQuota();
   showNotification("CV enregistré avec succès.","success");
 }
 
@@ -2231,6 +2301,7 @@ async function renderUserDocuments() {
     const {error} = await supabase.storage.from("user-documents").remove([path]);
     if (error) { button.disabled = false; return alert(copy.error + " " + error.message); }
     await renderUserDocuments();
+    await renderStorageQuota();
   }));
 }
 async function saveUserDocument(event) {
@@ -2248,12 +2319,14 @@ async function saveUserDocument(event) {
   const allowed = ["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","image/jpeg","image/png","image/webp"];
   if (!allowed.includes(file.type) && !/\.(pdf|doc|docx|jpe?g|png|webp)$/i.test(file.name)) { input.value=""; return alert(message.type); }
   if (file.size > 10 * 1024 * 1024) { input.value=""; return alert(message.size); }
+  if (!await checkStorageCapacity(file)) { input.value = ""; return; }
   const safe = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const path = user.id + "/" + crypto.randomUUID() + "-" + safe;
   const {error} = await supabase.storage.from("user-documents").upload(path,file,{upsert:false,contentType:file.type});
   input.value = "";
   if (error) return alert(message.failed + error.message);
   await renderUserDocuments();
+  await renderStorageQuota();
   showNotification(lang === "ar" ? "تم حفظ الوثيقة بأمان." : lang === "en" ? "Document saved securely." : "Document enregistré en toute sécurité.","success");
 }
 
