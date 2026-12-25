@@ -1090,7 +1090,7 @@ async function forgotPassword() {
 function renderAuth(mode="register", message="") {
   $("account").innerHTML = `
     <div class="account-card">
-      <span class="eyebrow">ESPACE CANDIDAT</span>
+      <span class="eyebrow">${workwayCopy("مساحة المرشح","ESPACE CANDIDAT","CANDIDATE AREA")}</span>
       <h2>${mode === "login" ? workwayCopy("🔐 تسجيل الدخول","🔐 Connexion","🔐 Sign in") : workwayCopy("👤 إنشاء حساب","👤 Créer mon compte","👤 Create account")}</h2>
       <p>${mode === "login" ? workwayCopy("سجّل الدخول لإدارة ملفك وطلبات التوظيف.","Connectez-vous pour gérer votre profil et vos candidatures.","Sign in to manage your profile and applications.") : workwayCopy("أنشئ ملفاً للتقديم إلى الوظائف وحفظ سيرتك الذاتية.","Créez un profil pour postuler et enregistrer votre CV.","Create a profile to apply for jobs and save your CV.")}</p>
       <p id="authMessage" class="auth-error" hidden></p>
