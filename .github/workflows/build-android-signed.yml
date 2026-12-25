@@ -1,4 +1,5 @@
 name: Build signed WorkWay Smart Android release
+# Rebuild the signed release when the localization compatibility guard changes.
 
 on:
   workflow_dispatch:
