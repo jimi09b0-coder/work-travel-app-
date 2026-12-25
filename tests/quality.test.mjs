@@ -128,3 +128,14 @@ test('job detail interface localizes its key sections and actions in Arabic, Fre
   assert.ok(details.split('workwayCopy(').length - 1 >= 15, 'Job details must use the shared three-language translation helper');
 });
 
+
+
+test('explicit job searches always query global providers even when local results exist', () => {
+  const start = app.indexOf('async function searchJobs(saveHistory = false)');
+  const end = app.indexOf('\nasync function fetchJsonWithTimeout', start);
+  assert.ok(start >= 0 && end > start, 'Main search handler must exist');
+  const handler = app.slice(start, end);
+  assert.match(handler, /displayJobs\(list\)/);
+  assert.match(handler, /if \(saveHistory && raw\) await searchJobicyJobs\(raw\)/);
+  assert.doesNotMatch(handler, /list\.length === 0/);
+});
