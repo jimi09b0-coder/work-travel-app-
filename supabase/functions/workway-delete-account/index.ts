@@ -26,8 +26,8 @@ function readKey(name: string, dictionaryName: string): string {
   }
 }
 
-async function removePrefixFiles(admin: ReturnType<typeof createClient>, prefix: string) {
-  const bucket = admin.storage.from("cvs");
+async function removePrefixFiles(admin: ReturnType<typeof createClient>, bucketName: string, prefix: string) {
+  const bucket = admin.storage.from(bucketName);
   const limit = 100;
   while (true) {
     const { data, error } = await bucket.list(prefix, {
@@ -86,9 +86,12 @@ Deno.serve(async (req: Request) => {
     });
     const userId = userData.user.id;
 
-    // Remove private CVs and application copies before deleting the Auth account.
-    await removePrefixFiles(admin, userId);
-    await removePrefixFiles(admin, "applications/" + userId);
+    // Remove every user-owned file from private and public asset buckets before
+    // deleting Auth. This prevents orphaned documents and company images.
+    await removePrefixFiles(admin, "cvs", userId);
+    await removePrefixFiles(admin, "cvs", "applications/" + userId);
+    await removePrefixFiles(admin, "user-documents", userId);
+    await removePrefixFiles(admin, "company-assets", userId);
 
     // Preserve employer listings but deactivate them before the profile is cascaded away.
     const { data: ownedJobs, error: jobsReadError } = await admin
