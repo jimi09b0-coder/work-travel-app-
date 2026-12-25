@@ -462,7 +462,7 @@ test("global job aggregator exposes safe per-provider status without leaking API
   assert.match(globalJobs, /console\.warn\("Job provider failed:"/);
   assert.doesNotMatch(globalJobs, /ADZUNA_APP_KEY\s*[:=]\s*["'][^"']+["']/);
   assert.match(app, /const providerSummary = Object\.entries\(aggregate\.providers \|\| \{\}\)/);
-  assert.match(app, /" Sources : " \+ providerSummary/);
+  assert.match(app, /providerSummary \? " " \+ workwayCopy\("المصادر:","Sources :","Sources:"\) \+ providerSummary/);
 });
 
 
