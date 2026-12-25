@@ -220,3 +220,15 @@ test('global job search no-results and service errors are localized in Arabic', 
     assert.ok(search.includes(phrase), 'Missing Arabic search fallback: ' + phrase);
   }
 });
+
+
+test('shared starter storage quota is displayed and checked before uploads', () => {
+  assert.match(app, /WORKWAY_STORAGE_QUOTA_BYTES = 300 \* 1024 \* 1024/);
+  assert.match(app, /supabase\.rpc\("workway_storage_usage"/);
+  assert.match(app, /checkStorageCapacity\(file/);
+  assert.match(app, /id="workwayStorageQuota"/);
+  const migration = read('../supabase/migrations/20261226010000_workway_storage_quota_300mb.sql');
+  assert.match(migration, /314572800/);
+  assert.match(migration, /SECURITY DEFINER/);
+  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.workway_storage_usage/);
+});
