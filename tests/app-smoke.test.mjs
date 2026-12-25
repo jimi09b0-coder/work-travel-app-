@@ -495,3 +495,27 @@ test("runtime diagnostics observe the classic app.js script actually used by the
   assert.ok(html.includes('if(appScript) appScript.addEventListener("error"'));
   assert.ok(!html.includes("script[type=\"module\"][src*=\"app.js\"]"));
 });
+
+
+test("storage security migration supports the full CV application flow and private user files", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261225120000_secure_storage_and_public_company_profiles.sql", import.meta.url), "utf8");
+  assert.match(migration, /file_size_limit = 20971520/);
+  assert.match(migration, /applications/);
+  assert.match(migration, /employers read applicant cvs for own jobs/);
+  assert.match(migration, /j\.employer_id = \(SELECT auth\.uid\(\)\)/);
+  assert.match(migration, /'user-documents'[\s\S]*?false/);
+  assert.match(migration, /'company-assets'[\s\S]*?true/);
+  assert.match(migration, /users manage own private documents/);
+  assert.match(migration, /employers upload own company assets/);
+});
+
+test("public employer profile RPC uses a narrow RLS table and SECURITY INVOKER", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261225123000_company_public_profile_table.sql", import.meta.url), "utf8");
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS public\.company_public_profiles/);
+  assert.match(migration, /ENABLE ROW LEVEL SECURITY/);
+  assert.match(migration, /public can read approved company profiles/);
+  assert.match(migration, /private\.sync_company_public_profile\(\)/);
+  assert.match(migration, /REVOKE ALL ON FUNCTION private\.sync_company_public_profile\(\) FROM PUBLIC, anon, authenticated, service_role/);
+  assert.match(migration, /SECURITY INVOKER/);
+  assert.doesNotMatch(migration, /CREATE OR REPLACE VIEW public\.company_public_profiles/);
+});
