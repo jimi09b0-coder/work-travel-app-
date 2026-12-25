@@ -519,3 +519,12 @@ test("public employer profile RPC uses a narrow RLS table and SECURITY INVOKER",
   assert.match(migration, /SECURITY INVOKER/);
   assert.doesNotMatch(migration, /CREATE OR REPLACE VIEW public\.company_public_profiles/);
 });
+
+
+test("performance migration indexes the two foreign-key lookup paths flagged by Supabase", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20261225130000_index_foreign_key_access_paths.sql", import.meta.url), "utf8");
+  assert.match(migration, /company_messages_recipient_id_idx/);
+  assert.match(migration, /ON public\.company_messages \(recipient_id\)/);
+  assert.match(migration, /notifications_application_id_idx/);
+  assert.match(migration, /ON public\.notifications \(application_id\)/);
+});
