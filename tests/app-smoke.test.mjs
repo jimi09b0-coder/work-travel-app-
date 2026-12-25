@@ -528,3 +528,13 @@ test("performance migration indexes the two foreign-key lookup paths flagged by 
   assert.match(migration, /notifications_application_id_idx/);
   assert.match(migration, /ON public\.notifications \(application_id\)/);
 });
+
+
+test("private user document manager uses owner-scoped storage, signed links and bounded uploads", () => {
+  assert.match(app, /storage\.from\("user-documents"\)\.list\(user\.id/);
+  assert.match(app, /createSignedUrl\(path,60\)/);
+  assert.match(app, /storage\.from\("user-documents"\)\.remove\(\[path\]\)/);
+  assert.match(app, /file\.size > 10 \* 1024 \* 1024/);
+  assert.match(app, /path\.startsWith\(user\.id \+ "\/"\)/);
+  assert.match(app, /await renderUserDocuments\(\)/);
+});
