@@ -12,8 +12,8 @@ const [html, app, sw, globalJobs] = await Promise.all([
 test("main app entry point and primary sections exist", () => {
   assert.match(html, /<script src="app\.js\?v=/);
   assert.doesNotMatch(html, /<script type="module" src="app\.js/);
-  assert.match(app, /window\\.localizeSectorTerm=localizeSectorTerm/);
-  assert.match(app, /window\\.localizeSectorTerm=localizeSectorTerm/);
+  assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
+  assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
   for (const id of ["home", "offres", "voyage", "compte"]) {
     assert.ok(html.includes('id="' + id + '"'), "Missing main section: " + id);
   }
@@ -67,7 +67,7 @@ test("assistant UI has accessible controls", () => {
 });
 
 test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", async () => {
-  assert.match(html, /app\.js\?v=20261225-11/);
+  assert.match(html, /app\.js\?v=20261225-12/);
   assert.match(html, /style\.css\?v=20261225-06/);
   assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v61["']/);
   const server = await readFile(new URL("../py3_server.py", import.meta.url), "utf8");
@@ -79,8 +79,8 @@ test("sector localization fallback is defined before app.js and survives stale b
   const guard = html.indexOf("window.localizeSectorTerm = window.localizeSectorTerm || function");
   const appScript = html.indexOf('<script src="app.js?v=20261225-12"></script>');
   assert.ok(guard >= 0 && appScript > guard, "Localization guard must load before app.js");
-  assert.match(html, /window\\.__WORKWAY_SECTOR_TRANSLATIONS__\\s*\\|\\|\\s*\\{\\}/);
-  assert.match(app, /window\\.localizeSectorTerm=localizeSectorTerm/);
+  assert.match(html, /window\.__WORKWAY_SECTOR_TRANSLATIONS__\s*\|\|\s*\{\}/);
+  assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
   assert.match(sw, /workway-smart-v61/);
 });
 
@@ -95,7 +95,7 @@ test("client bundle does not contain a literal OpenAI secret key", () => {
 });
 
 test("external job portals open separately without replacing WorkWay", () => {
-  assert.match(app, /window\\.localizeSectorTerm=localizeSectorTerm/);
+  assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
   const portalFunction = app.slice(app.indexOf("function openGlobalJobPortal"), app.indexOf("window.openGlobalJobPortal = openGlobalJobPortal;"));
   assert.ok(portalFunction.includes('window.open(url, "_blank", "noopener,noreferrer")'));
   assert.ok(!portalFunction.includes("window.location.assign(url)"));
@@ -118,11 +118,11 @@ test("sector specialty searches are localized for Arabic, French and English", (
   assert.match(app, /"عامل زراعي":\{ar:"عامل زراعي",fr:"ouvrier agricole",en:"farm worker"\}/);
   assert.match(app, /"Chef de rang":\{ar:"Chef de rang",fr:"chef de rang",en:"head waiter"\}/);
   assert.match(app, /function localizeSectorTerm\(term,lang\)/);
-  assert.match(app, /window\\.localizeSectorTerm=localizeSectorTerm/);
-  assert.match(app, /window\\.localizeSectorTerm=localizeSectorTerm/);
-  assert.match(app, /window\\.localizeSectorTerm=localizeSectorTerm/);
+  assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
+  assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
+  assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
   assert.match(app, /activeSectorBaseTerm\?window\.localizeSectorTerm\(activeSectorBaseTerm,getLanguage\(\)\)/);
-  assert.match(app, /window\\.localizeSectorTerm=localizeSectorTerm/);
+  assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
 });
 
 test("signed Android release workflow requires private signing secrets and verifies outputs", async () => {
