@@ -2324,7 +2324,7 @@ async function searchJobicyJobs(query) {
     feedBox = document.createElement("section");
     feedBox.id = "externalJobsFeed";
     feedBox.className = "external-jobs-feed";
-    feedBox.setAttribute("aria-label", "Offres d’emploi externes à distance");
+    feedBox.setAttribute("aria-label", workwayCopy("وظائف خارجية عن بُعد","Offres d’emploi externes à distance","External remote jobs"));
     feedBox.innerHTML = '<div class="panel-heading"><div><span class="eyebrow" data-i18n="external_feed_eyebrow"></span><h3 data-i18n="external_feed_title"></h3></div><span id="externalJobCount" class="match-score" data-i18n="external_feed_loading"></span></div><div id="externalJobResults" aria-live="polite"></div>';
     jobsBox.insertAdjacentElement("afterend", feedBox);
     applyLanguage(getLanguage());
@@ -2370,8 +2370,8 @@ async function searchJobicyJobs(query) {
   // of the title/description search prevents "remote worldwide" jobs vanishing.
   const searchPhrase = keywordWithoutCountry.trim();
   const locationWords = normalizedCountryKey(selectedCity).split(/\s+/).filter(word => word.length > 2);
-  resultsBox.innerHTML = '<div class="empty-state"><h3>Recherche d’offres à distance…</h3><p>Connexion aux sources mondiales de recrutement.</p></div>';
-  if (feedback) feedback.textContent = selectedCountry || selectedCity ? "Recherche multi-sources par métier et localisation…" : "Recherche multi-sources des offres récentes…";
+  resultsBox.innerHTML = '<div class="empty-state"><h3>' + workwayCopy("جارٍ البحث عن الوظائف…","Recherche d’offres…","Searching for jobs…") + '</h3><p>' + workwayCopy("جارٍ الاتصال بمصادر التوظيف العالمية.","Connexion aux sources mondiales de recrutement.","Connecting to global job sources.") + '</p></div>';
+  if (feedback) feedback.textContent = selectedCountry || selectedCity ? workwayCopy("بحث في مصادر متعددة حسب المهنة والموقع…","Recherche multi-sources par métier et localisation…","Searching multiple sources by job and location…") : workwayCopy("بحث في مصادر متعددة عن أحدث الوظائف…","Recherche multi-sources des offres récentes…","Searching multiple sources for recent jobs…");
   try {
     // One secure server-side aggregator queries several permitted job feeds.
     // The browser receives normalized listings and never exposes provider secrets.
@@ -2501,8 +2501,8 @@ async function searchJobicyJobs(query) {
     if (feedback) feedback.textContent = (partialMatches ? workwayCopy("نتائج جزئية تطابق بعض كلمات البحث. ","Résultats partiels correspondant à certains mots de votre recherche. ","Partial results matching some search terms. ") : "") + workwayCopy("تم العثور على ","","Found ") + filtered.length + " " + workwayCopy("وظيفة من مصادر متعددة. التقديم يتم عبر الموقع الأصلي.","offre(s) récupérée(s) depuis plusieurs sources. Les annonces restent externes et la candidature se fait sur le site d’origine.","jobs from multiple sources. Apply on the original website.") + (providerSummary ? " "+workwayCopy("المصادر:","Sources :","Sources:")+" " + providerSummary : "");
   } catch (error) {
     if (requestId !== jobicySearchSequence) return;
-    resultsBox.innerHTML = '<div class="empty-state"><h3>La recherche externe est momentanément indisponible</h3><p>Vérifiez la connexion, puis réessayez ou consultez les sites partenaires.</p><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">Chercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">Chercher sur LinkedIn</button></div>';
-    if (feedback) feedback.textContent = "Impossible de contacter le flux externe pour le moment.";
+    resultsBox.innerHTML = '<div class="empty-state"><h3>' + workwayCopy("البحث الخارجي غير متاح مؤقتاً","La recherche externe est momentanément indisponible","External search is temporarily unavailable") + '</h3><p>' + workwayCopy("تحقق من الاتصال ثم أعد المحاولة أو افتح مواقع الشركاء.","Vérifiez la connexion, puis réessayez ou consultez les sites partenaires.","Check your connection, retry, or visit a partner job site.") + '</p><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">LinkedIn</button></div>';
+    if (feedback) feedback.textContent = workwayCopy("تعذر الاتصال بمصادر الوظائف الخارجية حالياً.","Impossible de contacter le flux externe pour le moment.","Could not contact external job feeds right now.");
   }
 }
 window.searchJobicyJobs = searchJobicyJobs;
