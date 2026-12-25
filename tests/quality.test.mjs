@@ -116,7 +116,7 @@ test('mobile-first visual refinement keeps RTL job cards and responsive layouts 
 
 test('job detail interface localizes its key sections and actions in Arabic, French and English', () => {
   const start = app.indexOf('async function showJob(id) {');
-  const end = app.indexOf('\\nasync function showCompanyProfile', start);
+  const end = app.indexOf('\nasync function showCompanyProfile', start);
   assert.ok(start >= 0 && end > start, 'Job details handler must exist');
   const details = app.slice(start, end);
   for (const arabicLabel of [
@@ -125,6 +125,6 @@ test('job detail interface localizes its key sections and actions in Arabic, Fre
     'الوثائق', 'السكن', 'النقل', 'التأمين',
     'طلب التوظيف', 'قدّم الآن', 'إغلاق التفاصيل', 'وظائف مشابهة'
   ]) assert.ok(details.includes(arabicLabel), 'Missing Arabic job detail label: ' + arabicLabel);
-  assert.ok((details.match(/workwayCopy\\(/g) || []).length >= 15, 'Job details must use the shared three-language translation helper');
+  assert.ok(details.split('workwayCopy(').length - 1 >= 15, 'Job details must use the shared three-language translation helper');
 });
 
