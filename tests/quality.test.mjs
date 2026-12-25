@@ -139,3 +139,28 @@ test('explicit job searches always query global providers even when local result
   assert.match(handler, /if \(saveHistory && raw\) await searchJobicyJobs\(raw\)/);
   assert.doesNotMatch(handler, /list\.length === 0/);
 });
+
+
+test('candidate application feedback is localized in Arabic French and English', () => {
+  const start = app.indexOf('async function applyJob(e, id)');
+  const end = app.indexOf('\nfunction openAccount', start);
+  assert.ok(start >= 0 && end > start, 'Candidate application handler must exist');
+  const handler = app.slice(start, end);
+  for (const phrase of [
+    'معرّف الوظيفة غير صالح', 'هذا الإعلان لم يعد متاحاً',
+    'أكمل رسالة التحفيز وحدد موعد توفرك', 'أضف سيرتك الذاتية',
+    'تعذر حفظ طلب التوظيف', 'تم إرسال طلب التوظيف بنجاح'
+  ]) assert.ok(handler.includes(phrase), 'Missing Arabic application feedback: ' + phrase);
+  assert.ok(handler.split('workwayCopy(').length - 1 >= 10, 'Application feedback should use shared language helper');
+});
+
+test('global job search loading and failure feedback supports Arabic French and English', () => {
+  const start = app.indexOf('async function searchJobicyJobs(query)');
+  const end = app.indexOf('\nwindow.searchJobicyJobs', start);
+  assert.ok(start >= 0 && end > start, 'Global job search handler must exist');
+  const handler = app.slice(start, end);
+  for (const phrase of ['جارٍ البحث عن الوظائف', 'البحث الخارجي غير متاح مؤقتاً', 'تعذر الاتصال بمصادر الوظائف']) {
+    assert.ok(handler.includes(phrase), 'Missing Arabic global search feedback: ' + phrase);
+  }
+  assert.ok(handler.includes('workwayCopy('), 'Global search feedback must use shared language helper');
+});
