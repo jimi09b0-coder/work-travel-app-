@@ -69,7 +69,7 @@ test("assistant UI has accessible controls", () => {
 test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", async () => {
   assert.match(html, /app\.js\?v=20261225-10/);
   assert.match(html, /style\.css\?v=20261225-05/);
-  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v59["']/);
+  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v60["']/);
   const server = await readFile(new URL("../py3_server.py", import.meta.url), "utf8");
   assert.match(server, /Cache-Control.*no-store, no-cache, must-revalidate/);
   assert.match(server, /Pragma.*no-cache/);
@@ -112,7 +112,7 @@ test("sector specialty searches are localized for Arabic, French and English", (
   assert.match(app, /window\.__WORKWAY_SECTOR_TRANSLATIONS__\s*=\s*sectorTermTranslations/);
   assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
   assert.match(app, /window\.localizeSectorTerm\s*=\s*localizeSectorTerm/);
-  assert.match(app, /activeSectorBaseTerm\?localizeSectorTerm\(activeSectorBaseTerm,getLanguage\(\)\)/);
+  assert.match(app, /activeSectorBaseTerm\?window\.localizeSectorTerm\(activeSectorBaseTerm,getLanguage\(\)\)/);
   assert.match(app, /window\.localizeSectorTerm\(base,lang\)/);
 });
 
