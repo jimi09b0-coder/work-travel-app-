@@ -2376,13 +2376,13 @@ async function searchJobicyJobs(query) {
     // One secure server-side aggregator queries several permitted job feeds.
     // The browser receives normalized listings and never exposes provider secrets.
     if (!supabase) await loadSupabaseClient();
-    if (!supabase?.functions?.invoke) throw new Error("Service de recherche global indisponible.");
+    if (!supabase?.functions?.invoke) throw new Error(workwayCopy("خدمة البحث العالمي غير متاحة.","Service de recherche global indisponible.","Global search service is unavailable."));
     const { data: aggregate, error: aggregateError } = await supabase.functions.invoke("global-jobs", {
       body: { q: searchPhrase, country: selectedCountry || (countryTerms[0] || ""), limit: 250 }
     });
     if (requestId !== jobicySearchSequence) return;
     if (aggregateError) throw aggregateError;
-    if (!aggregate || !Array.isArray(aggregate.jobs)) throw new Error("Réponse invalide du moteur global.");
+    if (!aggregate || !Array.isArray(aggregate.jobs)) throw new Error(workwayCopy("استجابة محرك البحث غير صالحة.","Réponse invalide du moteur global.","The global search engine returned an invalid response."));
     const providerSummary = Object.entries(aggregate.providers || {}).map(([name, status]) =>
       name + " " + (status?.ok ? (Math.max(0, Number(status.count) || 0) + "✓") : (status?.skipped ? "—" : "!"))
     ).join(" · ");
@@ -2453,8 +2453,8 @@ async function searchJobicyJobs(query) {
       queryTerms.some(term => !haystackFor(job).includes(term))
     );
     if (!filtered.length) {
-      resultsBox.innerHTML = '<div class="empty-state"><h3>Aucune offre trouvée dans les sources connectées</h3><p>Les sources connectées ne contiennent pas de résultat correspondant. Essayez un autre métier ou ouvrez les sites partenaires.</p><div class="empty-search-actions"><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">🔎 Rechercher sur Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">💼 Rechercher sur LinkedIn</button></div><p>Sources : Jobicy, Remotive, Arbeitnow, Remote OK, Himalayas, Adzuna et Jooble (selon disponibilité).</p></div>';
-      if (feedback) feedback.textContent = "Aucune offre correspondante dans les sources connectées. Essayez un autre métier, une autre localisation ou un autre mot-clé." + (providerSummary ? " Sources : " + providerSummary : "");
+      resultsBox.innerHTML = '<div class="empty-state"><h3>' + workwayCopy("لم نعثر على وظائف مطابقة في المصادر المتصلة","Aucune offre trouvée dans les sources connectées","No matching jobs found in connected sources") + '</h3><p>' + workwayCopy("لا توجد نتائج مطابقة حالياً. جرّب مهنة أخرى أو افتح مواقع الشركاء.","Les sources connectées ne contiennent pas de résultat correspondant. Essayez un autre métier ou ouvrez les sites partenaires.","No matching results are available. Try another job title or visit partner sites.") + '</p><div class="empty-search-actions"><button type="button" class="secondary" onclick="openExternalJobSearch(\'Indeed\')">🔎 Indeed</button> <button type="button" class="secondary" onclick="openExternalJobSearch(\'LinkedIn\')">💼 LinkedIn</button></div><p>' + workwayCopy("المصادر المتاحة حسب التوفر: Jobicy وRemotive وArbeitnow وRemote OK وHimalayas وAdzuna وJooble.","Sources disponibles selon leur état : Jobicy, Remotive, Arbeitnow, Remote OK, Himalayas, Adzuna et Jooble.","Sources when available: Jobicy, Remotive, Arbeitnow, Remote OK, Himalayas, Adzuna and Jooble.") + '</p></div>';
+      if (feedback) feedback.textContent = workwayCopy("لم نعثر على وظيفة مطابقة. جرّب مهنة أو موقعاً أو كلمة بحث أخرى.","Aucune offre correspondante dans les sources connectées. Essayez un autre métier, une autre localisation ou un autre mot-clé.","No matching jobs found. Try another job title, location, or keyword.") + (providerSummary ? " "+workwayCopy("المصادر:","Sources :","Sources:")+" " + providerSummary : "");
       return;
     }
     resultsBox.innerHTML = filtered.map((job, index) => {
