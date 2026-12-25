@@ -183,3 +183,27 @@ test('authentication screens and signup/sign-in validation are localized in Arab
   }
   assert.ok(handlers.split('workwayCopy(').length - 1 >= 8, 'Authentication feedback should use shared language helper');
 });
+
+
+test('dashboard, travel checklist and profile helper provide Arabic feedback', () => {
+  const dashboardStart = app.indexOf('async function renderDashboard()');
+  const dashboardEnd = app.indexOf('\nfunction ', dashboardStart + 20);
+  assert.ok(dashboardStart >= 0 && dashboardEnd > dashboardStart, 'Candidate dashboard renderer must exist');
+  const dashboard = app.slice(dashboardStart, dashboardEnd);
+  assert.ok(dashboard.includes('وضع علامة مقروء على الكل'), 'Dashboard notification action must be Arabic');
+
+  const travelStart = app.indexOf('function updateTravelGuide()');
+  const travelEnd = app.indexOf('\nfunction resetView()', travelStart);
+  assert.ok(travelStart >= 0 && travelEnd > travelStart, 'Travel checklist handlers must exist');
+  const travel = app.slice(travelStart, travelEnd);
+  assert.ok(travel.includes('هل تريد إعادة ضبط قائمة التجهيز؟'), 'Checklist reset confirmation must be Arabic');
+
+  const profileStart = app.indexOf('function optimizeCandidateProfile()');
+  const profileEnd = app.indexOf('\nasync function updateProfileName', profileStart);
+  assert.ok(profileStart >= 0 && profileEnd > profileStart, 'Profile helper must exist');
+  const profile = app.slice(profileStart, profileEnd);
+  for (const phrase of ['مهني جاد', '10 سنوات من الخبرة', 'تم تحسين الملف']) {
+    assert.ok(profile.includes(phrase), 'Missing Arabic profile helper text: ' + phrase);
+  }
+  assert.ok(profile.split('workwayCopy(').length - 1 >= 8, 'Profile helper should use shared language helper');
+});
