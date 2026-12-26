@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    for (const bucketName of ["cvs", "user-documents", "company-assets"]) {
+    for (const bucketName of ["cvs", "user-documents"]) {
       await walkBucket(bucketName);
     }
 
