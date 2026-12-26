@@ -19,6 +19,8 @@ on:
       - "package-lock.json"
       - "icons/**"
       - "android/**"
+      - "tests/**"
+      - "supabase/migrations/**"
 
 permissions:
   contents: read
