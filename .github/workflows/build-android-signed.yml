@@ -98,8 +98,11 @@ jobs:
           rm -f "$KEYSTORE" "$RUNNER_TEMP/workway-release-check.csr"
           echo "PKCS12 keystore, alias, and private-key password verified."
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run application validation and regression tests
+        run: npm run check
 
       - name: Prepare web assets
         run: |
