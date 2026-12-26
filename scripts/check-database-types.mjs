@@ -37,7 +37,7 @@ function requireBlock(name, blockName) {
 requireBlock(requiredTables, "Tables");
 requireBlock(requiredFunctions, "Functions");
 
-const projectUrl = "https://zwdixozyrvhmjrhboqti.supabase.co";
+const projectUrl = "https://qtbidcnjbcqjfzcrykxm.supabase.co";
 if (!config.includes(projectUrl)) {
   throw new Error("Browser Supabase client is not configured for the active Work Travel project.");
 }
