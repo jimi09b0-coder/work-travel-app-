@@ -37,9 +37,9 @@ function requireBlock(name, blockName) {
 requireBlock(requiredTables, "Tables");
 requireBlock(requiredFunctions, "Functions");
 
-const projectUrl = "https://qtbidcnjbcqjfzcrykxm.supabase.co";
+const projectUrl = "https://zwdixozyrvhmjrhboqti.supabase.co";
 if (!config.includes(projectUrl)) {
-  throw new Error("Browser Supabase client is not configured for the active WorkWay Smart project.");
+  throw new Error("Browser Supabase client is not configured for the active Work Travel project.");
 }
 if (/service[_-]?role|SUPABASE_SERVICE_ROLE|SECRET_KEY|sb_secret_/i.test(config)) {
   throw new Error("A privileged Supabase secret must never appear in browser configuration.");
