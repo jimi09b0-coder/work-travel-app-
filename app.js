@@ -2970,24 +2970,33 @@ async function loadJobs() {
 window.forgotPassword=forgotPassword; window.renderPasswordRecovery=renderPasswordRecovery; window.exportEmployerApplicationsCSV=exportEmployerApplicationsCSV; window.resetEmployerApplicationFilters=resetEmployerApplicationFilters; window.focusEmployerApplications=focusEmployerApplications; window.toggleEmployerJob=toggleEmployerJob; window.filterEmployerApplications=filterEmployerApplications; window.sortEmployerApplications=sortEmployerApplications; window.renderDashboard=renderDashboard; window.markNotificationRead=markNotificationRead; window.showJob=showJob; window.savePreferences=savePreferences; window.saveEmployerJob=saveEmployerJob; window.editEmployerJob=editEmployerJob; window.resetEmployerJobForm=resetEmployerJobForm; window.deleteEmployerJob=deleteEmployerJob; window.jobMatchScore=jobMatchScore; window.saveSearchHistory=saveSearchHistory; window.useSearchHistory=useSearchHistory; window.clearSearchHistory=clearSearchHistory; window.showNotification=showNotification; window.openApplicationForm=openApplicationForm; window.applyJob=applyJob; window.updateTravelGuide=updateTravelGuide; window.toggleTravelItem=toggleTravelItem; window.clearTravelChecklist=clearTravelChecklist; window.openAccount=openAccount; window.renderAuth=renderAuth; window.logout=logout; window.resetView=resetView; window.runSmartSearch=runSmartSearch; window.openApplicationForm=openApplicationForm; window.showJob=showJob; window.searchJobs=searchJobs; window.openCV=openCV; window.deleteCV=deleteCV; window.toggleFavorite=toggleFavorite; window.toggleFavoritesOnly=toggleFavoritesOnly; window.clearFavorites=clearFavorites; window.updateProfileName=updateProfileName; window.saveCandidateProfile=saveCandidateProfile; window.openApplicationCV=openApplicationCV; window.renderEmployerDashboard=renderEmployerDashboard; window.saveCompanyProfile=saveCompanyProfile; window.renderAdminPanel=renderAdminPanel; window.reviewEmployerRequest=reviewEmployerRequest; window.renderEmployerRequestPanel=renderEmployerRequestPanel; window.showEmployerRequestForm=showEmployerRequestForm; window.showCompanyProfile=showCompanyProfile; window.submitEmployerRequest=submitEmployerRequest; window.renderEmployerRequestPanel=renderEmployerRequestPanel; window.showEmployerRequestForm=showEmployerRequestForm; window.submitEmployerRequest=submitEmployerRequest; window.updateApplicationStatus=updateApplicationStatus; window.markAllNotificationsRead=markAllNotificationsRead; window.withdrawApplication=withdrawApplication;
 
 async function directSignup() {
-  const form = document.getElementById("staticAuthForm");
   const name = document.getElementById("staticAuthName")?.value.trim() || "";
   const email = document.getElementById("staticAuthEmail")?.value.trim().toLowerCase() || "";
   const password = document.getElementById("staticAuthPassword")?.value || "";
   const message = document.getElementById("staticAuthMessage");
   const button = document.getElementById("directSignupButton");
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   if (message) { message.hidden = true; message.textContent = ""; }
-  if (!name || !email || password.length < 6 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    if (message) {
-      message.textContent = !name ? "Veuillez saisir votre nom complet." : !email ? "Veuillez saisir votre adresse e-mail." : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "L’adresse e-mail semble incorrecte. Vérifiez-la (ex. exemple@gmail.com)." : "Le mot de passe doit contenir au moins 6 caractères.";
-      message.hidden = false;
-    }
+  const validationMessage = !name
+    ? workwayCopy("أدخل اسمك الكامل.","Veuillez saisir votre nom complet.","Enter your full name.")
+    : !email
+      ? workwayCopy("أدخل بريدك الإلكتروني.","Veuillez saisir votre adresse e-mail.","Enter your email address.")
+      : !validEmail
+        ? workwayCopy("صيغة البريد الإلكتروني غير صحيحة. تحقق منه.","L’adresse e-mail semble incorrecte. Vérifiez-la.","The email address looks invalid. Please check it.")
+        : password.length < 6
+          ? workwayCopy("يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.","Le mot de passe doit contenir au moins 6 caractères.","Password must contain at least 6 characters.")
+          : "";
+  if (validationMessage) {
+    if (message) { message.textContent = validationMessage; message.hidden = false; }
     return false;
   }
-  if (button) { button.disabled = true; button.textContent = "Création du compte…"; }
+  if (button) {
+    button.disabled = true;
+    button.textContent = workwayCopy("جارٍ إنشاء الحساب…","Création du compte…","Creating account…");
+  }
   try {
     if (!supabase) await loadSupabaseClient();
-    if (!supabase) throw new Error("Service de compte indisponible. Vérifiez la connexion puis réessayez.");
+    if (!supabase) throw new Error(workwayCopy("خدمة الحساب غير متاحة. تحقق من الاتصال ثم أعد المحاولة.","Service de compte indisponible. Vérifiez la connexion puis réessayez.","Account service is unavailable. Check your connection and try again."));
     const { data, error } = await supabase.auth.signUp({
       email, password,
       options: { data: { full_name: name }, emailRedirectTo: window.location.origin + window.location.pathname }
@@ -2996,7 +3005,11 @@ async function directSignup() {
     if (data?.session) {
       await renderDashboard();
     } else {
-      renderAuth("login", "Compte créé. Vérifiez votre e-mail puis utilisez le bouton de renvoi si nécessaire.");
+      const existingAccount = data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0;
+      const notice = existingAccount
+        ? workwayCopy("قد يكون هذا البريد مرتبطًا بحساب موجود. جرّب تسجيل الدخول أو أعد إرسال رسالة التأكيد.","Cette adresse est peut-être déjà associée à un compte. Essayez de vous connecter ou renvoyez l’e-mail de confirmation.","This email may already belong to an account. Try signing in or resend the confirmation email.")
+        : workwayCopy("تم إنشاء الحساب. افحص بريدك الوارد ومجلد الرسائل غير المرغوب فيها لتأكيده.","Compte créé. Vérifiez votre boîte de réception et vos courriers indésirables pour confirmer votre adresse.","Account created. Check your inbox and spam folder to confirm your email.");
+      renderAuth("login", notice);
       const emailField = $("authEmail");
       if (emailField) emailField.value = email;
       showResendConfirmation(email);
@@ -3004,7 +3017,10 @@ async function directSignup() {
   } catch (error) {
     if (message) { message.textContent = friendlyAuthError(error); message.hidden = false; }
   } finally {
-    if (button) { button.disabled = false; button.textContent = "Créer mon compte"; }
+    if (button) {
+      button.disabled = false;
+      button.textContent = workwayCopy("إنشاء حساب","Créer mon compte","Create account");
+    }
   }
   return false;
 }
