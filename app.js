@@ -1334,7 +1334,9 @@ async function saveCandidateProfile(e) {
     education: $("profileEducation").value.trim(),
     updated_at: new Date().toISOString()
   };
-  if (!payload.full_name) return alert("Veuillez saisir votre nom.");
+  if (!payload.full_name) {
+    return alert(workwayCopy("أدخل اسمك الكامل.","Veuillez saisir votre nom.","Please enter your full name."));
+  }
   // Create the profile row when an account exists but its profile row does not.
   // The primary key is the authenticated user's id; existing profiles are updated.
   const { data: savedProfile, error } = await supabase
@@ -1342,15 +1344,31 @@ async function saveCandidateProfile(e) {
     .upsert({ ...payload, id: user.id }, { onConflict: "id" })
     .select("id")
     .maybeSingle();
-  if (error) return alert("Impossible d’enregistrer le profil : " + error.message);
+  if (error) {
+    return alert(workwayCopy(
+      "تعذر حفظ الملف الشخصي: ",
+      "Impossible d’enregistrer le profil : ",
+      "Could not save the profile: "
+    ) + error.message);
+  }
   // PostgREST UPDATE may succeed with zero affected rows under RLS.
   // Never tell the user the profile was saved unless a row was actually returned.
   if (!savedProfile?.id) {
-    return alert("Le profil n’a pas été enregistré : aucun profil associé à ce compte n’a été trouvé. Votre compte reste actif. Contactez le support si le problème persiste.");
+    return alert(workwayCopy(
+      "لم يُحفظ الملف: لم يُعثر على ملف مرتبط بهذا الحساب. حسابك ما زال نشطاً. تواصل مع الدعم إذا استمرت المشكلة.",
+      "Le profil n’a pas été enregistré : aucun profil associé à ce compte n’a été trouvé. Votre compte reste actif. Contactez le support si le problème persiste.",
+      "The profile was not saved: no profile linked to this account was returned. Your account remains active. Contact support if the problem persists."
+    ));
   }
   const { error: authError } = await supabase.auth.updateUser({data:{full_name:payload.full_name}});
-  if (authError) return alert("Profil enregistré, mais le compte n'a pas pu être synchronisé : " + authError.message);
-  showNotification("Profil professionnel enregistré.", "success");
+  if (authError) {
+    return alert(workwayCopy(
+      "تم حفظ الملف، لكن تعذرت مزامنة اسم الحساب: ",
+      "Profil enregistré, mais le compte n'a pas pu être synchronisé : ",
+      "Profile saved, but the account name could not be synchronized: "
+    ) + authError.message);
+  }
+  showNotification(workwayCopy("تم حفظ الملف المهني بنجاح.","Profil professionnel enregistré.","Professional profile saved successfully."), "success");
   await renderDashboard();
 }
 
