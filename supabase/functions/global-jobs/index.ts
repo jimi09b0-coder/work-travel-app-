@@ -330,9 +330,31 @@ Deno.serve(async (req: Request) => {
     const q = clean(input.q, 160).toLowerCase();
     const country = clean(input.country, 100).toLowerCase();
     const terms = q.split(/\s+/).filter((x: string) => x.length > 1);
+    // Arabic and French specialty searches must match the English-language
+    // job feeds too, especially for agriculture and seasonal farm work.
+    const specialtyAliases: Record<string, string[]> = {
+      "عامل زراعي": ["farm worker", "agricultural worker", "farmhand", "ouvrier agricole", "saisonnier agricole"],
+      "مساعد زراعي": ["farm assistant", "agricultural assistant", "aide agricole"],
+      "فلاحة": ["agriculture", "farming", "farm", "agricole"],
+      "زراعة": ["agriculture", "farming", "agricultural", "agricole"],
+      "حصاد": ["harvest", "harvesting", "harvest worker", "récolte"],
+      "قطف الفواكه": ["fruit picker", "fruit picking", "fruit harvest", "cueilleur de fruits"],
+      "مزارع": ["farmer", "farm worker", "agriculteur"],
+      "تربية المواشي": ["livestock", "livestock worker", "animal husbandry", "élevage"],
+      "دواجن": ["poultry", "poultry worker", "volaille"],
+      "سائق جرار": ["tractor driver", "farm tractor", "conducteur de tracteur"],
+      "بيوت محمية": ["greenhouse", "greenhouse worker", "serre"],
+      "الري والسقي": ["irrigation", "irrigation worker", "irrigation agricole"],
+      "فرز وتعبئة": ["sorting packing", "packing worker", "packhouse", "conditionnement"],
+      "بستان": ["orchard worker", "orchard", "fruit farm", "verger"]
+    };
+    const aliases = Object.entries(specialtyAliases)
+      .filter(([phrase]) => q.includes(phrase))
+      .flatMap(([, values]) => values.map(value => value.toLowerCase()));
+    const searchTerms = [...terms, ...aliases];
     const matches = balanced.filter(j => {
       const hay = [j.title, j.company, j.location, j.description, j.category, j.employmentType].join(" ").toLowerCase();
-      const qOk = !terms.length || terms.some((term: string) => hay.includes(term));
+      const qOk = !searchTerms.length || searchTerms.some((term: string) => hay.includes(term));
       const countryOk = !country || countryMatches(j.location, country) || /worldwide|anywhere|remote/i.test(j.location) && j.remote;
       return qOk && countryOk;
     });
