@@ -23,3 +23,9 @@ test("AI assistant upstream calls have a hard timeout and disable response stora
   assert.match(assistant, /store: false/);
   assert.match(assistant, /timedOut \? 504 : 502/);
 });
+
+test("AI assistant rejects valid JSON with an invalid top-level shape", () => {
+  assert.match(assistant, /const parsed: unknown = await req\.json\(\)/);
+  assert.match(assistant, /!parsed \|\| typeof parsed !== "object" \|\| Array\.isArray\(parsed\)/);
+  assert.match(assistant, /يجب إرسال بيانات الطلب بصيغة كائن JSON/);
+});
