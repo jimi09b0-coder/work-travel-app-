@@ -66,19 +66,27 @@ Deno.serve(async (req: Request) => {
 
     let response: Response;
     try {
+      // Bound upstream latency so the mobile UI cannot remain waiting indefinitely.
       response = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
+        signal: AbortSignal.timeout(20000),
         headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
         body: JSON.stringify({
           model: "gpt-4.1-mini",
           instructions,
           input: question,
           max_output_tokens: 650,
+          store: false,
         }),
       });
     } catch (fetchError) {
-      console.error("OpenAI connection failed:", fetchError);
-      return json({ error: "تعذر الاتصال بخدمة الذكاء الاصطناعي. تحقق من الإنترنت ثم حاول مجدداً." }, 502);
+      const timedOut = fetchError instanceof DOMException && fetchError.name === "TimeoutError";
+      console.error(timedOut ? "OpenAI request timed out" : "OpenAI connection failed:", fetchError);
+      return json({
+        error: timedOut
+          ? "استغرق إعداد الإجابة وقتاً طويلاً. أعد المحاولة بعد قليل."
+          : "تعذر الاتصال بخدمة الذكاء الاصطناعي. تحقق من الإنترنت ثم حاول مجدداً."
+      }, timedOut ? 504 : 502);
     }
 
     if (!response.ok) {
