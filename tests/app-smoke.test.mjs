@@ -568,12 +568,12 @@ test("Arabic is the first-run language and account fields are localized in all s
 
 test("public global job search works without the Supabase JavaScript SDK/CDN", () => {
   const start = app.indexOf("async function searchJobicyJobs(query)");
-  const end = app.indexOf("\\nwindow.searchJobicyJobs", start);
+  const end = app.indexOf("\nwindow.searchJobicyJobs", start);
   assert.ok(start >= 0 && end > start, "Global search handler must exist");
   const handler = app.slice(start, end);
   assert.match(handler, /if \(supabase\?\.functions\?\.invoke\)/);
-  assert.match(handler, /functions\\/v1\\/global-jobs/);
+  assert.match(handler, /functions\/v1\/global-jobs/);
   assert.match(handler, /"apikey": "sb_publishable_/);
-  assert.match(handler, /JSON\\.stringify\(requestBody\)/);
+  assert.match(handler, /JSON\.stringify\(requestBody\)/);
   assert.match(handler, /if \(!response\.ok\) throw new Error/);
 });
