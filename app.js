@@ -3175,12 +3175,8 @@ async function initializeApp() {
       if (!session && event === "SIGNED_OUT") renderAuth("login");
     });
     await loadJobs();
-    // A fresh installation may have an empty employer-posted jobs table.
-    // In that case, populate the home search with live public partner feeds
-    // instead of leaving users on an apparently broken, empty jobs screen.
-    if (!Array.isArray(jobs) || jobs.length === 0) {
-      await searchJobicyJobs("");
-    }
+    // loadJobs already starts the public global feed for both populated and
+    // empty internal databases. Do not issue a second identical request here.
     const user = await currentUser();
     if (user) await renderDashboard();
   } catch (error) {
