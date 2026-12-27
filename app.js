@@ -3136,9 +3136,18 @@ async function initializeApp() {
       await searchJobicyJobs("");
       return;
     }
-    supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === "PASSWORD_RECOVERY") return renderPasswordRecovery();
-      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) return renderDashboard();
+    // Keep auth callbacks synchronous: do not call Supabase APIs from inside
+    // onAuthStateChange, because doing so can re-enter the auth lock and stall
+    // dashboard loading on mobile browsers.
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setTimeout(() => renderPasswordRecovery(), 0);
+        return;
+      }
+      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        setTimeout(() => { void renderDashboard(); }, 0);
+        return;
+      }
       if (!session && event === "SIGNED_OUT") renderAuth("login");
     });
     await loadJobs();
