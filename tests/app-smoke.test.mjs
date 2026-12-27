@@ -59,6 +59,19 @@ test("core interactive features are present", () => {
   }
 });
 
+test("global job search and AI assistant have bounded network waits", () => {
+  const assistantStart = app.indexOf("window.workwayAskAssistant =");
+  const assistantEnd = app.indexOf("async function populateFilters", assistantStart);
+  const assistant = app.slice(assistantStart, assistantEnd);
+  assert.match(assistant, /withUiTimeout\([\s\S]*?workway-assistant/);
+  assert.match(assistant, /25000/);
+  const feedStart = app.indexOf("async function searchJobicyJobs");
+  const feedEnd = app.indexOf("function normalizeSmartText", feedStart);
+  const feed = app.slice(feedStart, feedEnd);
+  assert.match(feed, /withUiTimeout\([\s\S]*?global-jobs/);
+  assert.match(feed, /20000/);
+});
+
 test("assistant UI has accessible controls", () => {
   for (const id of ["wwHelpRoot", "wwHelpPanel", "wwHelpForm", "wwHelpInput", "wwHelpMessages"]) {
     assert.ok(html.includes('id="' + id + '"'), "Missing assistant element: " + id);
