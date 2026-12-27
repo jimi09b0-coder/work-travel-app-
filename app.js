@@ -330,12 +330,23 @@ async function checkLocalPythonBridge(){
 
 function safeExternalUrl(value) { const raw=String(value || '').trim(); if (!raw) return ''; try { const url=new URL(raw, window.location.origin); return ['http:','https:'].includes(url.protocol) ? url.href : ''; } catch { return ''; } }
 
+function withUiTimeout(promise, milliseconds, message) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message || "Request timed out")), milliseconds);
+  });
+  return Promise.race([Promise.resolve(promise), timeout]).finally(() => clearTimeout(timer));
+}
+
 async function currentUser() {
   try {
-    const { data, error } = await supabase.auth.getUser();
+    const { data, error } = await withUiTimeout(
+      supabase.auth.getUser(), 7000, "انتهت مهلة التحقق من جلسة الدخول."
+    );
     if (error) return null;
     return data.user || null;
-  } catch {
+  } catch (error) {
+    console.warn("WorkWay: session lookup unavailable; keeping the public app usable.", error);
     return null;
   }
 }
@@ -2983,9 +2994,21 @@ function resetView() {
 }
 
 async function loadJobs() {
-  const {data,error} = await supabase.from("jobs").select("*").order("id");
+  let result;
+  try {
+    // A slow or temporarily unreachable database must never hold the entire
+    // public app hostage. The global jobs feed remains available as fallback.
+    result = await withUiTimeout(
+      supabase.from("jobs").select("*").order("id"),
+      9000,
+      "انتهت مهلة تحميل الوظائف الداخلية."
+    );
+  } catch (error) {
+    result = {data: null, error};
+  }
+  const {data,error} = result;
   if (error) {
-    console.warn("WorkWay: internal job database unavailable; trying public jobs feed.", error);
+    console.warn("WorkWay: internal job database unavailable; using the public jobs feed.", error);
     jobs = [];
     displayJobs([]);
     await searchJobicyJobs("");
@@ -2994,12 +3017,14 @@ async function loadJobs() {
   const rawJobs = (data || []).filter(job => job.is_active !== false);
   const employerIds = [...new Set(rawJobs.map(job => job.employer_id).filter(Boolean))];
 
-  // Public company details must be loaded for visitors too. Otherwise every job
-  // appears unverified until sign-in, hiding the apply action from new candidates.
+  // Public company details must be loaded for visitors too. Bound each lookup
+  // so one slow RPC cannot prevent the job list and dashboard from appearing.
   const companyProfiles = await Promise.all(employerIds.map(async employerId => {
     try {
-      const {data: result, error: profileError} = await supabase.rpc(
-        "get_company_public_profile", {company_user_id: employerId}
+      const {data: result, error: profileError} = await withUiTimeout(
+        supabase.rpc("get_company_public_profile", {company_user_id: employerId}),
+        5000,
+        "انتهت مهلة تحميل بيانات الشركة."
       );
       if (profileError) throw profileError;
       const company = Array.isArray(result) ? result[0] : result;
@@ -3011,16 +3036,15 @@ async function loadJobs() {
   }));
   const companyMap = new Map(companyProfiles);
   jobs = rawJobs.map(job => ({...job, profiles: companyMap.get(job.employer_id) || null}));
-  await populateFilters();
+  populateFilters();
   renderPreferences();
-  if (!jobs.length) {
-    displayJobs([]);
-  } else {
-    displayJobs();
-  }
-  // Keep internal employer listings visible while showing a separate public remote-jobs feed.
+  displayJobs();
+  // Global jobs are requested once. Employer status is secondary and must not
+  // delay job discovery or the candidate dashboard.
   await searchJobicyJobs("");
-  await renderEmployerRequestPanel();
+  void renderEmployerRequestPanel().catch(error =>
+    console.warn("WorkWay: employer request panel could not be loaded.", error)
+  );
   renderSearchHistory();
 }
 
