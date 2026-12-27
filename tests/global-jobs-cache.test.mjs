@@ -28,3 +28,11 @@ test("global job search expands Arabic and French agriculture specialties", asyn
   assert.match(source, /const searchTerms = \[\.\.\.terms, \.\.\.aliases\]/);
   assert.match(source, /searchTerms\.some\(\(term: string\) => hay\.includes\(term\)\)/);
 });
+test("frontend preserves Arabic and French agriculture results returned by the global feed", async () => {
+  const source = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  for (const phrase of ["عامل", "زراعي", "قطف", "الفواكه", "مواشي", "دواجن", "جرار", "بيوت", "الري", "فرز", "ouvrier", "agricole", "cueillette", "recolte"]) {
+    assert.ok(source.includes('"'+phrase+'":['), "Missing frontend agriculture alias: " + phrase);
+  }
+  assert.match(source, /const expandedTerms = queryTerms\.flatMap\(term => termAliases\[term\] \|\| \[term\]\)/);
+  assert.match(source, /const matchesKeyword = job => !expandedTerms\.length \|\| expandedTerms\.some/);
+});
