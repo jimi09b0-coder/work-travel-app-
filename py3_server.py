@@ -33,11 +33,14 @@ class WorkWayHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/api/health":
+            version = platform.python_version()
             payload = {
                 "service": "WorkWay Smart Python 3 bridge",
+                "application": "WorkWay Smart",
                 "status": "ok",
-                "python": platform.python_version(),
-                "runtime": "Pydroid 3 / Python 3",
+                "runtime": "Python 3",
+                "python": version,
+                "python_version": version,
             }
             body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(200)
