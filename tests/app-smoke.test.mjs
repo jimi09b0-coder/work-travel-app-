@@ -81,9 +81,9 @@ test("assistant UI has accessible controls", () => {
 });
 
 test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", async () => {
-  assert.match(html, /app\.js\?v=20261227-05/);
+  assert.match(html, /app\.js\?v=20261228-01/);
   assert.match(html, /style\.css\?v=20261226-01/);
-  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v67["']/);
+  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v68["']/);
   const server = await readFile(new URL("../py3_server.py", import.meta.url), "utf8");
   assert.match(server, /Cache-Control.*no-store, no-cache, must-revalidate/);
   assert.match(server, /Pragma.*no-cache/);
@@ -91,11 +91,11 @@ test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", asy
 
 test("sector localization fallback is defined before app.js and survives stale bundles", () => {
   const guard = html.indexOf("window.localizeSectorTerm = window.localizeSectorTerm || function");
-  const appScript = html.indexOf('<script src="app.js?v=20261227-05"></script>');
+  const appScript = html.indexOf('<script src="app.js?v=20261228-01"></script>');
   assert.ok(guard >= 0 && appScript > guard, "Localization guard must load before app.js");
   assert.match(html, /window\.__WORKWAY_SECTOR_TRANSLATIONS__\s*\|\|\s*\{\}/);
   assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
-  assert.match(sw, /workway-smart-v67/);
+  assert.match(sw, /workway-smart-v68/);
 });
 
 test("offline cache has a version and core entry point", () => {
@@ -563,4 +563,17 @@ test("Arabic is the first-run language and account fields are localized in all s
   }
   assert.match(manifest, /"lang": "ar"/);
   assert.match(manifest, /"dir": "rtl"/);
+});
+
+
+test("public global job search works without the Supabase JavaScript SDK/CDN", () => {
+  const start = app.indexOf("async function searchJobicyJobs(query)");
+  const end = app.indexOf("\\nwindow.searchJobicyJobs", start);
+  assert.ok(start >= 0 && end > start, "Global search handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /if \(supabase\?\.functions\?\.invoke\)/);
+  assert.match(handler, /functions\\/v1\\/global-jobs/);
+  assert.match(handler, /"apikey": "sb_publishable_/);
+  assert.match(handler, /JSON\\.stringify\(requestBody\)/);
+  assert.match(handler, /if \(!response\.ok\) throw new Error/);
 });
