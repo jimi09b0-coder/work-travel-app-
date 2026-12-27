@@ -19,3 +19,12 @@ test("global job country filtering preserves direct Arabic country-name matching
   assert.match(source, /const arabicName = \/\[\\u0600-\\u06ff\]\//);
   assert.match(source, /locationRaw\.includes\(candidate\)/);
 });
+
+test("global job search expands Arabic and French agriculture specialties", async () => {
+  const source = await readFile(new URL("../supabase/functions/global-jobs/index.ts", import.meta.url), "utf8");
+  for (const phrase of ["عامل زراعي", "قطف الفواكه", "تربية المواشي", "سائق جرار"]) {
+    assert.ok(source.includes(phrase), "Missing agriculture search phrase: " + phrase);
+  }
+  assert.match(source, /const searchTerms = \[\.\.\.terms, \.\.\.aliases\]/);
+  assert.match(source, /searchTerms\.some\(\(term: string\) => hay\.includes\(term\)\)/);
+});
