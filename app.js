@@ -382,13 +382,19 @@ window.workwayAskAssistant = async function(question, language) {
     language === "en" ? "Please sign in to use the AI assistant." :
     "Connectez-vous pour utiliser l’assistant intelligent."
   );
-  const { data, error } = await supabase.functions.invoke("workway-assistant", {
-    body: {
-      question: String(question || "").trim().slice(0, 1200),
-      language: ["ar","fr","en"].includes(language) ? language : "fr",
-      context: buildWorkWayAssistantContext()
-    }
-  });
+  const { data, error } = await withUiTimeout(
+    supabase.functions.invoke("workway-assistant", {
+      body: {
+        question: String(question || "").trim().slice(0, 1200),
+        language: ["ar","fr","en"].includes(language) ? language : "fr",
+        context: buildWorkWayAssistantContext()
+      }
+    }),
+    25000,
+    language === "ar" ? "تأخر رد المساعد أكثر من اللازم. تحقق من الاتصال ثم أعد المحاولة." :
+    language === "en" ? "The assistant took too long to respond. Check your connection and try again." :
+    "L’assistant met trop de temps à répondre. Vérifiez la connexion puis réessayez."
+  );
   if (error) throw new Error(error.message || "تعذر الاتصال بالمساعد.");
   if (data?.error) throw new Error(data.error);
   if (!data?.answer) throw new Error("لم تصل إجابة من المساعد. حاول مرة أخرى.");
@@ -2577,9 +2583,13 @@ async function searchJobicyJobs(query) {
     // The browser receives normalized listings and never exposes provider secrets.
     if (!supabase) await loadSupabaseClient();
     if (!supabase?.functions?.invoke) throw new Error(workwayCopy("خدمة البحث العالمي غير متاحة.","Service de recherche global indisponible.","Global search service is unavailable."));
-    const { data: aggregate, error: aggregateError } = await supabase.functions.invoke("global-jobs", {
-      body: { q: searchPhrase, country: selectedCountry || (countryTerms[0] || ""), limit: 250 }
-    });
+    const { data: aggregate, error: aggregateError } = await withUiTimeout(
+      supabase.functions.invoke("global-jobs", {
+        body: { q: searchPhrase, country: selectedCountry || (countryTerms[0] || ""), limit: 250 }
+      }),
+      20000,
+      workwayCopy("تأخر محرك البحث العالمي. أعد المحاولة بعد التحقق من الاتصال.","Le moteur de recherche mondial tarde à répondre. Vérifiez la connexion puis réessayez.","The global job search is taking too long. Check your connection and try again.")
+    );
     if (requestId !== jobicySearchSequence) return;
     if (aggregateError) throw aggregateError;
     if (!aggregate || !Array.isArray(aggregate.jobs)) throw new Error(workwayCopy("استجابة محرك البحث غير صالحة.","Réponse invalide du moteur global.","The global search engine returned an invalid response."));

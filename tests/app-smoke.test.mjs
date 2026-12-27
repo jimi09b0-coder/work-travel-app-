@@ -59,6 +59,19 @@ test("core interactive features are present", () => {
   }
 });
 
+test("global job search and AI assistant have bounded network waits", () => {
+  const assistantStart = app.indexOf("window.workwayAskAssistant =");
+  const assistantEnd = app.indexOf("async function populateFilters", assistantStart);
+  const assistant = app.slice(assistantStart, assistantEnd);
+  assert.match(assistant, /withUiTimeout\([\s\S]*?workway-assistant/);
+  assert.match(assistant, /25000/);
+  const feedStart = app.indexOf("async function searchJobicyJobs");
+  const feedEnd = app.indexOf("function normalizeSmartText", feedStart);
+  const feed = app.slice(feedStart, feedEnd);
+  assert.match(feed, /withUiTimeout\([\s\S]*?global-jobs/);
+  assert.match(feed, /20000/);
+});
+
 test("assistant UI has accessible controls", () => {
   for (const id of ["wwHelpRoot", "wwHelpPanel", "wwHelpForm", "wwHelpInput", "wwHelpMessages"]) {
     assert.ok(html.includes('id="' + id + '"'), "Missing assistant element: " + id);
@@ -67,9 +80,9 @@ test("assistant UI has accessible controls", () => {
 });
 
 test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", async () => {
-  assert.match(html, /app\.js\?v=20261227-03/);
+  assert.match(html, /app\.js\?v=20261227-04/);
   assert.match(html, /style\.css\?v=20261226-01/);
-  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v65["']/);
+  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v66["']/);
   const server = await readFile(new URL("../py3_server.py", import.meta.url), "utf8");
   assert.match(server, /Cache-Control.*no-store, no-cache, must-revalidate/);
   assert.match(server, /Pragma.*no-cache/);
@@ -77,11 +90,11 @@ test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", asy
 
 test("sector localization fallback is defined before app.js and survives stale bundles", () => {
   const guard = html.indexOf("window.localizeSectorTerm = window.localizeSectorTerm || function");
-  const appScript = html.indexOf('<script src="app.js?v=20261227-03"></script>');
+  const appScript = html.indexOf('<script src="app.js?v=20261227-04"></script>');
   assert.ok(guard >= 0 && appScript > guard, "Localization guard must load before app.js");
   assert.match(html, /window\.__WORKWAY_SECTOR_TRANSLATIONS__\s*\|\|\s*\{\}/);
   assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
-  assert.match(sw, /workway-smart-v65/);
+  assert.match(sw, /workway-smart-v66/);
 });
 
 test("offline cache has a version and core entry point", () => {
