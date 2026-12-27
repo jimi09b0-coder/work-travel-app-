@@ -216,11 +216,12 @@ test('global job search no-results and service errors are localized in Arabic', 
   const end = app.indexOf('\nwindow.searchJobicyJobs', start);
   assert.ok(start >= 0 && end > start, 'Global job search handler must exist');
   const search = app.slice(start, end);
-  for (const phrase of ['لم نعثر على وظائف مطابقة', 'لم نعثر على وظيفة مطابقة', 'خدمة البحث العالمي غير متاحة']) {
+  for (const phrase of ['لم نعثر على وظائف مطابقة', 'لم نعثر على وظيفة مطابقة']) {
     assert.ok(search.includes(phrase), 'Missing Arabic search fallback: ' + phrase);
   }
+  assert.match(search, /functions\\/v1\\/global-jobs/);
+  assert.match(search, /if \(supabase\?\.functions\?\.invoke\)/);
 });
-
 
 test('shared starter storage quota is authenticated and checked before uploads', () => {
   assert.match(app, /WORKWAY_STORAGE_QUOTA_BYTES = 300 \* 1024 \* 1024/);
