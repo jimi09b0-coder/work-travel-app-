@@ -10,7 +10,7 @@ const I18N = {
     feature_jobs_title:"Emploi international", feature_jobs_text:"Explorez les opportunités par pays", feature_search_title:"Recherche ciblée", feature_search_text:"Métier, ville et type de contrat", feature_apply_title:"Candidatures suivies", feature_apply_text:"Gardez vos démarches organisées", feature_travel_title:"Départ mieux préparé", feature_travel_text:"Checklist de voyage personnalisée",
     useful_eyebrow:"LIENS UTILES", useful_title:"🌐 Sites officiels pour travailler et préparer son départ", useful_text:"Accédez à des portails officiels et internationaux pour explorer les possibilités selon votre destination.",
     jobs_eyebrow:"OPPORTUNITÉS", search_title:"🔎 Rechercher un emploi", search_text:"Filtrez les offres par métier, pays, ville ou secteur.",
-    search_placeholder:"Métier, pays ou ville...", all_countries:"Tous les pays", all_sectors:"Tous les secteurs",
+    search_placeholder:"Métier, pays ou ville...", auth_name_placeholder:"Nom complet", auth_email_placeholder:"Adresse e-mail", auth_password_placeholder:"Mot de passe (6 caractères minimum)", all_countries:"Tous les pays", all_sectors:"Tous les secteurs",
     travel_eyebrow:"PRÉPARER SON DÉPART", travel_title:"🧳 Votre checklist de voyage", travel_text:"Préparez votre départ à l’international avec une checklist simple et pratique.",
     progress:"Progression", travel_empty_title:"Choisissez votre destination", travel_empty_text:"Vous obtiendrez une checklist adaptée à votre départ.",
     about_eyebrow:"WORK TRAVEL", about_title:"Votre projet international, au même endroit", about_text:"Créez votre profil, ajoutez votre CV et suivez vos candidatures à travers le monde.",
@@ -39,7 +39,7 @@ const I18N = {
     feature_jobs_title:"Global opportunities", feature_jobs_text:"Explore jobs by country", feature_search_title:"Focused search", feature_search_text:"Role, city and contract type", feature_apply_title:"Track applications", feature_apply_text:"Keep your next steps organized", feature_travel_title:"Plan your move", feature_travel_text:"A practical travel checklist",
     useful_eyebrow:"USEFUL LINKS", useful_title:"🌐 Official sites for work and relocation", useful_text:"Explore official and international portals for opportunities in your destination.",
     jobs_eyebrow:"OPPORTUNITIES", search_title:"🔎 Search for a job", search_text:"Filter jobs by role, country, city or sector.",
-    search_placeholder:"Job, country or city...", all_countries:"All countries", all_sectors:"All sectors",
+    search_placeholder:"Job, country or city...", auth_name_placeholder:"Full name", auth_email_placeholder:"Email address", auth_password_placeholder:"Password (at least 6 characters)", all_countries:"All countries", all_sectors:"All sectors",
     travel_eyebrow:"PREPARE YOUR MOVE", travel_title:"🧳 Your travel checklist", travel_text:"Prepare your international move with a simple, practical checklist.",
     progress:"Progress", travel_empty_title:"Choose your destination", travel_empty_text:"You will get a checklist tailored to your move.",
     about_eyebrow:"WORK TRAVEL", about_title:"Your global project, in one place", about_text:"Create your profile, add your CV and track applications around the world.",
@@ -68,7 +68,7 @@ const I18N = {
     feature_jobs_title:"فرص عمل دولية", feature_jobs_text:"استكشف الفرص حسب الدولة", feature_search_title:"بحث دقيق", feature_search_text:"المهنة والمدينة ونوع العقد", feature_apply_title:"متابعة الطلبات", feature_apply_text:"نظّم خطوات التقديم", feature_travel_title:"استعداد أفضل للسفر", feature_travel_text:"قائمة تجهيز مخصصة للرحلة",
     useful_eyebrow:"روابط مفيدة", useful_title:"🌐 مواقع رسمية للعمل والاستقرار", useful_text:"اكتشف بوابات التوظيف الرسمية والدولية حسب وجهتك.",
     jobs_eyebrow:"الفرص", search_title:"🔎 ابحث عن وظيفة", search_text:"صفِّ الوظائف حسب المهنة أو الدولة أو المدينة أو القطاع.",
-    search_placeholder:"المهنة أو الدولة أو المدينة...", all_countries:"كل الدول", all_sectors:"كل القطاعات", all_work_modes:"كل أنماط العمل", all_currencies:"كل العملات",
+    search_placeholder:"المهنة أو الدولة أو المدينة...", auth_name_placeholder:"الاسم الكامل", auth_email_placeholder:"البريد الإلكتروني", auth_password_placeholder:"كلمة المرور (6 أحرف على الأقل)", all_countries:"كل الدول", all_sectors:"كل القطاعات", all_work_modes:"كل أنماط العمل", all_currencies:"كل العملات",
     travel_eyebrow:"الاستعداد للسفر", travel_title:"🧳 قائمة تجهيز السفر", travel_text:"جهّز سفرك وانتقالك إلى أي دولة من خلال قائمة بسيطة وعملية.",
     progress:"التقدم", travel_empty_title:"اختر وجهتك", travel_empty_text:"ستظهر لك قائمة تجهيز مناسبة لرحلتك.",
     about_eyebrow:"WORK TRAVEL", about_title:"مشروعك الدولي في مكان واحد", about_text:"أنشئ ملفك، وأضف سيرتك الذاتية، وتابع طلبات التوظيف حول العالم.",
@@ -101,10 +101,10 @@ function localizeDynamicJobs(){
 }
 function getLanguage(){
   try {
-    const saved = localStorage.getItem("workTravelLanguage") || "fr";
-    return I18N[saved] ? saved : "fr";
+    const saved = localStorage.getItem("workTravelLanguage") || "ar";
+    return I18N[saved] ? saved : "ar";
   } catch {
-    return "fr";
+    return "ar";
   }
 }
 function setLanguage(lang){
