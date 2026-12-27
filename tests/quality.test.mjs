@@ -219,7 +219,7 @@ test('global job search no-results and service errors are localized in Arabic', 
   for (const phrase of ['لم نعثر على وظائف مطابقة', 'لم نعثر على وظيفة مطابقة']) {
     assert.ok(search.includes(phrase), 'Missing Arabic search fallback: ' + phrase);
   }
-  assert.match(search, /functions\\/v1\\/global-jobs/);
+  assert.ok(search.includes("functions/v1/global-jobs"), 'Global jobs endpoint path must be present');
   assert.match(search, /if \(supabase\?\.functions\?\.invoke\)/);
 });
 
