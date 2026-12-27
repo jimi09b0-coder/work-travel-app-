@@ -252,7 +252,7 @@ test('slow backend requests cannot block public jobs or duplicate the global fee
   assert.match(app, /function withUiTimeout\(promise, milliseconds, message\)/);
   assert.match(app, /supabase\.auth\.getUser\(\), 7000/);
   const loadStart = app.indexOf('async function loadJobs()');
-  const loadEnd = app.indexOf('\nwindow.forgotPassword', loadStart);
+  const loadEnd = app.indexOf('window.forgotPassword', loadStart);
   assert.ok(loadStart >= 0 && loadEnd > loadStart, 'Job loader must exist');
   const loader = app.slice(loadStart, loadEnd);
   assert.match(loader, /withUiTimeout\([\s\S]*?9000/);
