@@ -2600,8 +2600,7 @@ async function searchJobicyJobs(query) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "apikey": "sb_publishable_UFTeplXZ21UES9zGSZNJ7Q_AvADOU3-",
-            "Authorization": "Bearer sb_publishable_UFTeplXZ21UES9zGSZNJ7Q_AvADOU3-"
+            "apikey": "sb_publishable_UFTeplXZ21UES9zGSZNJ7Q_AvADOU3-"
           },
           body: JSON.stringify(requestBody)
         }),
