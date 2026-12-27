@@ -433,7 +433,7 @@ function renderSearchHistory() {
   const box = $("searchHistory");
   if (!box) return;
   const history = getSearchHistory();
-  box.innerHTML = history.length ? `<span>🕘 Recherches récentes</span>${history.map(x => `<button type="button" onclick="useSearchHistory(this.dataset.query)" data-query="${esc(x)}">${esc(x)}</button>`).join("")}` : "";
+  box.innerHTML = history.length ? `<span>${esc(workwayCopy("🕘 عمليات البحث الأخيرة","🕘 Recherches récentes","🕘 Recent searches"))}</span>${history.map(x => `<button type="button" onclick="useSearchHistory(this.dataset.query)" data-query="${esc(x)}">${esc(x)}</button>`).join("")}` : "";
 }
 
 function useSearchHistory(value) {
@@ -458,9 +458,13 @@ function getReadNotifications() {
 
 function applicationStatusLabel(status) {
   const value = status || 'En cours';
-  if (value === 'Acceptée') return '🟢 Acceptée';
-  if (value === 'Refusée') return '🔴 Refusée';
-  return '🟡 En cours';
+  if (value === 'Acceptée') {
+    return workwayCopy('🟢 مقبولة', '🟢 Acceptée', '🟢 Accepted');
+  }
+  if (value === 'Refusée') {
+    return workwayCopy('🔴 مرفوضة', '🔴 Refusée', '🔴 Rejected');
+  }
+  return workwayCopy('🟡 قيد المعالجة', '🟡 En cours', '🟡 In progress');
 }
 
 function applicationAvailabilityLabel(value) {
