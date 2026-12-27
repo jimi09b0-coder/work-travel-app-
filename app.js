@@ -340,6 +340,26 @@ async function currentUser() {
   }
 }
 
+// Build a minimal, non-sensitive work profile context for more useful AI answers.
+// Never send contact details, account identifiers, passwords, or CV file contents.
+function buildWorkWayAssistantContext() {
+  const fields = [
+    ["المهنة", $("profileHeadline")?.value],
+    ["المهارات", $("profileSkills")?.value],
+    ["الخبرة", $("profileExperience")?.value],
+    ["التعليم", $("profileEducation")?.value],
+    ["البلد المستهدف", $("countryFilter")?.value],
+    ["المدينة", $("externalSearchLocation")?.value],
+    ["القطاع", $("typeFilter")?.value]
+  ];
+  return fields
+    .map(([label, value]) => [label, String(value || "").trim().slice(0, 220)])
+    .filter(([, value]) => value)
+    .map(([label, value]) => label + ": " + value)
+    .join("\\n")
+    .slice(0, 1200);
+}
+
 // Secure AI assistant bridge: the OpenAI key remains on the Supabase server.
 window.workwayAskAssistant = async function(question, language) {
   if (!supabase) await loadSupabaseClient();
@@ -352,7 +372,11 @@ window.workwayAskAssistant = async function(question, language) {
     "Connectez-vous pour utiliser l’assistant intelligent."
   );
   const { data, error } = await supabase.functions.invoke("workway-assistant", {
-    body: { question: String(question || "").slice(0, 1200), language: ["ar","fr","en"].includes(language) ? language : "fr" }
+    body: {
+      question: String(question || "").trim().slice(0, 1200),
+      language: ["ar","fr","en"].includes(language) ? language : "fr",
+      context: buildWorkWayAssistantContext()
+    }
   });
   if (error) throw new Error(error.message || "تعذر الاتصال بالمساعد.");
   if (data?.error) throw new Error(data.error);
