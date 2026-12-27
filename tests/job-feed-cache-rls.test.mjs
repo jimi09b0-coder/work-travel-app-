@@ -10,5 +10,5 @@ test("provider job cache is inaccessible to browser roles", async () => {
   assert.match(migration, /ALTER TABLE public\.job_feed_cache ENABLE ROW LEVEL SECURITY/);
   assert.match(migration, /REVOKE ALL ON TABLE public\.job_feed_cache FROM anon, authenticated/);
   assert.match(migration, /GRANT ALL ON TABLE public\.job_feed_cache TO service_role/);
-  assert.match(migration, /FOR ALL TO anon, authenticated USING \(false\) WITH CHECK \(false\)/s);
+  assert.match(migration, /FOR ALL\s+TO anon, authenticated\s+USING \(false\)\s+WITH CHECK \(false\)/s);
 });
