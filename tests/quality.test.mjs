@@ -246,3 +246,21 @@ test('shared 300 MiB storage quota is enforced atomically by the database', () =
   assert.match(migration, /WORKWAY_STORAGE_QUOTA_EXCEEDED/);
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.enforce_workway_storage_quota/);
 });
+
+
+test('slow backend requests cannot block public jobs or duplicate the global feed at startup', () => {
+  assert.match(app, /function withUiTimeout\(promise, milliseconds, message\)/);
+  assert.match(app, /supabase\.auth\.getUser\(\), 7000/);
+  const loadStart = app.indexOf('async function loadJobs()');
+  const loadEnd = app.indexOf('\\nwindow.forgotPassword', loadStart);
+  assert.ok(loadStart >= 0 && loadEnd > loadStart, 'Job loader must exist');
+  const loader = app.slice(loadStart, loadEnd);
+  assert.match(loader, /withUiTimeout\([\s\S]*?9000/);
+  assert.equal((loader.match(/await searchJobicyJobs\(""\)/g) || []).length, 2,
+    'The loader should call the public feed once per branch: database success or fallback');
+  assert.match(loader, /void renderEmployerRequestPanel\(\)\.catch/);
+  const initStart = app.indexOf('async function initializeApp()');
+  const initEnd = app.indexOf('if (document.readyState', initStart);
+  const init = app.slice(initStart, initEnd);
+  assert.doesNotMatch(init, /if \(!Array\.isArray\(jobs\)[\s\S]*?searchJobicyJobs/);
+});
