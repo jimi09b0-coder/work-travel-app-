@@ -2579,17 +2579,38 @@ async function searchJobicyJobs(query) {
   resultsBox.innerHTML = '<div class="empty-state"><h3>' + workwayCopy("جارٍ البحث عن الوظائف…","Recherche d’offres…","Searching for jobs…") + '</h3><p>' + workwayCopy("جارٍ الاتصال بمصادر التوظيف العالمية.","Connexion aux sources mondiales de recrutement.","Connecting to global job sources.") + '</p></div>';
   if (feedback) feedback.textContent = selectedCountry || selectedCity ? workwayCopy("بحث في مصادر متعددة حسب المهنة والموقع…","Recherche multi-sources par métier et localisation…","Searching multiple sources by job and location…") : workwayCopy("بحث في مصادر متعددة عن أحدث الوظائف…","Recherche multi-sources des offres récentes…","Searching multiple sources for recent jobs…");
   try {
-    // One secure server-side aggregator queries several permitted job feeds.
-    // The browser receives normalized listings and never exposes provider secrets.
-    if (!supabase) await loadSupabaseClient();
-    if (!supabase?.functions?.invoke) throw new Error(workwayCopy("خدمة البحث العالمي غير متاحة.","Service de recherche global indisponible.","Global search service is unavailable."));
-    const { data: aggregate, error: aggregateError } = await withUiTimeout(
-      supabase.functions.invoke("global-jobs", {
-        body: { q: searchPhrase, country: selectedCountry || (countryTerms[0] || ""), limit: 250 }
-      }),
-      20000,
-      workwayCopy("تأخر محرك البحث العالمي. أعد المحاولة بعد التحقق من الاتصال.","Le moteur de recherche mondial tarde à répondre. Vérifiez la connexion puis réessayez.","The global job search is taking too long. Check your connection and try again.")
-    );
+    // Prefer the Supabase SDK when it is available, but keep public job search
+    // independent from the SDK/CDN. The Edge Function is public (verify_jwt=false)
+    // and the publishable key is designed for browser use; no server secret is exposed.
+    let aggregate = null;
+    let aggregateError = null;
+    const requestBody = { q: searchPhrase, country: selectedCountry || (countryTerms[0] || ""), limit: 250 };
+    const requestTimeoutMessage = workwayCopy("تأخر محرك البحث العالمي. أعد المحاولة بعد التحقق من الاتصال.","Le moteur de recherche mondial tarde à répondre. Vérifiez la connexion puis réessayez.","The global job search is taking too long. Check your connection and try again.");
+    if (supabase?.functions?.invoke) {
+      const result = await withUiTimeout(
+        supabase.functions.invoke("global-jobs", { body: requestBody }),
+        20000,
+        requestTimeoutMessage
+      );
+      aggregate = result.data;
+      aggregateError = result.error;
+    } else {
+      const response = await withUiTimeout(
+        fetch("https://qtbidcnjbcqjfzcrykxm.supabase.co/functions/v1/global-jobs", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": "sb_publishable_UFTeplXZ21UES9zGSZNJ7Q_AvADOU3-"
+          },
+          body: JSON.stringify(requestBody)
+        }),
+        20000,
+        requestTimeoutMessage
+      );
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || requestTimeoutMessage);
+      aggregate = payload;
+    }
     if (requestId !== jobicySearchSequence) return;
     if (aggregateError) throw aggregateError;
     if (!aggregate || !Array.isArray(aggregate.jobs)) throw new Error(workwayCopy("استجابة محرك البحث غير صالحة.","Réponse invalide du moteur global.","The global search engine returned an invalid response."));
