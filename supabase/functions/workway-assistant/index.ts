@@ -46,7 +46,11 @@ Deno.serve(async (req: Request) => {
 
     let body: { question?: string; language?: string; context?: string };
     try {
-      body = await req.json();
+      const parsed: unknown = await req.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return json({ error: "يجب إرسال بيانات الطلب بصيغة كائن JSON." }, 400);
+      }
+      body = parsed as { question?: string; language?: string; context?: string };
     } catch {
       return json({ error: "صيغة الطلب غير صحيحة." }, 400);
     }
