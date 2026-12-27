@@ -67,7 +67,7 @@ test("assistant UI has accessible controls", () => {
 });
 
 test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", async () => {
-  assert.match(html, /app\.js\?v=20261226-02/);
+  assert.match(html, /app\.js\?v=20261227-01/);
   assert.match(html, /style\.css\?v=20261226-01/);
   assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v63["']/);
   const server = await readFile(new URL("../py3_server.py", import.meta.url), "utf8");
@@ -77,7 +77,7 @@ test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", asy
 
 test("sector localization fallback is defined before app.js and survives stale bundles", () => {
   const guard = html.indexOf("window.localizeSectorTerm = window.localizeSectorTerm || function");
-  const appScript = html.indexOf('<script src="app.js?v=20261226-02"></script>');
+  const appScript = html.indexOf('<script src="app.js?v=20261227-01"></script>');
   assert.ok(guard >= 0 && appScript > guard, "Localization guard must load before app.js");
   assert.match(html, /window\.__WORKWAY_SECTOR_TRANSLATIONS__\s*\|\|\s*\{\}/);
   assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
@@ -339,7 +339,7 @@ test("AI assistant sends requests only with an authenticated Supabase session", 
   assert.match(bridge, /supabase\.auth\.getSession\(\)/);
   assert.match(bridge, /if \(sessionError \|\| !session\)/);
   assert.match(bridge, /supabase\.functions\.invoke\("workway-assistant"/);
-  assert.match(bridge, /question: String\(question \|\| ""\)\.slice\(0, 1200\)/);
+  assert.match(bridge, /question: String\(question \|\| ""\)\.trim\(\)\.slice\(0, 1200\)/);
   assert.doesNotMatch(bridge, /OPENAI_API_KEY|sk-[A-Za-z0-9_-]{20,}/);
 });
 
