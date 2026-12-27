@@ -356,7 +356,7 @@ function buildWorkWayAssistantContext() {
     .map(([label, value]) => [label, String(value || "").trim().slice(0, 220)])
     .filter(([, value]) => value)
     .map(([label, value]) => label + ": " + value)
-    .join("\\n")
+    .join("\n")
     .slice(0, 1200);
 }
 
