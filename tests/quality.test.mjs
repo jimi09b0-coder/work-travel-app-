@@ -230,18 +230,18 @@ test('shared starter storage quota is authenticated and checked before uploads',
   const storageFn = read('../supabase/functions/workway-storage-usage/index.ts');
   assert.match(storageFn, /admin\.auth\.getUser\(token\)/);
   assert.match(storageFn, /SUPABASE_SERVICE_ROLE_KEY/);
-  assert.match(storageFn, /quota_bytes: 314572800/);
-  assert.match(storageFn, /entryPath === excludeCvPath/);
+  assert.match(storageFn, /quota_bytes: 734003200/);
+  assert.match(storageFn, /entryPath === excludeCvPath/);\n  assert.match(storageFn, /\"company-assets\"/);
   const migration = read('../supabase/migrations/20261226011000_drop_public_storage_usage_rpc.sql');
   assert.match(migration, /DROP FUNCTION IF EXISTS public\.workway_storage_usage/);
 });
 
 
-test('shared 300 MiB storage quota is enforced atomically by the database', () => {
-  const migration = read('../supabase/migrations/20261226023400_enforce_workway_storage_quota_300mb.sql');
+test('shared 700 MiB storage quota is enforced atomically by the database', () => {
+  const migration = read('../supabase/migrations/20261229010000_enforce_workway_storage_quota_700mib.sql');
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.enforce_workway_storage_quota/);
   assert.match(migration, /pg_advisory_xact_lock/);
-  assert.match(migration, /314572800/);
+  assert.match(migration, /734003200/);
   assert.match(migration, /BEFORE INSERT OR UPDATE OF bucket_id, metadata ON storage\.objects/);
   assert.match(migration, /WORKWAY_STORAGE_QUOTA_EXCEEDED/);
   assert.match(migration, /REVOKE ALL ON FUNCTION public\.enforce_workway_storage_quota/);
