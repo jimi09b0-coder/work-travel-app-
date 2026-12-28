@@ -84,11 +84,11 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    for (const bucketName of ["cvs", "user-documents"]) {
+    for (const bucketName of ["cvs", "user-documents", "company-assets"]) {
       await walkBucket(bucketName);
     }
 
-    return json({ used_bytes: usedBytes, quota_bytes: 314572800, file_count: fileCount });
+    return json({ used_bytes: usedBytes, quota_bytes: 734003200, file_count: fileCount });
   } catch (error) {
     console.error("WorkWay storage usage failed:", error);
     return json({ error: error instanceof Error ? error.message : "تعذر حساب مساحة التخزين." }, 503);
