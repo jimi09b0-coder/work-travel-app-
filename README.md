@@ -1,4 +1,4 @@
-# Work Travel IA+
+# WorkWay Smart
 
 Plateforme web de recherche d'emploi et de préparation au départ dans le monde 
 
@@ -45,6 +45,8 @@ Avant une mise en production, effectuer un test navigateur complet des parcours 
 ## Android builds
 
 - Debug APK: produced by `.github/workflows/build-android-apk.yml` for testing.
-- Unsigned release App Bundle (AAB): manual workflow `.github/workflows/build-android-aab.yml`.
-- The release AAB is intentionally unsigned until a protected signing keystore and credentials are configured in GitHub Actions secrets. Do not commit keystores or passwords.
-- Play Store publication requires signing, store listing assets, privacy policy, and final device testing.
+- Signed release APK and AAB: produced by `.github/workflows/build-android-signed.yml`.
+- The signed release workflow validates the protected GitHub Actions signing secrets, checks the PKCS12 keystore and alias, runs `npm run check`, builds both Android release formats, verifies both signatures, and uploads the artifact `WorkWay-Smart-Signed-Android-Release`.
+- Never commit keystores, passwords, API secrets, or service-role credentials.
+- A successful CI build confirms packaging and signatures; it does not replace installation and end-to-end testing on a physical Android device.
+- Play Store publication still requires final device testing, store listing assets, privacy policy review, and Play Console setup.
