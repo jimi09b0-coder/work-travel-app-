@@ -700,24 +700,26 @@ function matchLabel(score) {
   return lang === "ar" ? "للاكتشاف" : lang === "en" ? "Explore" : "À découvrir";
 }
 function displayJobs(list = jobs) {
+  const lang = getLanguage();
+  const copy = (ar, fr, en) => lang === "ar" ? ar : lang === "en" ? en : fr;
   const favoritesCount = getFavorites().length;
   if ($("favoritesCount")) $("favoritesCount").textContent = favoritesCount;
-  $("resultsCount").textContent = `${list.length} offre${list.length > 1 ? "s" : ""}`;
+  $("resultsCount").textContent = lang === "ar" ? `${list.length} وظيفة` : lang === "en" ? `${list.length} ${list.length === 1 ? "job" : "jobs"}` : `${list.length} ${list.length === 1 ? "offre" : "offres"}`;
   if (!list.length) {
     const queryInput = $("externalSearchQuery");
     const mainQuery = $("search")?.value?.trim() || "";
     if (queryInput && mainQuery && !queryInput.value.trim()) queryInput.value = mainQuery;
-    $("jobs").innerHTML = `<div class="empty-state"><h3>Aucune offre dans WorkWay pour ces critères</h3><p>La liste interne ne contient pas encore d’annonce correspondante. Lancez la même recherche sur un site d’emploi externe :</p><div class="empty-search-actions"><button type="button" onclick="openExternalJobSearch('Indeed')">🔎 Rechercher sur Indeed</button> <button type="button" onclick="openExternalJobSearch('LinkedIn')">💼 Rechercher sur LinkedIn</button> <button type="button" onclick="openExternalJobSearch('EURES')">🇪🇺 EURES</button> <button type="button" onclick="openExternalJobSearch('UN')">🌐 ONU Careers</button> <a class="primary-button" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${encodeURIComponent(mainQuery + " jobs " + ($("countryFilter")?.value || ""))}">🌍 Recherche web</a></div></div>`;
+    $("jobs").innerHTML = `<div class="empty-state"><h3>${copy("لا توجد وظائف في WorkWay بهذه المعايير","Aucune offre dans WorkWay pour ces critères","No WorkWay jobs match these filters")}</h3><p>${copy("لا توجد حالياً إعلانات داخلية مطابقة. جرّب البحث نفسه في مواقع التوظيف الخارجية:","La liste interne ne contient pas encore d’annonce correspondante. Lancez la même recherche sur un site d’emploi externe :","There are no matching internal listings yet. Try the same search on an external job site:")}</p><div class="empty-search-actions"><button type="button" onclick="openExternalJobSearch('Indeed')">🔎 Rechercher sur Indeed</button> <button type="button" onclick="openExternalJobSearch('LinkedIn')">💼 Rechercher sur LinkedIn</button> <button type="button" onclick="openExternalJobSearch('EURES')">🇪🇺 EURES</button> <button type="button" onclick="openExternalJobSearch('UN')">🌐 ONU Careers</button> <a class="primary-button" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${encodeURIComponent(mainQuery + " jobs " + ($("countryFilter")?.value || ""))}">🌍 Recherche web</a></div></div>`;
     return;
   }
   $("jobs").innerHTML = list.map(j => `
     <article class="job-card">
-      <button class="favorite-button ${isFavorite(j.id) ? "is-favorite" : ""}" onclick="toggleFavorite(${j.id})" title="Ajouter aux favoris">${isFavorite(j.id) ? "★" : "☆"}</button>
+      <button class="favorite-button ${isFavorite(j.id) ? "is-favorite" : ""}" onclick="toggleFavorite(${j.id})" title="${copy("أضف إلى المفضلة","Ajouter aux favoris","Add to favorites")}">${isFavorite(j.id) ? "★" : "☆"}</button>
       <div class="job-card-title"><h3>${esc(j.title)}</h3>${j.employer_id && j.profiles?.company_name ? "" : `<span class="job-activity-badge">${getLanguage() === "ar" ? "⚠️ إعلان تجريبي — التقديم غير متاح" : getLanguage() === "en" ? "⚠️ Demo listing — applications unavailable" : "⚠️ Annonce de démonstration — candidature indisponible"}</span>`}<span class="match-score">${jobMatchScore(j)}% · ${matchLabel(jobMatchScore(j))}</span></div>
-      <div class="job-meta"><span>📍 ${esc(j.city)}, ${esc(j.country)}</span><span>💼 ${esc(j.type)}</span><span>🕐 ${esc(j.contract)}</span><span>🌐 ${esc(j.remote_type === "remote" ? "À distance" : j.remote_type === "hybrid" ? "Hybride" : "Présentiel")}</span>${j.salary_currency && (j.salary_min != null || j.salary_max != null) ? `<span>💰 ${j.salary_min != null ? Number(j.salary_min).toLocaleString() : ""}${j.salary_max != null ? "–"+Number(j.salary_max).toLocaleString() : ""} ${esc(j.salary_currency)}</span>` : ""}</div>
+      <div class="job-meta"><span>📍 ${esc(j.city)}, ${esc(j.country)}</span><span>💼 ${esc(j.type)}</span><span>🕐 ${esc(j.contract)}</span><span>🌐 ${esc(j.remote_type === "remote" ? (lang === "ar" ? "عن بُعد" : lang === "en" ? "Remote" : "À distance") : j.remote_type === "hybrid" ? (lang === "ar" ? "هجين" : lang === "en" ? "Hybrid" : "Hybride") : (lang === "ar" ? "حضوري" : lang === "en" ? "On-site" : "Présentiel"))}</span>${j.salary_currency && (j.salary_min != null || j.salary_max != null) ? `<span>💰 ${j.salary_min != null ? Number(j.salary_min).toLocaleString() : ""}${j.salary_max != null ? "–"+Number(j.salary_max).toLocaleString() : ""} ${esc(j.salary_currency)}</span>` : ""}</div>
       <p>${esc(j.description)}</p>
       ${j.profiles?.company_name ? `<div class="job-company-mini">${safeExternalUrl(j.profiles.company_logo_url) ? `<img src="${esc(safeExternalUrl(j.profiles.company_logo_url))}" alt="">` : "<span>🏢</span>"}<div><strong>${esc(j.profiles.company_name)}</strong><small>${esc(j.profiles.company_city || j.profiles.company_country || "Entreprise")}</small></div></div>` : ""}
-      <button onclick="showJob(${j.id})">Voir les détails →</button>
+      <button onclick="showJob(${j.id})">${copy("عرض التفاصيل ←","Voir les détails →","View details →")}</button>
     </article>`).join("");
 }
 
