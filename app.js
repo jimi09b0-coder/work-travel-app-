@@ -232,6 +232,30 @@ const WORKWAY_UI_PHRASES = [
 ["Impossible de charger les détails de la fonction","Could not load job details","تعذر تحميل تفاصيل الوظيفة"],
 ["حدث خطأ أثناء تحميل الإعلان. تحقق من الاتصال ثم أعد المحاولة.","An error occurred while loading this listing. Check your connection and try again.","حدث خطأ أثناء تحميل الإعلان. تحقق من الاتصال ثم أعد المحاولة."],
 ["Réessayer","Try again","إعادة المحاولة"]
+,
+["Impossible de charger les offres de cette entreprise : ","Could not load this company's jobs: ","تعذر تحميل وظائف هذه الشركة: "],
+["Impossible de charger les messages: ","Could not load messages: ","تعذر تحميل الرسائل: "],
+["Message non envoyé: ","Message not sent: ","لم يتم إرسال الرسالة: "],
+["Envoyer","Send","إرسال"],
+["Vous","You","أنت"],
+["Contact","Contact","جهة الاتصال"],
+["Conversation","Conversation","محادثة"],
+["Aucune offre publiée actuellement.","No jobs currently posted.","لا توجد وظائف منشورة حالياً."],
+["Offre(s)","Job(s)","وظيفة"],
+["À propos","About","نبذة عن الشركة"],
+["OPPORTUNITÉS","OPPORTUNITIES","فرص العمل"],
+["Site web","Website","الموقع الإلكتروني"],
+["Fermer les détails","Close details","إغلاق التفاصيل"],
+["Votre candidature","Your application","طلبك"],
+["Prêt à postuler ?","Ready to apply?","هل أنت مستعد للتقديم؟"],
+["Préparez votre CV et votre lettre de motivation avant d’envoyer votre candidature.","Prepare your CV and cover letter before submitting your application.","حضّر سيرتك الذاتية ورسالة التحفيز قبل إرسال طلبك."],
+["Impossible de vérifier votre candidature précédente. Vous pouvez consulter l’offre ; une nouvelle vérification aura lieu avant l’envoi.","Could not verify your previous application. You can review the job; it will be checked again before submission.","تعذر التحقق من طلبك السابق. يمكنك مراجعة الوظيفة وسيعاد التحقق قبل الإرسال."],
+["Votre candidature pour « ","Your application for “ ","طلبك للوظيفة « "],
+[" » est toujours en cours de traitement."," ” is still being processed."," » لا يزال قيد المعالجة."],
+["Bonne nouvelle : votre candidature pour « ","Good news: your application for “ ","خبر سار: تم قبول طلبك للوظيفة « "],
+[" » a été acceptée."," ” has been accepted."," »."],
+["Le recruteur a terminé l’examen de votre candidature pour « ","The recruiter has finished reviewing your application for “ ","أنهى مسؤول التوظيف مراجعة طلبك للوظيفة « "],
+[" ». Consultez le statut dans votre historique."," ”. Check the status in your history."," ». راجع الحالة في سجل طلباتك."]
 ];
 function translateUnkeyedText(lang){
   const index=lang==="ar"?2:lang==="en"?1:0;
