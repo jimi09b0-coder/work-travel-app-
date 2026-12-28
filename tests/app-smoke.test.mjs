@@ -185,6 +185,16 @@ test("company messaging RLS migration preserves participant checks and caches au
 });
 
 
+test("global job descriptions decode nested HTML entities and remove markup", async () => {
+  const source = await readFile(new URL("../supabase/functions/global-jobs/index.ts", import.meta.url), "utf8");
+  assert.ok(source.includes("function decodeHtmlEntities(value: string)"));
+  assert.ok(source.includes("for (let pass = 0; pass < 3; pass++)"));
+  assert.ok(source.includes('if (key === "amp") return "&";'));
+  assert.ok(source.includes('if (key === "lt") return "<";'));
+  assert.ok(source.includes('replace(/<\\/?[a-z][^>]*>/gi, " ")'));
+  assert.ok(source.includes("decodeHtmlEntities(String(v))"));
+});
+
 test("global job search invokes the multi-provider aggregator", () => {
   const start = app.indexOf("async function searchJobicyJobs(query)");
   const end = app.indexOf("window.searchJobicyJobs = searchJobicyJobs;", start);

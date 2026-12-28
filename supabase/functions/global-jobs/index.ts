@@ -23,10 +23,37 @@ type UnifiedJob = {
   salary: string | null;
 };
 
+function decodeHtmlEntities(value: string): string {
+  let decoded = value;
+  // Some providers and cached records contain HTML that has been encoded more
+  // than once (for example &amp;lt;div&amp;gt;). Decode a bounded number of
+  // layers before removing markup so users see readable job descriptions.
+  for (let pass = 0; pass < 3; pass++) {
+    const next = decoded.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (entity, token: string) => {
+      const key = token.toLowerCase();
+      if (key === "amp") return "&";
+      if (key === "lt") return "<";
+      if (key === "gt") return ">";
+      if (key === "quot") return '"';
+      if (key === "apos") return "'";
+      if (key === "nbsp") return " ";
+      const numeric = key.startsWith("#x") ? Number.parseInt(key.slice(2), 16) : Number.parseInt(key.slice(1), 10);
+      if (!Number.isFinite(numeric) || numeric < 0 || numeric > 0x10ffff) return " ";
+      try { return String.fromCodePoint(numeric); } catch { return " "; }
+    });
+    if (next === decoded) break;
+    decoded = next;
+  }
+  return decoded;
+}
 const clean = (v: unknown, max = 12000): string => {
   if (Array.isArray(v)) return v.map(x => clean(x, 500)).filter(Boolean).join(", ").slice(0, max);
   if (typeof v !== "string" && typeof v !== "number") return "";
-  return String(v).replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim().slice(0, max);
+  return decodeHtmlEntities(String(v))
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<\/?[a-z][^>]*>/gi, " ")
+    .replace(/\s+/g, " ").trim().slice(0, max);
 };
 const validUrl = (v: unknown): string => {
   try {
