@@ -48,6 +48,10 @@ class WorkWayBridgeTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as error:
             urlopen(self.base_url + "/api/not-a-real-route", timeout=3)
         self.assertEqual(error.exception.code, 404)
+        # Consume and close the error response so Python does not emit a
+        # ResourceWarning while cleaning up the deliberately rejected request.
+        error.exception.read()
+        error.exception.close()
 
 
 if __name__ == "__main__":
