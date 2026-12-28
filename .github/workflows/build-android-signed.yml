@@ -120,6 +120,16 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Verify generated Android SDK levels
+        working-directory: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s variables.gradle
+          grep -Eq 'compileSdkVersion[[:space:]]*=[[:space:]]*36' variables.gradle
+          grep -Eq 'targetSdkVersion[[:space:]]*=[[:space:]]*36' variables.gradle
+          echo "Capacitor 8 Android SDK configuration verified: compileSdk 36, targetSdk 36."
+
       - name: Build release APK and AAB
         working-directory: android
         run: |
