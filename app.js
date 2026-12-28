@@ -2213,7 +2213,7 @@ async function renderDashboard() {
       <section class="employer-request-panel" id="employerRequestBox"></section>
       <div class="dashboard-grid">
         <section class="dashboard-panel storage-quota-panel" id="workwayStorageQuota" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="panel-heading"><div><span class="eyebrow">${dashboardLang === "ar" ? "مساحة التخزين" : dashboardLang === "en" ? "STORAGE" : "STOCKAGE"}</span><h3>🗄️ ${dashboardLang === "ar" ? "سعة WorkWay Smart المشتركة" : dashboardLang === "en" ? "WorkWay Smart shared storage" : "Stockage partagé WorkWay Smart"}</h3><p class="small-note">${dashboardLang === "ar" ? "السعة التجريبية الحالية 300 MB لجميع ملفات التطبيق." : dashboardLang === "en" ? "The starter capacity is 300 MB for app files." : "La capacité de démarrage est de 300 Mo pour les fichiers de l’application."}</p></div></div>
+          <div class="panel-heading"><div><span class="eyebrow">${dashboardLang === "ar" ? "مساحة التخزين" : dashboardLang === "en" ? "STORAGE" : "STOCKAGE"}</span><h3>🗄️ ${dashboardLang === "ar" ? "سعة WorkWay Smart المشتركة" : dashboardLang === "en" ? "WorkWay Smart shared storage" : "Stockage partagé WorkWay Smart"}</h3><p class="small-note">${dashboardLang === "ar" ? "السعة الحالية 700 MB لجميع ملفات التطبيق." : dashboardLang === "en" ? "The shared capacity is 700 MB for app files." : "La capacité partagée est de 700 Mo pour les fichiers de l’application."}</p></div></div>
           <div class="storage-quota-track"><span id="storageQuotaBar"></span></div>
           <p id="storageQuotaText" class="small-note" aria-live="polite">${dashboardLang === "ar" ? "جارٍ حساب المساحة…" : dashboardLang === "en" ? "Calculating storage…" : "Calcul du stockage…"}</p>
         </section>
@@ -2298,7 +2298,7 @@ async function openCV() {
 }
 
 
-const WORKWAY_STORAGE_QUOTA_BYTES = 300 * 1024 * 1024;
+const WORKWAY_STORAGE_QUOTA_BYTES = 700 * 1024 * 1024;
 function formatStorageSize(bytes) {
   const value = Math.max(0, Number(bytes) || 0);
   if (value < 1024 * 1024) return Math.round(value / 1024) + " KB";
@@ -2321,9 +2321,9 @@ async function checkStorageCapacity(file, excludeCvPath = null) {
     if (usage.used + file.size <= usage.quota) return true;
     const lang = getLanguage();
     alert(lang === "ar"
-      ? "امتلأت مساحة WorkWay Smart التجريبية (300 MB). احذف ملفات قديمة أو وسّع سعة التخزين قبل رفع ملفات جديدة."
+      ? "امتلأت مساحة WorkWay Smart المشتركة (700 MB). احذف ملفات قديمة أو وسّع سعة التخزين قبل رفع ملفات جديدة."
       : lang === "en"
-      ? "The WorkWay Smart starter storage quota (300 MB) is full. Delete older files or increase storage before uploading."
+      ? "The WorkWay Smart shared storage quota (700 MB) is full. Delete older files or increase storage before uploading."
       : "Le quota de démarrage WorkWay Smart (300 Mo) est atteint. Supprimez des fichiers ou augmentez le stockage avant un nouvel envoi.");
     return false;
   } catch (error) {
