@@ -81,9 +81,9 @@ test("assistant UI has accessible controls", () => {
 });
 
 test("mobile and Pydroid builds invalidate stale JavaScript and CSS assets", async () => {
-  assert.match(html, /app\.js\?v=20261229-02/);
-  assert.match(html, /style\.css\?v=20261229-02/);
-  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v72["']/);
+  assert.match(html, /app\.js\?v=20261229-03/);
+  assert.match(html, /style\.css\?v=20261229-03/);
+  assert.match(sw, /CACHE_NAME\s*=\s*["']workway-smart-v73["']/);
   const server = await readFile(new URL("../py3_server.py", import.meta.url), "utf8");
   assert.match(server, /Cache-Control.*no-store, no-cache, must-revalidate/);
   assert.match(server, /Pragma.*no-cache/);
@@ -95,7 +95,7 @@ test("sector localization fallback is defined before app.js and survives stale b
   assert.ok(guard >= 0 && appScript > guard, "Localization guard must load before app.js");
   assert.match(html, /window\.__WORKWAY_SECTOR_TRANSLATIONS__\s*\|\|\s*\{\}/);
   assert.match(app, /window\.localizeSectorTerm=localizeSectorTerm/);
-  assert.match(sw, /workway-smart-v72/);
+  assert.match(sw, /workway-smart-v73/);
 });
 
 test("offline cache has a version and core entry point", () => {
@@ -573,4 +573,11 @@ test("Arabic is the first-run language and account fields are localized in all s
   }
   assert.match(manifest, /"lang": "ar"/);
   assert.match(manifest, /"dir": "rtl"/);
+});
+
+
+test("Android touch targets remain tappable and decorative hero artwork cannot intercept taps", () => {
+  assert.match(css, /\.hero::after\s*\{[^}]*pointer-events:\s*none/i);
+  assert.match(css, /touch-action:\s*manipulation/i);
+  assert.match(css, /\.mobile-app-nav[^}]*pointer-events:\s*auto/i);
 });
