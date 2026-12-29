@@ -2324,7 +2324,7 @@ async function checkStorageCapacity(file, excludeCvPath = null) {
       ? "امتلأت مساحة WorkWay Smart المشتركة (700 MB). احذف ملفات قديمة أو وسّع سعة التخزين قبل رفع ملفات جديدة."
       : lang === "en"
       ? "The WorkWay Smart shared storage quota (700 MB) is full. Delete older files or increase storage before uploading."
-      : "Le quota de démarrage WorkWay Smart (300 Mo) est atteint. Supprimez des fichiers ou augmentez le stockage avant un nouvel envoi.");
+      : "Le quota de stockage partagé WorkWay Smart (700 Mo) est atteint. Supprimez des fichiers ou augmentez le stockage avant un nouvel envoi.");
     return false;
   } catch (error) {
     console.error("WorkWay storage quota check failed:", error);
