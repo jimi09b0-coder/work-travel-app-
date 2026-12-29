@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [html, app, sw, globalJobs, manifest] = await Promise.all([
+const [html, app, sw, globalJobs, manifest, css] = await Promise.all([
   readFile(new URL("../index.html", import.meta.url), "utf8"),
   readFile(new URL("../app.js", import.meta.url), "utf8"),
   readFile(new URL("../sw.js", import.meta.url), "utf8"),
   readFile(new URL("../supabase/functions/global-jobs/index.ts", import.meta.url), "utf8"),
-  readFile(new URL("../manifest.webmanifest", import.meta.url), "utf8")
+  readFile(new URL("../manifest.webmanifest", import.meta.url), "utf8"),
+  readFile(new URL("../style.css", import.meta.url), "utf8")
 ]);
 
 test("main app entry point and primary sections exist", () => {
