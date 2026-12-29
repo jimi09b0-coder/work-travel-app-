@@ -367,20 +367,25 @@ async function checkLocalPythonBridge(){
   const badge=document.getElementById("py3ConnectionStatus");
   if(!badge) return;
   badge.hidden=false;
-  badge.textContent=getLanguage()==="ar"?"جارٍ الاتصال بـ Python 3…":getLanguage()==="en"?"Connecting to Python 3…":"Connexion à Python 3…";
-  try{
-    const response=await fetch("/api/health",{cache:"no-store",headers:{Accept:"application/json"}});
-    if(!response.ok) throw new Error("Python bridge endpoint unavailable");
-    const info=await response.json();
-    if(info?.status!=="ok"||!String(info.runtime||"").includes("Python 3")) throw new Error("Unexpected Python bridge response");
-    badge.textContent=getLanguage()==="ar"?"Python 3 متصل":getLanguage()==="en"?"Python 3 connected":"Python 3 connecté";
-    badge.dataset.connected="true";
-    badge.title="WorkWay Smart local Python 3 bridge · "+String(info.python||"");
-  }catch(error){
-    badge.textContent=getLanguage()==="ar"?"Python 3 غير متصل":getLanguage()==="en"?"Python 3 not connected":"Python 3 non connecté";
-    badge.dataset.connected="false";
-    badge.title=getLanguage()==="ar"?"شغّل py3_server.py داخل Pydroid 3":"Start py3_server.py in Pydroid 3";
+  const lang=getLanguage();
+  badge.textContent=lang==="ar"?"جارٍ الاتصال بـ Python 3…":lang==="en"?"Connecting to Python 3…":"Connexion à Python 3…";
+  const endpoints=["/api/health","http://127.0.0.1:8080/api/health"];
+  let lastError=null;
+  for(const endpoint of endpoints){
+    try{
+      const response=await fetch(endpoint,{cache:"no-store",signal:AbortSignal.timeout(2500)});
+      if(!response.ok) throw new Error("Python bridge endpoint unavailable");
+      const info=await response.json();
+      if(info?.status!=="ok"||!String(info.runtime||"").includes("Python 3")) throw new Error("Unexpected Python bridge response");
+      badge.textContent=lang==="ar"?"Python 3 متصل":lang==="en"?"Python 3 connected":"Python 3 connecté";
+      badge.dataset.connected="true";
+      badge.title="WorkWay Smart local Python 3 bridge · "+String(info.python||"");
+      return;
+    }catch(error){lastError=error;}
   }
+  badge.textContent=lang==="ar"?"Python 3 غير متصل":lang==="en"?"Python 3 not connected":"Python 3 non connecté";
+  badge.dataset.connected="false";
+  badge.title=lang==="ar"?"افتح Pydroid 3 وشغّل python py3_server.py ثم أعد المحاولة":"Open Pydroid 3, run python py3_server.py, then retry";
 }
 
 function safeExternalUrl(value) { const raw=String(value || '').trim(); if (!raw) return ''; try { const url=new URL(raw, window.location.origin); return ['http:','https:'].includes(url.protocol) ? url.href : ''; } catch { return ''; } }
