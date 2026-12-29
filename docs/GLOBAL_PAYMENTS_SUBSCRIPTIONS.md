@@ -4,7 +4,7 @@
 
 Use Paddle Billing as the first provider to evaluate for **WorkWay Smart digital-software subscriptions**. Paddle's official seller-country policy says it works with software businesses worldwide except its published unsupported-country list; Algeria is not on that list. Paddle's developer documentation says checkout can sell in 200+ countries and territories and automatically localizes currency, tax presentation, and available payment methods.
 
-This is a provider-selection decision, **not evidence that WorkWay Smart has been approved**. Create a Paddle account for the actual legal business, submit the real product and company documents, and obtain written/portal approval before enabling live checkout.
+This is a provider-selection decision, **not evidence that WorkWay Smart has been approved**. Algeria is absent from Paddle's published unsupported-seller list, but Paddle can still request additional verification or reject a particular business model. Create a Paddle account for the actual legal business, submit the real product and company documents, and obtain account approval before enabling live checkout.
 
 Official references:
 - Seller eligibility: https://www.paddle.com/help/start/intro-to-paddle/which-countries-are-supported-by-paddle
@@ -19,6 +19,15 @@ Official references:
 - Let Paddle select the payment methods at checkout based on customer country, currency, and device. Do not hard-code a Visa/PayPal option as universally available.
 - Localize displayed prices where supported; keep the plan's canonical price and billing interval in the backend.
 - If a customer's country is unsupported or payment fails, show a clear translated message and do not grant paid entitlements.
+
+## Payout reality for an Algerian business
+
+Paddle does not list Algerian dinars (DZD) among its supported payout currencies. Its published payout options include USD, EUR, GBP and other listed currencies; sellers can receive funds by bank/wire transfer or Payoneer, subject to account and country eligibility. Before launch, confirm with the receiving Algerian bank that it can receive the selected currency by international SWIFT transfer, and ask Paddle to confirm the payout route for the registered business. Bank/intermediary fees and currency conversion may apply. Do not assume that customer payments in many currencies mean the seller can withdraw in DZD.
+
+Official payout references:
+- Payout currencies: https://www.paddle.com/help/manage/get-paid/can-i-be-paid-in-my-local-currency
+- Payout schedule and methods: https://www.paddle.com/help/manage/get-paid/when-and-how-do-i-get-paid
+- Payout fees: https://www.paddle.com/help/manage/get-paid/is-there-a-fee-taken-for-payouts
 
 ## Product boundary / approval
 
@@ -38,7 +47,7 @@ Keep billing isolated from job-search and application logic. The module should c
 
 ## Implemented in the repository
 
-The following code has been added, but it is **not deployed or live-enabled yet**:
+The following code has been committed and the three Edge Functions are **deployed and ACTIVE** in Supabase project `qtbidcnjbcqjfzcrykxm`. The billing migrations are applied there. **Live payments are not enabled** because the Paddle seller account, API key, webhook secret, approved products, and real price IDs are not configured yet:
 - `supabase/migrations/20261229020000_commercial_billing_foundation.sql`: isolated billing tables and RLS policies.
 - `supabase/migrations/20261229030000_add_paddle_billing_provider.sql`: Paddle provider constraints and unique provider IDs.
 - `supabase/migrations/20261229031000_add_paddle_price_catalog.sql`: server-managed Paddle price IDs and inactive Plus/Pro plan placeholders.
@@ -56,7 +65,7 @@ Set these in the **correct Supabase project** (`qtbidcnjbcqjfzcrykxm`) only afte
 - `PADDLE_API_KEY`: server-side Paddle API key with transaction-write and customer-portal-session-write permissions.
 - `PADDLE_WEBHOOK_SECRET`: secret for the Paddle notification destination used by this webhook.
 - `PADDLE_ENVIRONMENT`: `sandbox` for tests; `production` only after approval and end-to-end checks.
-- `SUPABASE_SERVICE_ROLE_KEY`: existing server-only Supabase service key; never put it in the app.
+- `SUPABASE_SERVICE_ROLE_KEY`: Supabase provides this to Edge Functions as a server-side runtime secret; if this project has overridden defaults, set the correct service-role key through Supabase Secrets. Never put it in the app.
 - `PADDLE_PRICE_PLUS_MONTHLY` is **not used**; the Paddle price ID is read from `billing_plans.paddle_price_id` so the browser cannot choose or override a price.
 
 After reviewing and applying migrations, deploy:
