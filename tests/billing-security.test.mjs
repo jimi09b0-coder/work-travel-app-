@@ -52,3 +52,15 @@ test("customer portal resolves the customer from the authenticated account", () 
 test("Paddle API secrets never appear in browser-delivered source", () => {
   assert.doesNotMatch(frontend, /PADDLE_API_KEY|PADDLE_WEBHOOK_SECRET|SUPABASE_SERVICE_ROLE_KEY/);
 });
+
+test("subscription plans are visible in all three app languages without fake checkout", () => {
+  const html = read("../index.html");
+  const app = read("../app.js");
+  const css = read("../style.css");
+  assert.match(html, /id="subscriptions"/);
+  for (const key of ["billing_title", "billing_free_name", "billing_plus_name", "billing_pro_name", "billing_global_note"]) {
+    assert.ok((app.match(new RegExp(key + ":", "g")) || []).length >= 3, key + " must be translated in fr/en/ar");
+  }
+  assert.match(html, /disabled aria-disabled="true" data-i18n="billing_button_pending"/);
+  assert.match(css, /\.billing-grid/);
+});
