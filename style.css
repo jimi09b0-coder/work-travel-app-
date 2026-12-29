@@ -1636,3 +1636,22 @@ button, a, input, select, textarea, label[for], [role="button"], summary {
 }
 button, a, [role="button"] { -webkit-tap-highlight-color: rgba(23,105,224,.14); }
 button:disabled { cursor: not-allowed; }
+
+
+/* Commercial plans: isolated from job discovery and never imply a live payment flow. */
+.billing-section{max-width:1120px;margin:34px auto;padding:clamp(20px,4vw,38px);border:1px solid #dce6f3;border-radius:24px;background:linear-gradient(145deg,#f8fbff,#fff);box-shadow:0 12px 34px rgba(16,48,91,.07)}
+.billing-heading{text-align:center;max-width:760px;margin:0 auto 24px}
+.billing-heading h2{margin:8px 0;color:#12345b;font-size:clamp(1.45rem,3vw,2rem)}
+.billing-heading p,.billing-footnote{color:#5b6b82;line-height:1.75}
+.billing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.billing-card{display:flex;flex-direction:column;min-width:0;padding:22px;border:1px solid #dce5f1;border-radius:18px;background:#fff;box-shadow:0 6px 20px rgba(17,48,86,.05)}
+.billing-card-free{border-color:#9fc5f6;box-shadow:0 8px 24px rgba(23,105,224,.09)}
+.billing-plan-tag{align-self:flex-start;padding:5px 10px;border-radius:999px;background:#e8f3ff;color:#1456a0;font-size:.78rem;font-weight:800}
+.billing-plan-soon{background:#f2f4f7;color:#596579}
+.billing-card h3{margin:14px 0 4px;color:#18385f;font-size:1.35rem}
+.billing-price{min-height:42px;margin:4px 0 14px;color:#1769e0;font-size:1.15rem;font-weight:800}
+.billing-card ul{display:grid;gap:10px;margin:0 0 18px;padding-inline-start:20px;color:#40536c;line-height:1.5}
+.billing-current{margin-top:auto;padding:11px;border-radius:10px;background:#edf6ff;color:#164b82;text-align:center;font-weight:800}
+.billing-card button{margin-top:auto;padding:11px 14px;border:0;border-radius:10px;background:#e9edf3;color:#68758a;font-weight:800;cursor:not-allowed}
+.billing-footnote{margin:20px 0 0;padding:12px 14px;border-radius:12px;background:#f0f5fb;font-size:.9rem}
+@media(max-width:760px){.billing-section{margin:24px 12px;padding:20px 15px}.billing-grid{grid-template-columns:1fr}.billing-card{padding:18px}}
