@@ -223,7 +223,7 @@ test('global job search no-results and service errors are localized in Arabic', 
 
 
 test('shared starter storage quota is authenticated and checked before uploads', () => {
-  assert.match(app, /WORKWAY_STORAGE_QUOTA_BYTES\\s*=\\s*700\\s*\\*\\s*1024\\s*\\*\\s*1024/);
+  assert.match(app, /WORKWAY_STORAGE_QUOTA_BYTES\s*=\s*700\s*\*\s*1024\s*\*\s*1024/);
   assert.match(app, /functions\.invoke\("workway-storage-usage"/);
   assert.match(app, /checkStorageCapacity\(file/);
   assert.match(app, /id="workwayStorageQuota"/);
