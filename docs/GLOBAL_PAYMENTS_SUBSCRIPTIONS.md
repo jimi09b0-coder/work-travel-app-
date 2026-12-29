@@ -36,15 +36,54 @@ Keep billing isolated from job-search and application logic. The module should c
 - Commercial admin view: plans, active subscriptions, cancellations, gross/net receipts, refunds, failed renewals, and provider status. Restrict to authorized staff.
 - Arabic, French, and English interface; RTL-safe checkout return and account screens.
 
-## Supabase data model proposal
+## Implemented in the repository
 
-Create private billing tables (RLS enabled; no public writes):
-- `billing_customers`: user_id, provider_customer_id, created_at.
-- `billing_subscriptions`: user_id, provider_subscription_id, provider_price_id, plan_code, status, current_period_start, current_period_end, cancel_at_period_end, updated_at.
-- `billing_webhook_events`: provider_event_id unique, event_type, processed_at, processing_status (no card data).
-- `billing_entitlements`: user_id, entitlement_code, active, source_subscription_id, updated_at.
+The following code has been added, but it is **not deployed or live-enabled yet**:
+- `supabase/migrations/20261229020000_commercial_billing_foundation.sql`: isolated billing tables and RLS policies.
+- `supabase/migrations/20261229030000_add_paddle_billing_provider.sql`: Paddle provider constraints and unique provider IDs.
+- `supabase/migrations/20261229031000_add_paddle_price_catalog.sql`: server-managed Paddle price IDs and inactive Plus/Pro plan placeholders.
+- `supabase/migrations/20261229032000_add_paused_billing_status.sql`: paused subscription state.
+- `supabase/functions/workway-create-checkout/index.ts`: requires a valid Supabase user, accepts only server-known plan IDs, reads the active Paddle price from the database, and creates an automatic Paddle transaction.
+- `supabase/functions/workway-paddle-webhook/index.ts`: verifies Paddle-Signature over the raw body, applies a timestamp tolerance, deduplicates event IDs, records completed/failed transactions, and mirrors subscription lifecycle state.
+- `supabase/functions/workway-paddle-portal/index.ts`: creates a fresh authenticated customer portal link for the signed-in account.
+- `tests/billing-security.test.mjs`: regression checks for provider isolation, disabled plans, authentication, signature verification, and secret isolation.
 
-Only server-side Edge Functions may create checkout sessions, process signed webhooks, and change entitlements. Never store card numbers or CVV. Never expose Paddle API secrets or Supabase service-role keys in the web app or Android package.
+The current schema uses `billing_plans`, `billing_subscriptions`, `billing_payments`, and `billing_webhook_events`; no card numbers or CVV are stored. Billing tables have RLS enabled. The client cannot write payment records or webhook events. Paid plans are deliberately inactive and have no Paddle price IDs until the seller account is approved and catalog IDs are configured.
+
+### Required Supabase Edge Function secrets
+
+Set these in the **correct Supabase project** (`qtbidcnjbcqjfzcrykxm`) only after account approval:
+- `PADDLE_API_KEY`: server-side Paddle API key with transaction-write and customer-portal-session-write permissions.
+- `PADDLE_WEBHOOK_SECRET`: secret for the Paddle notification destination used by this webhook.
+- `PADDLE_ENVIRONMENT`: `sandbox` for tests; `production` only after approval and end-to-end checks.
+- `SUPABASE_SERVICE_ROLE_KEY`: existing server-only Supabase service key; never put it in the app.
+- `PADDLE_PRICE_PLUS_MONTHLY` is **not used**; the Paddle price ID is read from `billing_plans.paddle_price_id` so the browser cannot choose or override a price.
+
+After reviewing and applying migrations, deploy:
+```sh
+supabase functions deploy workway-create-checkout
+supabase functions deploy workway-paddle-webhook --no-verify-jwt
+supabase functions deploy workway-paddle-portal
+```
+The webhook is the only public endpoint and authenticates requests using Paddle's signature. Checkout and portal require the user's Supabase JWT.
+
+Configure Paddle notification events at minimum:
+- `transaction.completed`
+- `transaction.payment_failed`
+- `subscription.created`
+- `subscription.updated`
+- `subscription.canceled`
+- `subscription.paused`
+- `subscription.resumed`
+
+Set the notification destination URL to:
+`https://qtbidcnjbcqjfzcrykxm.supabase.co/functions/v1/workway-paddle-webhook`
+
+Paddle API references:
+- Transactions: https://developer.paddle.com/api-reference/transactions/create-transaction/
+- Signature verification: https://developer.paddle.com/webhooks/about/signature-verification/
+- Customer portal: https://developer.paddle.com/api-reference/customer-portals/create-customer-portal-session/
+- Go-live checklist: https://developer.paddle.com/build/go-live-checklist/
 
 ## Release gates
 
