@@ -451,7 +451,7 @@ window.workwayAskAssistant = async function(question, language) {
       body: {
         question: String(question || "").trim().slice(0, 1200),
         language: ["ar","fr","en"].includes(language) ? language : "fr",
-        agent: ["career","cv","mobility","business","safety","health_heritage"].includes(agent) ? agent : "general",
+        agent: ["career","cv","mobility","business","safety"].includes(agent) ? agent : "general",
         context: buildWorkWayAssistantContext()
       }
     }),
