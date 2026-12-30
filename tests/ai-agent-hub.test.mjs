@@ -8,11 +8,11 @@ const assistant = await readFile(new URL("../supabase/functions/workway-assistan
 
 test("specialist selector is wired through the authenticated assistant bridge", () => {
   assert.match(html, /id="wwHelpAgent"/);
-  assert.match(html, /async function askAssistant\\(question, agent\\)/);
-  assert.match(html, /askAssistant\\(input\\.value,agentSelect\\?\\.value/);
-  assert.match(app, /workwayAskAssistant = async function\\(question, language\\)/);
-  assert.match(app, /const agent = arguments\\[2\\]/);
-  assert.match(app, /agent: \\["career","cv","mobility","business","safety"\\]/);
+  assert.match(html, /async function askAssistant\(question, agent\)/);
+  assert.match(html, /askAssistant\(input\.value,agentSelect\?\.value/);
+  assert.match(app, /workwayAskAssistant = async function\(question, language\)/);
+  assert.match(app, /const agent = arguments\[2\]/);
+  assert.match(app, /agent: \["career","cv","mobility","business","safety"\]/);
 });
 
 test("server only accepts known specialist roles and applies safety boundaries", () => {
