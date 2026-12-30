@@ -589,6 +589,6 @@ test("assistant routes work to the specialist agent team including release manag
     assert.ok(source.includes('id: "' + id + '"'), "Missing specialist agent " + id);
   }
   assert.match(source, /function route\(question: string\)/);
-  assert.match(source, /selected\.map\(a => a\.id\)/);
+  assert.match(source, /selected\.map\(a => a\.name/);
   assert.match(source, /لا تدّعِ النشر على متجر/);
 });
