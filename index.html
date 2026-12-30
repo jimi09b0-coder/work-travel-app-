@@ -815,7 +815,7 @@ window.localizeSectorTerm = window.localizeSectorTerm || function(term, lang) {
   function shut(){panel.hidden=true;launch.setAttribute("aria-expanded","false");launch.focus();}
   launch.addEventListener("click",()=>panel.hidden?open():shut());
   close.addEventListener("click",shut);
-  async function askAssistant(question){
+  async function askAssistant(question, agent){
     const q=String(question||"").trim();
     if(!q) return;
     addMessage(q,"user");
