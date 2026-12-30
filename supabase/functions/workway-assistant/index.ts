@@ -41,7 +41,7 @@ Deno.serve(async (req: Request) => {
     const userResult = await userClient.auth.getUser(token);
     if (userResult.error || !userResult.data.user) return json({ error: "انتهت جلسة الدخول. سجل الدخول مجدداً." }, 401);
     let body: { question?: string; language?: string; context?: string };
-    try { const parsed: unknown = await req.json(); if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return json({ error: "صيغة الطلب غير صحيحة." }, 400); body = parsed as typeof body; }
+    try { const parsed: unknown = await req.json(); if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return json({ error: "يجب إرسال بيانات الطلب بصيغة كائن JSON." }, 400); body = parsed as typeof body; }
     catch { return json({ error: "صيغة الطلب غير صحيحة." }, 400); }
     const question = String(body.question || "").trim().slice(0,1200);
     if (!question) return json({ error: "اكتب سؤالك أولاً." }, 400);
