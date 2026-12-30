@@ -435,7 +435,8 @@ function buildWorkWayAssistantContext() {
 }
 
 // Secure AI assistant bridge: the OpenAI key remains on the Supabase server.
-window.workwayAskAssistant = async function(question, language, agent) {
+window.workwayAskAssistant = async function(question, language) {
+  const agent = arguments[2];
   if (!supabase) await loadSupabaseClient();
   if (!supabase) throw new Error("تعذر الاتصال بخدمة الحسابات. تحقق من الإنترنت ثم أعد المحاولة.");
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
