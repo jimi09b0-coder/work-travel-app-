@@ -345,7 +345,7 @@ test("job details remain visible when the existing-application status lookup fai
 
 
 test("help assistant falls back to localized guidance when AI is unavailable", () => {
-  const start = html.indexOf("async function askAssistant(question)");
+  const start = html.indexOf("async function askAssistant(question, agent)");
   const end = html.indexOf('form.addEventListener("submit"', start);
   assert.ok(start >= 0 && end > start, "Help assistant submit handler must exist");
   const handler = html.slice(start, end);

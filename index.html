@@ -710,6 +710,10 @@ window.localizeSectorTerm = window.localizeSectorTerm || function(term, lang) {
       <button type="button" data-help-topic="apply">التقديم</button>
       <button type="button" data-help-topic="travel">السفر والتأشيرة</button>
     </div>
+    <label class="ww-sr-only" for="wwHelpAgent">وكيل المساعدة</label>
+    <select id="wwHelpAgent" aria-label="وكيل الذكاء الاصطناعي" class="ww-help-agent-select">
+      <option value="general">المساعد العام</option><option value="career">وكيل الوظائف</option><option value="cv">وكيل السيرة الذاتية</option><option value="mobility">وكيل السفر والتأشيرة</option><option value="business">وكيل الأعمال والمشاريع</option><option value="safety">وكيل السلامة الرقمية</option>
+    </select>
     <form class="ww-help-form" id="wwHelpForm">
       <label class="ww-sr-only" for="wwHelpInput">اكتب سؤالك</label>
       <input id="wwHelpInput" type="text" maxlength="500" autocomplete="off" placeholder="اكتب سؤالك هنا…" required>
@@ -730,6 +734,7 @@ window.localizeSectorTerm = window.localizeSectorTerm || function(term, lang) {
   const launch=document.getElementById("wwHelpLaunch");
   const close=document.getElementById("wwHelpClose");
   const form=document.getElementById("wwHelpForm");
+  const agentSelect=document.getElementById("wwHelpAgent");
   const input=document.getElementById("wwHelpInput");
   const messages=document.getElementById("wwHelpMessages");
   const lang=()=>((document.getElementById("languageSelect")?.value || document.documentElement.lang || "fr").slice(0,2));
@@ -791,6 +796,7 @@ window.localizeSectorTerm = window.localizeSectorTerm || function(term, lang) {
     input.placeholder=x.placeholder;
     form.querySelector("button[type=submit]").textContent=x.send;
     document.getElementById("wwHelpDisclaimer").textContent=x.disclaimer;
+    if(agentSelect){const labels={ar:["المساعد العام","وكيل الوظائف","وكيل السيرة الذاتية","وكيل السفر والتأشيرة","وكيل الأعمال والمشاريع","وكيل السلامة الرقمية"],fr:["Assistant général","Agent emploi","Agent CV","Agent mobilité et visa","Agent projets et affaires","Agent sécurité numérique"],en:["General assistant","Career agent","CV agent","Travel and visa agent","Business and projects agent","Digital safety agent"]};[...agentSelect.options].forEach((o,i)=>o.textContent=(labels[lang()]||labels.fr)[i]);}
     const buttons=[...document.querySelectorAll("[data-help-topic]")];
     buttons.forEach((b,i)=>b.textContent=x.topics[i]);
   }
@@ -809,7 +815,7 @@ window.localizeSectorTerm = window.localizeSectorTerm || function(term, lang) {
   function shut(){panel.hidden=true;launch.setAttribute("aria-expanded","false");launch.focus();}
   launch.addEventListener("click",()=>panel.hidden?open():shut());
   close.addEventListener("click",shut);
-  async function askAssistant(question){
+  async function askAssistant(question, agent){
     const q=String(question||"").trim();
     if(!q) return;
     addMessage(q,"user");
@@ -821,7 +827,7 @@ window.localizeSectorTerm = window.localizeSectorTerm || function(term, lang) {
     messages.scrollTop=messages.scrollHeight;
     try {
       if(typeof window.workwayAskAssistant!=="function") throw new Error(t().error);
-      const reply=await window.workwayAskAssistant(q,lang());
+      const reply=await window.workwayAskAssistant(q,lang(),agent||agentSelect?.value||"general");
       pending.textContent=reply;
     } catch(error) {
       // Keep the help panel useful when the visitor is signed out or the AI
@@ -836,11 +842,12 @@ window.localizeSectorTerm = window.localizeSectorTerm || function(term, lang) {
     }
     messages.scrollTop=messages.scrollHeight;
   }
-  form.addEventListener("submit",e=>{e.preventDefault();askAssistant(input.value);});
+  form.addEventListener("submit",e=>{e.preventDefault();askAssistant(input.value,agentSelect?.value||"general");});
   document.querySelectorAll("[data-help-topic]").forEach(b=>b.addEventListener("click",()=>{
     const topic=b.dataset.helpTopic;
     const prompts={jobs:"ساعدني في العثور على وظائف مناسبة لمهنتي وخبرتي، واسألني عن المعلومات الناقصة.",cv:"ساعدني على تحسين سيرتي الذاتية وملفي المهني.",apply:"اشرح لي خطوات التقديم ومتابعة طلب التوظيف.",travel:"ساعدني في معرفة خطوات السفر والعمل والتأشيرة للبلد الذي أختاره."};
-    askAssistant(prompts[topic]||b.textContent);
+    const agentByTopic={jobs:"career",cv:"cv",apply:"career",travel:"mobility"};
+    askAssistant(prompts[topic]||b.textContent,agentByTopic[topic]||agentSelect?.value||"general");
   }));
   document.getElementById("languageSelect")?.addEventListener("change",refreshLanguage);
   refreshLanguage();
