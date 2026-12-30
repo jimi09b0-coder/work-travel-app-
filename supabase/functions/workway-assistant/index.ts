@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
     const context = String(body.context || "").trim().slice(0, 1200);
     const languageName = language === "ar" ? "العربية" : language === "fr" ? "الفرنسية" : "الإنجليزية";
 
-    const agent = ["general", "career", "cv", "mobility", "business", "safety", "health_heritage"].includes(String(body.agent || "")) ? String(body.agent) : "general";
+    const agent = ["general", "career", "cv", "mobility", "business", "safety"].includes(String(body.agent || "")) ? String(body.agent) : "general";
     const agentProfiles: Record<string, string> = {
       general: "أنت المنسق العام: افهم الطلب، لخّص الخطوات، ووجّه المستخدم إلى الوكيل المتخصص عند الحاجة.",
       career: "أنت وكيل التوظيف الدولي: ساعد في تحليل الوظائف والمهارات ومتطلبات الإعلان. لا تخترع وظائف أو عروضاً أو رواتب.",
