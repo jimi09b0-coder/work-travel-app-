@@ -16,7 +16,7 @@ test("specialist selector is wired through the authenticated assistant bridge", 
 
 test("server only accepts known specialist roles and applies safety boundaries", () => {
   assert.match(assistant, /agentProfiles: Record<string, string>/);
-  assert.match(assistant, /safety:/);
+  assert.match(assistant, /safety:/);\n  assert.doesNotMatch(assistant, /health_heritage/);
   assert.match(assistant, /لا تطلب كلمات المرور أو رموز التحقق أو بيانات الدفع/);
 });
 
