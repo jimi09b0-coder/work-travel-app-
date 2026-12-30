@@ -10,8 +10,8 @@ test("specialist selector is wired through the authenticated assistant bridge", 
   assert.match(html, /id="wwHelpAgent"/);
   assert.match(html, /health_heritage/);
   assert.match(html, /askAssistant\(input\.value,agentSelect\?\.value/);
-  assert.match(app, /workwayAskAssistant = async function\(question, language, agent\)/);
-  assert.match(app, /agent: \["career","cv","mobility","business","safety","health_heritage"\]/);
+  assert.match(app, /workwayAskAssistant = async function\\(question, language\\)/);
+  assert.match(app, /const agent = arguments\[2\]/);\n  assert.match(app, /agent: \["career","cv","mobility","business","safety","health_heritage"\]/);
 });
 
 test("server only accepts known specialist roles and applies safe health boundaries", () => {
