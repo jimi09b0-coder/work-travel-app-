@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
     const question = String(body.question || "").trim().slice(0,1200);
     if (!question) return json({ error: "اكتب سؤالك أولاً." }, 400);
     const language = ["ar","fr","en"].includes(String(body.language)) ? String(body.language) : "ar";
-    const context = String(body.context || "").trim().slice(0,1200);
+    const context = String(body.context || "").trim().slice(0, 1200);
     const selected = route(question);
     const languageName = language === "ar" ? "العربية" : language === "fr" ? "الفرنسية" : "الإنجليزية";
     const instructions = [
@@ -66,12 +66,12 @@ Deno.serve(async (req: Request) => {
       response = await fetch("https://api.openai.com/v1/responses", {
         method: "POST", signal: AbortSignal.timeout(20000),
         headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "gpt-4.1-mini", instructions, input: question, max_output_tokens: 750, store: false })
+        body: JSON.stringify({ model: "gpt-4.1-mini", instructions, input: question, max_output_tokens: 650, store: false })
       });
     } catch (err) {
-      const timeout = err instanceof DOMException && err.name === "TimeoutError";
-      console.error("[workway-assistant] upstream_error", timeout ? "timeout" : "connection");
-      return json({ error: timeout ? "تأخر رد المساعد. أعد المحاولة." : "تعذر الاتصال بخدمة الذكاء الاصطناعي." }, timeout ? 504 : 502);
+      const timedOut = err instanceof DOMException && err.name === "TimeoutError";
+      console.error("[workway-assistant] upstream_error", timedOut ? "timeout" : "connection");
+      return json({ error: timedOut ? "تأخر رد المساعد. أعد المحاولة." : "تعذر الاتصال بخدمة الذكاء الاصطناعي." }, timedOut ? 504 : 502);
     }
     if (!response.ok) {
       const detail = await response.text();
