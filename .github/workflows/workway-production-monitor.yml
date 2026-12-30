@@ -1,0 +1,51 @@
+name: WorkWay production monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workway-production-monitor
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check production website
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 30 \
+            --output /tmp/workway-home.html \
+            --write-out 'Website HTTP %{http_code}; response %{time_total}s\n' \
+            https://workway-smart.vercel.app/
+          grep -Eiq '<html|<!doctype html' /tmp/workway-home.html
+      - name: Check public global jobs endpoint
+        env:
+          SUPABASE_URL: https://qtbidcnjbcqjfzcrykxm.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_UFTeplXZ21UES9zGSZNJ7Q_AvADOU3-
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 75 \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/functions/v1/global-jobs?limit=1" \
+            --output /tmp/workway-jobs.json
+          python - <<'PY'
+          import json
+          with open("/tmp/workway-jobs.json", encoding="utf-8") as f:
+              payload = json.load(f)
+          if not isinstance(payload.get("jobs"), list):
+              raise SystemExit("Global jobs endpoint returned an unexpected payload")
+          if not isinstance(payload.get("providers"), dict):
+              raise SystemExit("Provider health details are missing")
+          ok = [name for name, state in payload["providers"].items() if state.get("ok")]
+          print(f"Global jobs endpoint OK; {len(payload['jobs'])} sample jobs; providers reporting success: {len(ok)}")
+          if not ok:
+              raise SystemExit("No job providers reported success")
+          PY

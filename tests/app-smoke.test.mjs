@@ -582,3 +582,13 @@ test("Android touch targets remain tappable and decorative hero artwork cannot i
   assert.match(css, /touch-action:\s*manipulation/i);
   assert.match(css, /\.mobile-app-nav[^}]*pointer-events:\s*auto/i);
 });
+
+test("assistant routes work to the specialist agent team including release management", async () => {
+  const source = await readFile(new URL("../supabase/functions/workway-assistant/index.ts", import.meta.url), "utf8");
+  for (const id of ["scout-global", "lingua-ai", "job-analyst", "cv-expert", "apply-agent", "travel-agent", "qa-guardian", "security-agent", "release-manager"]) {
+    assert.ok(source.includes('id: "' + id + '"'), "Missing specialist agent " + id);
+  }
+  assert.match(source, /function route\(question: string\)/);
+  assert.match(source, /selected\.map\(a => a\.name/);
+  assert.match(source, /لا تدّعِ النشر على متجر/);
+});
