@@ -811,7 +811,8 @@ window.localizeSectorTerm = window.localizeSectorTerm || function(term, lang) {
   close.addEventListener("click",shut);
   async function askAssistant(question){
     const q=String(question||"").trim();
-    if(!q) return;
+    if(!q || askAssistant.busy) return;
+    askAssistant.busy=true;
     addMessage(q,"user");
     input.value="";
     const pending=document.createElement("div");
@@ -828,6 +829,7 @@ window.localizeSectorTerm = window.localizeSectorTerm || function(term, lang) {
       // service is temporarily unavailable. The local guide never claims an
       // application was submitted or a live job was verified.
       const message=String(error?.message||"");
+      console.error("[WorkWay Assistant] request failed:", message || "unknown error");
       const needsLogin=/سجّل الدخول|sign in|connectez-vous/i.test(message);
       const note=needsLogin
         ? (lang()==="ar"?"للحصول على إجابة ذكية مخصصة، سجّل الدخول إلى حسابك.":lang()==="en"?"Sign in to get a personalized AI answer.":"Connectez-vous pour obtenir une réponse IA personnalisée.")
@@ -835,7 +837,9 @@ window.localizeSectorTerm = window.localizeSectorTerm || function(term, lang) {
       pending.textContent=answer(q)+"\n\n"+note;
     }
     messages.scrollTop=messages.scrollHeight;
+    askAssistant.busy=false;
   }
+  askAssistant.busy=false;
   form.addEventListener("submit",e=>{e.preventDefault();askAssistant(input.value);});
   document.querySelectorAll("[data-help-topic]").forEach(b=>b.addEventListener("click",()=>{
     const topic=b.dataset.helpTopic;
