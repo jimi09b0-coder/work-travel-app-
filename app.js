@@ -857,7 +857,7 @@ async function showJob(id) {
         const status = $("jobApplyStatus");
         try {
           const alreadyApplied = await hasApplied(normalizedId, user.id);
-          if (status && alreadyApplied) status.innerHTML = '<div class="applied-badge">✓ Déjà postulé</div>';
+          if (status && alreadyApplied) status.innerHTML = '<div class="applied-badge">✓ ' + workwayCopy("سبق أن تقدمت لهذه الوظيفة","Vous avez déjà postulé à cette offre","You have already applied for this job") + '</div>';
         } catch (statusError) {
           // A failed status lookup must not hide otherwise valid job details.
           // Submission still performs its own fail-closed duplicate check.
