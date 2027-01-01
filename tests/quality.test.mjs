@@ -143,6 +143,15 @@ test('explicit job searches always query global providers even when local result
 });
 
 
+test('existing application status is localized in Arabic French and English', () => {
+  const start = app.indexOf("async function showJob(id) {");
+  const end = app.indexOf("\nasync function showCompanyProfile", start);
+  assert.ok(start >= 0 && end > start, 'Job details handler must exist');
+  const handler = app.slice(start, end);
+  assert.match(handler, /alreadyApplied/);
+  assert.match(handler, /workwayCopy\("سبق أن تقدمت لهذه الوظيفة","Vous avez déjà postulé à cette offre","You have already applied for this job"\)/);
+});
+
 test('candidate application feedback is localized in Arabic French and English', () => {
   const start = app.indexOf('async function applyJob(e, id)');
   const end = app.indexOf('\nfunction openAccount', start);
