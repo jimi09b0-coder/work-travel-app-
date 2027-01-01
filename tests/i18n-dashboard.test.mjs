@@ -6,7 +6,7 @@ const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 
 test('application status labels are translated in Arabic, French and English', () => {
   const start = app.indexOf('function applicationStatusLabel(status)');
-  const end = app.indexOf('\nfunction applicationAvailabilityLabel', start);
+  const end = app.indexOf('\nfunction applicationStatusDescription', start);
   assert.ok(start >= 0 && end > start, 'Application status formatter must exist');
   const formatter = app.slice(start, end);
   for (const label of [
