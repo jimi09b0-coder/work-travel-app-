@@ -536,6 +536,17 @@ function applicationStatusLabel(status) {
   return workwayCopy('🟡 قيد المعالجة', '🟡 En cours', '🟡 In progress');
 }
 
+function applicationStatusDescription(status) {
+  const value = status || 'En cours';
+  if (value === 'Acceptée') {
+    return workwayCopy('وافق صاحب العمل على طلبك.', 'Le recruteur a accepté votre candidature.', 'The employer accepted your application.');
+  }
+  if (value === 'Refusée') {
+    return workwayCopy('رفض صاحب العمل طلبك.', 'Le recruteur a refusé votre candidature.', 'The employer declined your application.');
+  }
+  return workwayCopy('طلبك قيد المعالجة لدى صاحب العمل.', 'Votre candidature est toujours en cours de traitement.', 'Your application is still being reviewed.');
+}
+
 function applicationAvailabilityLabel(value) {
   const lang = getLanguage();
   const labels = {
@@ -2240,8 +2251,8 @@ async function renderDashboard() {
       <div class="applications-list dashboard-history"><div class="panel-heading"><div><span class="eyebrow">SUIVI</span><h3>${dc.history}</h3></div><span class="small-note">${totalApps} ${dc.total}</span></div>
         ${latestApps.length ? latestApps.map(a => `
           <article class="application-history-card">
-            <div class="application-history-head"><div><strong>${esc(a.jobs?.title || "Offre")}</strong><span>📍 ${esc(a.jobs?.city || "")}, ${esc(a.jobs?.country || "")}</span></div><div class="application-history-status"><span class="status-badge status-${(a.status || "En cours").toLowerCase().replace(/\s+/g,"-")}">${esc(applicationStatusLabel(a.status))}</span><small>${a.status === "Acceptée" ? "Le recruteur a accepté votre candidature." : a.status === "Refusée" ? "Le recruteur a refusé votre candidature." : "Votre candidature est toujours en cours de traitement."}</small></div></div>
-            <div class="application-history-grid"><div><small>${dd.sentOn}</small><strong>${new Date(a.created_at).toLocaleDateString("fr-FR")}</strong></div><div><small>🕐 Disponibilité</small><strong>${esc(applicationAvailabilityLabel(a.availability))}</strong></div><div><small>📱 Téléphone</small><strong>${esc(a.phone || a.profile_snapshot?.phone || "Non précisé")}</strong></div><div><small>📄 CV</small>${a.cv_path ? `<button type="button" class="cv-link" onclick="openApplicationCV('${esc(a.cv_path)}')">Ouvrir ${esc(a.cv_name || "le CV")}</button>` : "<strong>Non joint</strong>"}</div></div>
+            <div class="application-history-head"><div><strong>${esc(a.jobs?.title || "Offre")}</strong><span>📍 ${esc(a.jobs?.city || "")}, ${esc(a.jobs?.country || "")}</span></div><div class="application-history-status"><span class="status-badge status-${(a.status || "En cours").toLowerCase().replace(/\s+/g,"-")}">${esc(applicationStatusLabel(a.status))}</span><small>${esc(applicationStatusDescription(a.status))}</small></div></div>
+            <div class="application-history-grid"><div><small>${dd.sentOn}</small><strong>${new Date(a.created_at).toLocaleDateString(dashboardLang === "ar" ? "ar-DZ" : dashboardLang === "en" ? "en-GB" : "fr-FR")}</strong></div><div><small>🕐 Disponibilité</small><strong>${esc(applicationAvailabilityLabel(a.availability))}</strong></div><div><small>📱 Téléphone</small><strong>${esc(a.phone || a.profile_snapshot?.phone || "Non précisé")}</strong></div><div><small>📄 CV</small>${a.cv_path ? `<button type="button" class="cv-link" onclick="openApplicationCV('${esc(a.cv_path)}')">Ouvrir ${esc(a.cv_name || "le CV")}</button>` : "<strong>Non joint</strong>"}</div></div>
             ${a.status === "En cours" ? `<div class="application-history-actions"><button type="button" class="secondary-button" onclick="withdrawApplication(${Number(a.id)})">↩ Retirer la candidature</button></div>` : ""}
             <div class="application-history-section"><small>${dd.profileSent}</small><div class="profile-snapshot-line"><strong>${esc(a.profile_snapshot?.full_name || "Candidat")}</strong>${a.profile_snapshot?.headline ? `<span>${esc(a.profile_snapshot.headline)}</span>` : ""}</div>${(a.profile_snapshot?.skills || []).length ? `<div class="preview-tags">${a.profile_snapshot.skills.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}</div>
             <div class="application-history-section"><small>${dd.coverLetter}</small><p class="application-cover-letter">${esc(a.cover_letter || "Aucune lettre enregistrée.")}</p></div>
