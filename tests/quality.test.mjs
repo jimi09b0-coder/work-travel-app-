@@ -143,6 +143,21 @@ test('explicit job searches always query global providers even when local result
 });
 
 
+test('application tracking status descriptions and dates follow the selected language', () => {
+  const start = app.indexOf('function applicationStatusDescription(status)');
+  const end = app.indexOf('function applicationAvailabilityLabel', start);
+  assert.ok(start >= 0 && end > start, 'Application status description helper must exist');
+  const helper = app.slice(start, end);
+  for (const phrase of ['وافق صاحب العمل على طلبك.', 'رفض صاحب العمل طلبك.', 'طلبك قيد المعالجة لدى صاحب العمل.', 'The employer accepted your application.', 'The employer declined your application.']) {
+    assert.ok(helper.includes(phrase), 'Missing localized tracking feedback: ' + phrase);
+  }
+  const dashboardStart = app.indexOf('async function renderDashboard()');
+  const dashboardEnd = app.indexOf('async function ', dashboardStart + 30);
+  const dashboard = app.slice(dashboardStart, dashboardEnd);
+  assert.match(dashboard, /applicationStatusDescription\(a\.status\)/);
+  assert.match(dashboard, /toLocaleDateString\(dashboardLang === "ar" \? "ar-DZ" : dashboardLang === "en" \? "en-GB" : "fr-FR"\)/);
+});
+
 test('existing application status is localized in Arabic French and English', () => {
   const start = app.indexOf("async function showJob(id) {");
   const end = app.indexOf("\nasync function showCompanyProfile", start);
