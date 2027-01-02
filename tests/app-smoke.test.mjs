@@ -604,3 +604,38 @@ test("job detail buttons are explicit non-submit controls and use delegated mobi
   assert.match(renderer, /event\\.preventDefault\\(\\)/);
   assert.match(renderer, /showJob\\(jobId\\)/);
 });
+
+
+test("application form rejects non-positive and fractional job IDs before querying Supabase", () => {
+  const start = app.indexOf("async function openApplicationForm(id)");
+  const end = app.indexOf("\\nasync function applyJob(e, id)", start);
+  assert.ok(start >= 0 && end > start, "Application form handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /Number\\.isSafeInteger\\(normalizedId\\)/);
+  assert.match(handler, /normalizedId <= 0/);
+  assert.ok(handler.indexOf("normalizedId <= 0") < handler.indexOf('from("jobs")'));
+});
+
+test("candidate dashboard loads only the signed-in user's applications and renders their tracking history", () => {
+  const start = app.indexOf("async function renderDashboard()");
+  const end = app.indexOf("\\nasync function withdrawApplication", start);
+  assert.ok(start >= 0 && end > start, "Candidate dashboard must exist");
+  const dashboard = app.slice(start, end);
+  assert.match(dashboard, /from\\("applications"\\)[\\s\\S]*?eq\\("user_id",user\\.id\\)/);
+  assert.match(dashboard, /order\\("created_at",\\{ascending:false\\}\\)/);
+  assert.match(dashboard, /applicationStatusLabel\\(a\\.status\\)/);
+  assert.match(dashboard, /applicationStatusDescription\\(a\\.status\\)/);
+  assert.match(dashboard, /a\\.cover_letter/);
+  assert.match(dashboard, /openApplicationCV/);
+});
+
+test("candidate can withdraw only their own pending application and refresh the dashboard", () => {
+  const start = app.indexOf("async function withdrawApplication(id)");
+  const end = app.indexOf("\\nasync function openApplicationCV", start);
+  assert.ok(start >= 0 && end > start, "Application withdrawal handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /eq\\('id',id\\)\\.eq\\('user_id',user\\.id\\)/);
+  assert.match(handler, /app\\.status \\|\\| 'En cours'/);
+  assert.match(handler, /from\\('applications'\\)\\.delete\\(\\)\\.eq\\('id',id\\)\\.eq\\('user_id',user\\.id\\)/);
+  assert.match(handler, /await renderDashboard\\(\\)/);
+});
