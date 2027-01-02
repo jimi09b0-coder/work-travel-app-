@@ -1052,7 +1052,7 @@ async function openApplicationForm(id) {
   }
 }
 
-async async function applyJob(e, id) {
+async function applyJob(e, id) {
   e.preventDefault();
   const submitButton = e.submitter || e.currentTarget?.querySelector('button[type="submit"]');
   if (submitButton) { submitButton.disabled = true; submitButton.dataset.originalText = submitButton.textContent; submitButton.textContent = getLanguage() === "ar" ? "جارٍ الإرسال…" : getLanguage() === "en" ? "Sending…" : "Envoi en cours…"; }
