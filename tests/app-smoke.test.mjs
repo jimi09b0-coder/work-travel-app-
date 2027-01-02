@@ -592,3 +592,15 @@ test("assistant routes work to the specialist agent team including release manag
   assert.match(source, /selected\.map\(a => a\.name/);
   assert.match(source, /لا تدّعِ النشر على متجر/);
 });
+
+
+test("job detail buttons are explicit non-submit controls and use delegated mobile-safe clicks", () => {
+  const start = app.indexOf("function displayJobs(list = jobs)");
+  const end = app.indexOf("\\nasync function showJob(id)", start);
+  assert.ok(start >= 0 && end > start, "Job list renderer must exist");
+  const renderer = app.slice(start, end);
+  assert.match(renderer, /type="button" data-workway-job-details=/);
+  assert.match(renderer, /jobsContainer\\.addEventListener\\("click"/);
+  assert.match(renderer, /event\\.preventDefault\\(\\)/);
+  assert.match(renderer, /showJob\\(jobId\\)/);
+});
