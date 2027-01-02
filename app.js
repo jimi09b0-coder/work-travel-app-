@@ -786,14 +786,31 @@ function displayJobs(list = jobs) {
     $("jobs").innerHTML = `<div class="empty-state"><h3>${copy("لا توجد وظائف في WorkWay بهذه المعايير","Aucune offre dans WorkWay pour ces critères","No WorkWay jobs match these filters")}</h3><p>${copy("لا توجد حالياً إعلانات داخلية مطابقة. جرّب البحث نفسه في مواقع التوظيف الخارجية:","La liste interne ne contient pas encore d’annonce correspondante. Lancez la même recherche sur un site d’emploi externe :","There are no matching internal listings yet. Try the same search on an external job site:")}</p><div class="empty-search-actions"><button type="button" onclick="openExternalJobSearch('Indeed')">${copy('البحث في Indeed','Rechercher sur Indeed','Search Indeed')}</button> <button type="button" onclick="openExternalJobSearch('LinkedIn')">${copy('البحث في LinkedIn','Rechercher sur LinkedIn','Search LinkedIn')}</button> <button type="button" onclick="openExternalJobSearch('EURES')">${copy('وظائف أوروبا EURES','Emplois européens EURES','EURES Europe jobs')}</button> <button type="button" onclick="openExternalJobSearch('UN')">${copy('وظائف الأمم المتحدة','ONU Careers','UN Careers')}</button> <a class="primary-button" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${encodeURIComponent(mainQuery + " jobs " + ($("countryFilter")?.value || ""))}">${copy('🌍 بحث الويب','🌍 Recherche web','🌍 Web search')}</a></div></div>`;
     return;
   }
-  $("jobs").innerHTML = list.map(j => `
+  const jobsContainer = $("jobs");
+  if (!jobsContainer.dataset.jobDetailsBound) {
+    jobsContainer.dataset.jobDetailsBound = "true";
+    jobsContainer.addEventListener("click", event => {
+      const detailButton = event.target.closest?.("[data-workway-job-details]");
+      if (!detailButton || !jobsContainer.contains(detailButton)) return;
+      event.preventDefault();
+      const jobId = Number(detailButton.dataset.workwayJobDetails);
+      if (!Number.isSafeInteger(jobId) || jobId <= 0) return;
+      detailButton.disabled = true;
+      Promise.resolve(showJob(jobId)).catch(error => {
+        console.error("WorkWay: opening job details failed:", error);
+      }).finally(() => {
+        if (detailButton.isConnected) detailButton.disabled = false;
+      });
+    });
+  }
+  jobsContainer.innerHTML = list.map(j => `
     <article class="job-card">
       <button class="favorite-button ${isFavorite(j.id) ? "is-favorite" : ""}" onclick="toggleFavorite(${j.id})" title="${copy("أضف إلى المفضلة","Ajouter aux favoris","Add to favorites")}">${isFavorite(j.id) ? "★" : "☆"}</button>
       <div class="job-card-title"><h3>${esc(j.title)}</h3>${j.employer_id && j.profiles?.company_name ? "" : `<span class="job-activity-badge">${getLanguage() === "ar" ? "⚠️ إعلان تجريبي — التقديم غير متاح" : getLanguage() === "en" ? "⚠️ Demo listing — applications unavailable" : "⚠️ Annonce de démonstration — candidature indisponible"}</span>`}<span class="match-score">${jobMatchScore(j)}% · ${matchLabel(jobMatchScore(j))}</span></div>
       <div class="job-meta"><span>📍 ${esc(j.city)}, ${esc(j.country)}</span><span>💼 ${esc(j.type)}</span><span>🕐 ${esc(j.contract)}</span><span>🌐 ${esc(j.remote_type === "remote" ? (lang === "ar" ? "عن بُعد" : lang === "en" ? "Remote" : "À distance") : j.remote_type === "hybrid" ? (lang === "ar" ? "هجين" : lang === "en" ? "Hybrid" : "Hybride") : (lang === "ar" ? "حضوري" : lang === "en" ? "On-site" : "Présentiel"))}</span>${j.salary_currency && (j.salary_min != null || j.salary_max != null) ? `<span>💰 ${j.salary_min != null ? Number(j.salary_min).toLocaleString() : ""}${j.salary_max != null ? "–"+Number(j.salary_max).toLocaleString() : ""} ${esc(j.salary_currency)}</span>` : ""}</div>
       <p>${esc(j.description)}</p>
       ${j.profiles?.company_name ? `<div class="job-company-mini">${safeExternalUrl(j.profiles.company_logo_url) ? `<img src="${esc(safeExternalUrl(j.profiles.company_logo_url))}" alt="">` : "<span>🏢</span>"}<div><strong>${esc(j.profiles.company_name)}</strong><small>${esc(j.profiles.company_city || j.profiles.company_country || "Entreprise")}</small></div></div>` : ""}
-      <button onclick="showJob(${j.id})">${copy("عرض التفاصيل ←","Voir les détails →","View details →")}</button>
+      <button type="button" data-workway-job-details="${Number(j.id)}">${copy("عرض التفاصيل ←","Voir les détails →","View details →")}</button>
     </article>`).join("");
 }
 
