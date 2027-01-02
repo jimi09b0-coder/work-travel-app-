@@ -986,7 +986,7 @@ async function hasApplied(jobId, userId) {
 
 async function openApplicationForm(id) {
   const normalizedId = Number(id);
-  if (!Number.isFinite(normalizedId)) {
+  if (!Number.isSafeInteger(normalizedId) || normalizedId <= 0) {
     alert("Identifiant de l’offre invalide. Réessayez depuis la liste des offres.");
     return;
   }
